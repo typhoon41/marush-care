@@ -41,11 +41,11 @@ const createPage = () => {
 };
 
 describe('AppointmentPage booking total', () => {
-    it('RULE-001 starts at 0 with nothing selected', () => {
+    it('starts at 0 with nothing selected', () => {
         expect(createPage().totalCost()).toBe(0);
     });
 
-    it('RULE-001 sums the catalog prices of the ticked treatments (3,500 + 6,500 = 10,000)', () => {
+    it('sums the catalog prices of the ticked treatments (3,500 + 6,500 = 10,000)', () => {
         const page = createPage();
 
         page.onToggleSelection(classic, true);
@@ -54,7 +54,7 @@ describe('AppointmentPage booking total', () => {
         expect(page.totalCost()).toBe(10000);
     });
 
-    it('RULE-001 drops the price of an unticked or removed treatment', () => {
+    it('drops the price of an unticked or removed treatment', () => {
         const page = createPage();
         page.onToggleSelection(classic, true);
         page.onToggleSelection(dermapen, true);
@@ -66,7 +66,7 @@ describe('AppointmentPage booking total', () => {
         expect(page.totalCost()).toBe(0);
     });
 
-    it('RULE-001 does not block ticking the same treatment twice', () => {
+    it('does not block ticking the same treatment twice', () => {
         const page = createPage();
 
         page.onToggleSelection(dermapen, true);

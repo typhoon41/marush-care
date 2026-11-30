@@ -2,14 +2,14 @@
 import { WorkingWeek } from './working-week';
 
 describe('WorkingWeek', () => {
-    it('RULE-007 starts the week containing Sunday 2026-11-29 on Monday 2026-11-23', () => {
+    it('starts the week containing Sunday 2026-11-29 on Monday 2026-11-23', () => {
         const week = WorkingWeek.containing(new Date(2026, 10, 29));
 
         expect(week.start.iso).toBe('2026-11-23');
         expect(week.lastDay().iso).toBe('2026-11-28');
     });
 
-    it('RULE-007 lists six working days, Monday to Saturday', () => {
+    it('lists six working days, Monday to Saturday', () => {
         const week = WorkingWeek.containing(new Date(2026, 10, 25));
 
         expect(WorkingWeek.workingDays).toBe(6);
@@ -19,7 +19,7 @@ describe('WorkingWeek', () => {
         ]);
     });
 
-    it('RULE-007 moves seven days for the previous and next week', () => {
+    it('moves seven days for the previous and next week', () => {
         const week = WorkingWeek.containing(new Date(2026, 10, 25));
 
         expect(week.next().start.iso).toBe('2026-11-30');
@@ -27,7 +27,7 @@ describe('WorkingWeek', () => {
         expect(week.next().next().start.iso).toBe('2026-12-07');
     });
 
-    it('RULE-007 labels the week from Monday to Saturday in sr-Latn-RS short dates', () => {
+    it('labels the week from Monday to Saturday in sr-Latn-RS short dates', () => {
         expect(WorkingWeek.containing(new Date(2026, 10, 25)).label()).toBe('23. nov – 28. nov');
         expect(WorkingWeek.containing(new Date(2026, 11, 30)).label()).toBe('28. dec – 2. jan');
     });

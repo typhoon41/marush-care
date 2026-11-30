@@ -18,14 +18,16 @@ npm run test -- --include=src/app/shared/pipes/money.spec.ts
 - `tests/unit/test-providers.ts` gives every TestBed the app's zoneless change detection and the `sr` locale.
 - `tests/unit/localize-setup.ts` loads `$localize`; the builder compiles without localization, so messages resolve to
   their Serbian source text.
-- `pretest`/`posttest` delete `dist/test-out`, the builder's bundle folder, so `npm run lint:ci` does not lint it.
+- The builder leaves its bundles in `dist/test-out`. ESLint ignores `dist/**`, so `npm run lint:ci` never lints them.
 
-To add a case: put the spec next to the unit it covers, name the business rule it pins (`RULE-NNN`, from
-`analysis/marush/BUSINESS_RULES.md`) at the start of the `it` title, and use literal inputs and outputs. Specs share the
-app's ESLint rules; the only suppression a spec takes is the one-line header for `no-magic-numbers` and
-`max-lines-per-function`.
+To add a case, follow the project `testing` skill (`.claude/skills/testing/SKILL.md`):
+- put the spec next to the unit it covers;
+- give the `it` title the behavior, with no rule id (the rule-to-test map lives in `analysis/marush/BASELINE.md`);
+- keep each test a short Arrange-Act-Assert with literal inputs and outputs.
 
-## SSR smoke recorder (`tests/ssr/`)
+Specs share the app's ESLint rules. The only suppression a spec takes is the one-line header for `no-magic-numbers` and `max-lines-per-function`.
+
+## SSR smoke recorder (`tests/ssr/`, TypeScript)
 
 Independent of the Angular version: it starts the BUILT server (`dist/server/server.mjs`) on a free port and requests
 every route of every locale under four Host headers (`localhost`, `marushcare.com`, `test.marushcare.com`,
@@ -35,13 +37,15 @@ canonical link, first `<h1>`, the `ng-server-context` value and whether the page
 ```bash
 npm run build -- --configuration=production   # the recorder never builds
 npm run test:ssr:record                       # writes tests/ssr/baseline.json; only from the reference build
-npm run test:ssr                              # node --test: compares a fresh capture with the baseline
+npm run test:ssr                              # tsc type-check, then node --test: compares a fresh capture with the baseline
 ```
 
 The route list is derived, not hand-written: locales come from `angular.json`, paths from the `lazyRoute(...)`
 declarations in `src/app/shared/routes/*.ts` and their `@@routes.*` messages in `src/locale/messages*.json`, error pages
 from the `routes.error.*` messages. Adding a route therefore shows up as a `+` line in the verify diff. A missing build or
 baseline fails the run; it never passes by skipping. The server process is stopped in a `finally`, and on process exit.
+
+The files are TypeScript, run by Node directly (it strips types natively; imports carry the `.ts` extension, and only erasable syntax is allowed). `tests/ssr/tsconfig.json` type-checks them before every run.
 
 When a difference is intended (an accepted upgrade change), re-record the baseline in the same commit and say why in
 the commit message.

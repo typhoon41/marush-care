@@ -2,7 +2,7 @@
 import { TimeInterval } from './time-interval';
 
 describe('TimeInterval', () => {
-    it('RULE-011 RULE-023 places 18:00-22:00 on slots 28..44 with a 16-slot span and no violation', () => {
+    it('places 18:00-22:00 on slots 28..44 with a 16-slot span and no violation', () => {
         const interval = new TimeInterval('18:00', '22:00');
 
         expect(interval.range()).toBe('18:00-22:00');
@@ -15,14 +15,14 @@ describe('TimeInterval', () => {
         expect(interval.hasDurationViolation()).toBe(false);
     });
 
-    it('RULE-023 flags 17:45-22:00 (17 slots) as longer than the 16-slot maximum', () => {
+    it('flags 17:45-22:00 (17 slots) as longer than the 16-slot maximum', () => {
         const interval = new TimeInterval('17:45', '22:00');
 
         expect(interval.slotSpan()).toBe(17);
         expect(interval.hasDurationViolation()).toBe(true);
     });
 
-    it('RULE-023 does not flag 18:00-22:15 because the end clamps to the grid edge', () => {
+    it('does not flag 18:00-22:15 because the end clamps to the grid edge', () => {
         const interval = new TimeInterval('18:00', '22:15');
 
         expect(interval.endSlot()).toBe(44);
@@ -30,7 +30,7 @@ describe('TimeInterval', () => {
         expect(interval.hasDurationViolation()).toBe(false);
     });
 
-    it('RULE-023 does not flag 14:10-15:10, an interval off the quarter-hour grid', () => {
+    it('does not flag 14:10-15:10, an interval off the quarter-hour grid', () => {
         const interval = new TimeInterval('14:10', '15:10');
 
         expect(interval.startSlot()).toBe(12);
@@ -39,7 +39,7 @@ describe('TimeInterval', () => {
         expect(interval.hasDurationViolation()).toBe(false);
     });
 
-    it('RULE-023 flags a zero-length or reversed interval as an order violation, drawn one slot high', () => {
+    it('flags a zero-length or reversed interval as an order violation, drawn one slot high', () => {
         const zeroLength = new TimeInterval('12:00', '12:00');
         const reversed = new TimeInterval('13:00', '12:00');
 
@@ -51,7 +51,7 @@ describe('TimeInterval', () => {
         expect(reversed.renderedSpan()).toBe(1);
     });
 
-    it('RULE-011 clamps an interval outside opening hours to the grid edges', () => {
+    it('clamps an interval outside opening hours to the grid edges', () => {
         const interval = new TimeInterval('09:00', '23:30');
 
         expect(interval.startSlot()).toBe(0);
@@ -60,7 +60,7 @@ describe('TimeInterval', () => {
         expect(interval.hasDurationViolation()).toBe(true);
     });
 
-    it('RULE-023 treats a missing time as incomplete, with NaN slots and no violation', () => {
+    it('treats a missing time as incomplete, with NaN slots and no violation', () => {
         const interval = TimeInterval.of({ startTime: '12:00' });
 
         expect(interval.startTime).toBe('12:00');
@@ -73,7 +73,7 @@ describe('TimeInterval', () => {
         expect(interval.hasDurationViolation()).toBe(false);
     });
 
-    it('RULE-011 builds an interval from slot indexes and compares by start and end time', () => {
+    it('builds an interval from slot indexes and compares by start and end time', () => {
         const interval = TimeInterval.fromSlots(4, 8);
 
         expect(interval.range()).toBe('12:00-13:00');

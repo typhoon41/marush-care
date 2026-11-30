@@ -1,6 +1,6 @@
 /* eslint-disable max-lines-per-function -- Characterization specs keep one describe per unit. */
 import { ChangeDetectionStrategy, Component, reflectComponentType, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { HamburgerButton } from './button';
 
 // Binds the button the way menu.html does, plus a listener that records every change event the parent receives.
@@ -23,14 +23,19 @@ const renderButton = async() => {
     return { fixture, host: fixture.componentInstance, button };
 };
 
+const click = async(fixture: ComponentFixture<unknown>, button: HTMLButtonElement) => {
+    button.click();
+    await fixture.whenStable();
+};
+
 describe('HamburgerButton', () => {
-    it('exposes one collapsedChange output: the explicit output shadows the model change output', () => {
+    it('exposes one collapsedChange output, the explicit one shadowing the model change output', () => {
         expect(reflectComponentType(HamburgerButton)?.outputs).toEqual([
             { propName: 'collapsedChange', templateName: 'collapsedChange' }
         ]);
     });
 
-    it('emits from both the model and the explicit output on one click (two emitters fire today)', async() => {
+    it('fires both the model and the explicit output on one click', async() => {
         const fixture = TestBed.createComponent(HamburgerButton);
         const fromModel: boolean[] = [];
         const fromOutput: boolean[] = [];
@@ -44,29 +49,34 @@ describe('HamburgerButton', () => {
         expect(fromOutput).toEqual([false, true]);
     });
 
-    it('delivers collapsedChange to the parent ONCE on creation with the initial value (ngOnInit emit)', async() => {
+    it('tells the parent its initial value once on creation', async() => {
         const { host, button } = await renderButton();
 
         expect(host.received).toEqual([false]);
         expect(button.classList.contains('crossed')).toBe(false);
     });
 
-    it('delivers collapsedChange to the parent ONCE per click, opening then closing', async() => {
+    it('opens on one click, telling the parent once', async() => {
         const { fixture, host, button } = await renderButton();
 
-        button.click();
-        await fixture.whenStable();
+        await click(fixture, button);
+
         expect(host.received).toEqual([false, true]);
         expect(host.collapsed()).toBe(true);
         expect(button.classList.contains('crossed')).toBe(true);
+    });
 
-        button.click();
-        await fixture.whenStable();
+    it('closes on a second click, telling the parent once more', async() => {
+        const { fixture, host, button } = await renderButton();
+        await click(fixture, button);
+
+        await click(fixture, button);
+
         expect(host.received).toEqual([false, true, false]);
         expect(host.collapsed()).toBe(false);
     });
 
-    it('delivers ONCE for Enter and prevents its default, and not at all for another key', async() => {
+    it('opens on Enter, preventing its default, and ignores other keys', async() => {
         const { fixture, host, button } = await renderButton();
         const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
 
@@ -78,12 +88,17 @@ describe('HamburgerButton', () => {
         expect(enter.defaultPrevented).toBe(true);
     });
 
-    it('describes the action it will take in its label', async() => {
-        const { fixture, button } = await renderButton();
-        expect(button.ariaLabel).toBe('Otvori meni');
+    it('labels itself with the opening action while closed', async() => {
+        const { button } = await renderButton();
 
-        button.click();
-        await fixture.whenStable();
+        expect(button.ariaLabel).toBe('Otvori meni');
+    });
+
+    it('labels itself with the closing action while open', async() => {
+        const { fixture, button } = await renderButton();
+
+        await click(fixture, button);
+
         expect(button.ariaLabel).toBe('Zatvori meni');
     });
 });

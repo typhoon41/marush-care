@@ -2,17 +2,17 @@
 import { CalendarDate } from './calendar-date';
 
 describe('CalendarDate', () => {
-    it('RULE-007 moves a Sunday back to the Monday of the week before it', () => {
+    it('moves a Sunday back to the Monday of the week before it', () => {
         expect(CalendarDate.mondayOf(new Date(2026, 10, 29)).iso).toBe('2026-11-23');
     });
 
-    it('RULE-007 keeps a Monday and moves Tuesday..Saturday back to that Monday', () => {
+    it('keeps a Monday and moves Tuesday..Saturday back to that Monday', () => {
         expect(CalendarDate.mondayOf(new Date(2026, 10, 23)).iso).toBe('2026-11-23');
         expect(CalendarDate.mondayOf(new Date(2026, 10, 24)).iso).toBe('2026-11-23');
         expect(CalendarDate.mondayOf(new Date(2026, 10, 28, 23, 59)).iso).toBe('2026-11-23');
     });
 
-    it('RULE-007 crosses month and year boundaries when finding the Monday', () => {
+    it('crosses month and year boundaries when finding the Monday', () => {
         expect(CalendarDate.mondayOf(new Date(2026, 11, 1)).iso).toBe('2026-11-30');
         expect(CalendarDate.mondayOf(new Date(2027, 0, 1)).iso).toBe('2026-12-28');
     });

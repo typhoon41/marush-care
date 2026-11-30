@@ -11,7 +11,7 @@ const selectionOf = (...names: string[]) => {
 };
 
 describe('TreatmentSelection', () => {
-    it('RULE-010 counts a treatment missing from the catalog as price 0 and duration 0', () => {
+    it('counts a treatment missing from the catalog as price 0 and duration 0', () => {
         const selection = selectionOf('Dermapen', retiredTreatment);
 
         expect(selection.priceTotal()).toBe(6500);
@@ -20,20 +20,20 @@ describe('TreatmentSelection', () => {
         }));
     });
 
-    it('RULE-009 RULE-010 totals the catalog prices of the selected names', () => {
+    it('totals the catalog prices of the selected names', () => {
         expect(selectionOf('PRX T33 piling', 'Dermapen').priceTotal()).toBe(12500);
         expect(selectionOf('Klasičan higijenski tretman', 'Dermapen').priceTotal()).toBe(10000);
         expect(selectionOf().priceTotal()).toBe(0);
     });
 
-    it('RULE-010 ignores selecting the same name twice', () => {
+    it('ignores selecting the same name twice', () => {
         const selection = selectionOf('Dermapen', 'Dermapen');
 
         expect(selection.selectedNames()).toEqual(['Dermapen']);
         expect(selection.priceTotal()).toBe(6500);
     });
 
-    it('RULE-010 recomputes the total after a removal or a reset', () => {
+    it('recomputes the total after a removal or a reset', () => {
         const selection = selectionOf('PRX T33 piling', 'Dermapen');
 
         selection.remove('Dermapen');
@@ -53,7 +53,7 @@ describe('TreatmentSelection', () => {
         expect(selection.searchForm.controls.query.value).toBe('');
     });
 
-    it('RULE-010 leaves already selected treatments out of the search results', async() => {
+    it('leaves already selected treatments out of the search results', async() => {
         const selection = selectionOf();
         const beforeSelection = await selection.search('dermapen');
 

@@ -46,20 +46,20 @@ describe('DatePicker', () => {
         vi.useRealTimers();
     });
 
-    it('RULE-018 enables only weekdays from today to the end of the current month view', async() => {
+    it('enables only weekdays from today to the end of the current month view', async() => {
         const { picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
 
         expect(enabledDays(picker)).toEqual([14, 15, 16, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30]);
     });
 
-    it('RULE-018 stops at the same day next month', async() => {
+    it('stops at the same day next month', async() => {
         const { picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
         showNextMonth(picker);
 
         expect(enabledDays(picker)).toEqual([2, 3, 4, 5, 6, 9, 10, 11, 12, 13]);
     });
 
-    it('RULE-018 clamps the last day to the end of a shorter next month (Jan 31 to Feb 28)', async() => {
+    it('clamps the last day to the end of a shorter next month (Jan 31 to Feb 28)', async() => {
         const { picker } = await openPickerOn(new Date(2026, 0, 31, 10, 0));
         expect(enabledDays(picker)).toEqual([]);
 
@@ -67,7 +67,7 @@ describe('DatePicker', () => {
         expect(enabledDays(picker)).toEqual([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27]);
     });
 
-    it('RULE-018 writes the clicked day to the control in the Serbian format', async() => {
+    it('writes the clicked day to the control in the Serbian format', async() => {
         const { form, picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
 
         pressDay(picker, 15, 0);
@@ -75,7 +75,7 @@ describe('DatePicker', () => {
         await vi.waitFor(() => expect(form.controls.date.value).toBe('15.1.2026.'));
     });
 
-    it('RULE-018 ignores a click on a disabled Saturday', async() => {
+    it('ignores a click on a disabled Saturday', async() => {
         const { form, picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
         const written: (string | null)[] = [];
         form.controls.date.valueChanges.subscribe(value => written.push(value));
@@ -87,7 +87,7 @@ describe('DatePicker', () => {
         expect(written).toEqual(['16.1.2026.']);
     });
 
-    it('RULE-018 lifts every limit when a start date is given (admin use)', async() => {
+    it('lifts every limit when a start date is given (admin use)', async() => {
         const { picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0), new Date(2026, 0, 14));
 
         expect(visibleCells(picker).every(cell => !cell.disabled)).toBe(true);

@@ -147,6 +147,7 @@
             "buildTarget": "marush:build:development",
             "tsConfig": "tsconfig.spec.json",
             "runner": "vitest",
+            "include": ["src/**/*.spec.ts"],
             "providersFile": "tests/unit/test-providers.ts",
             "setupFiles": [
               "tests/unit/localize-setup.ts"

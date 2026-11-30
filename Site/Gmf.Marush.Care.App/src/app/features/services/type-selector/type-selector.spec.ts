@@ -1,6 +1,6 @@
 /* eslint-disable max-lines-per-function -- Characterization specs keep one describe per unit. */
 import { ChangeDetectionStrategy, Component, reflectComponentType, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectedService } from '@shared/models/services/treatments/types';
 import { TypeSelector } from './type-selector';
 
@@ -24,6 +24,11 @@ const renderSelector = async() => {
     return { fixture, host: fixture.componentInstance, services };
 };
 
+const click = async(fixture: ComponentFixture<unknown>, service: HTMLElement) => {
+    service.click();
+    await fixture.whenStable();
+};
+
 describe('TypeSelector', () => {
     it('renders the four service groups in catalog order', async() => {
         const { services } = await renderSelector();
@@ -33,13 +38,13 @@ describe('TypeSelector', () => {
         ]);
     });
 
-    it('exposes one selectedServiceChange output: the explicit output shadows the model change output', () => {
+    it('exposes one selectedServiceChange output, the explicit one shadowing the model change output', () => {
         expect(reflectComponentType(TypeSelector)?.outputs).toEqual([
             { propName: 'selectedServiceChange', templateName: 'selectedServiceChange' }
         ]);
     });
 
-    it('emits from both the model and the explicit output on one click (two emitters fire today)', async() => {
+    it('fires both the model and the explicit output on one click', async() => {
         const fixture = TestBed.createComponent(TypeSelector);
         fixture.componentRef.setInput('selectedService', '');
         const fromModel: SelectedService[] = [];
@@ -54,31 +59,33 @@ describe('TypeSelector', () => {
         expect(fromOutput).toEqual(['face']);
     });
 
-    it('delivers selectedServiceChange to the parent ONCE per click and nothing on creation', async() => {
-        const { fixture, host, services } = await renderSelector();
-        expect(host.received).toEqual([]);
+    it('tells the parent nothing on creation', async() => {
+        const { host } = await renderSelector();
 
-        services[0].click();
-        await fixture.whenStable();
+        expect(host.received).toEqual([]);
+    });
+
+    it('selects a group on click, telling the parent once', async() => {
+        const { fixture, host, services } = await renderSelector();
+
+        await click(fixture, services[0]);
 
         expect(host.received).toEqual(['face']);
         expect(host.selected()).toBe('face');
         expect(services[0].classList.contains('active')).toBe(true);
     });
 
-    it('delivers ONCE again when the selected group is clicked to deselect it', async() => {
+    it('deselects the selected group on a second click, telling the parent once more', async() => {
         const { fixture, host, services } = await renderSelector();
-        services[0].click();
-        await fixture.whenStable();
+        await click(fixture, services[0]);
 
-        services[0].click();
-        await fixture.whenStable();
+        await click(fixture, services[0]);
 
         expect(host.received).toEqual(['face', '']);
         expect(host.selected()).toBe('');
     });
 
-    it('delivers ONCE for Enter or Space and not at all for another key', async() => {
+    it('selects on Enter or Space and ignores other keys', async() => {
         const { fixture, host, services } = await renderSelector();
 
         services[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
