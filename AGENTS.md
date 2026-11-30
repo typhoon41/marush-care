@@ -1,6 +1,10 @@
+# AGENTS.md
+
+Guidance for coding agents and contributors working in this repository.
+
 ## Project Overview
 
-**Marush: Space of Care** — a beauty salon management web app at [marushcare.com](https://marushcare.com). Full-stack: ASP.NET Core 10 API backend + Angular 20 frontend, orchestrated locally with .NET Aspire.
+**Marush: Space of Care** is a beauty salon management web app at [marushcare.com](https://marushcare.com). It is full-stack: an ASP.NET Core 10 API backend and an Angular 20 frontend, orchestrated locally with .NET Aspire.
 
 ## Commands
 
@@ -22,7 +26,7 @@ npm run translate    # Extract i18n strings, then sort locale files
 
 ```bash
 dotnet build         # Compile solution
-dotnet test          # API contract tests (Site/Gmf.Marush.Care.Api.Tests, EF InMemory)
+dotnet test          # NUnit API contract tests (Site/Gmf.Marush.Care.Api.Tests, EF InMemory)
 ```
 
 ### Database Migrations
@@ -45,35 +49,42 @@ dotnet ef database update \
 Gmf.Marush.Care.Host/           # .NET Aspire host — wires SQL Server, API, and Angular app
 Site/
   Gmf.Marush.Care.Api/          # ASP.NET Core REST API (controllers, validators, models, email templates)
-  Gmf.Marush.Care.App/          # Angular 20 frontend (src/app/)
+  Gmf.Marush.Care.Api.Tests/    # NUnit API contract tests (WebApplicationFactory, EF InMemory)
+  Gmf.Marush.Care.App/          # Angular 20 frontend (src/app/, unit specs beside the code, tests/ssr/)
   Gmf.Marush.Care.Domain/       # Entities, value objects, enumerations, repository/service contracts
-  Gmf.Marush.Care.Infrastructure/  # EF Core DbContext, repository implementations, Autofac modules
-  Gmf.Marush.Care.Services/     # Business logic (UserService, AppointmentService, NotificationService)
+  Gmf.Marush.Care.Infrastructure/  # EF Core DbContext, repositories, notification service, Autofac modules
+  Gmf.Marush.Care.Services/     # Business logic (UserService, appointment and calendar services)
 Packages/
   Gmf.DDD.Common/               # Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period
   Gmf.Mail.Common/              # MailKit email abstraction — EmailClient, EmailClientStub, EmailModule
   Gmf.Net.Core.Common/          # BaseDbContext, ApiRunner, transaction filters, Autofac helpers, Swagger
 Deployment/                     # Azure Pipelines CI/CD
+analysis/marush/                # Modernization analysis and the approved Angular 22 uplift plan
 ```
 
 ### Backend Data Flow
 
-HTTP request → `TransactionFilter` wraps call → `Controller` (FluentValidation on model) → `Services/` → `Domain/` → `Infrastructure/` (EF Core) → `TransactionFilter` calls `SaveChangesAsync()` on 200–299.
+HTTP request → `TransactionFilter` wraps the call → `Controller` (FluentValidation on the model) → `Services/` → `Domain/` → `Infrastructure/` (EF Core).
 
-Key controllers: `AppointmentController`, `CustomerController`, `UserController`.
+`TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped or the model is invalid. Its 2xx check reads the status before the action result runs, so 302, 400 and 404 results also commit. That behavior is deliberate and covered by tests (RULE-042 in `analysis/marush/BUSINESS_RULES.md`).
 
-DI uses **Autofac**; JWT auth + Swagger configured in `Site/Gmf.Marush.Care.Api/Program.cs`.
+Key controllers: `AppointmentController`, `CalendarController`, `CustomerController`, `UserController`.
+
+DI uses **Autofac**; JWT auth and Swagger are configured in `Site/Gmf.Marush.Care.Api/Program.cs`.
 
 ### Global Build Settings
 
-- `Directory.Build.props`: `Nullable=enable`, `TreatWarningsAsErrors=true`, targets .NET 10.0
-- `Directory.Packages.props`: Central NuGet version pinning — all versions live here; individual `.csproj` files must not specify versions.
+- `Directory.Build.props`: `Nullable=enable`, `TreatWarningsAsErrors=true`, targets .NET 10.0.
+- `Directory.Packages.props`: central NuGet version pinning. All versions live here; individual `.csproj` files must not specify versions.
 
 ---
 
 ## Conventions
 
-Coding conventions come from the `conventions` plugin ([typhoon41/toolkit](https://github.com/typhoon41/toolkit)). The project skills in `.claude/skills/` (`csharp`, `angular`, `html-scss`) add only Marush-specific facts on top of it.
+Coding conventions come from [typhoon41/toolkit](https://github.com/typhoon41/toolkit), installed for Claude Code as the `conventions` plugin. The project skills in `.claude/skills/` add only Marush-specific facts on top of them:
+- `csharp`, `angular`, `html-scss`: code style;
+- `migrations`: EF migrations;
+- `work-items`: linking commits and PRs to Azure Boards tickets.
 
 ---
 
@@ -85,8 +96,8 @@ Coding conventions come from the `conventions` plugin ([typhoon41/toolkit](https
 4. `dotnet tool install --global dotnet-ef`
 5. Configure user secrets on `Gmf.Marush.Care.Api` (JWT key, SMTP credentials, DB connection string)
 
-Run the Aspire host (`Gmf.Marush.Care.Host`) to start all services together. The Angular frontend has `WithExplicitStart()` — trigger it manually from the Aspire dashboard.
+Run the Aspire host (`Gmf.Marush.Care.Host`) to start all services together. The Angular frontend has `WithExplicitStart()`: trigger it manually from the Aspire dashboard.
 
 ## CI/CD
 
-Azure Pipelines (`Deployment/azure-pipelines.yml`): build → test environment deploy → **manual approval gate** → production deploy.
+Azure Pipelines (`Deployment/azure-pipelines.yml`): build (lint, unit, SSR and API contract tests) → test environment deploy → **manual approval gate** → production deploy.

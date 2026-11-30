@@ -60,7 +60,7 @@ C4Container
 | `@typhoon41/eslint-config-angular` 1.1.1, `stylelint-config` 1.1.2, `scss-solutions` 0.2.1 | 1.2.0, 1.2.0, 0.2.4 | DELTA-011, -012, -013 |
 | No test harness | SSR smoke characterization plus API contract tests; optional Vitest `@angular/build:unit-test` | DELTA-014 |
 | .NET 10 API, Services, Domain, Infrastructure, `Packages/Gmf.*` (D7–D10) | Unchanged on .NET 10. Only the security fixes (SEC-001, SEC-002) and the five known-bug fixes touch it. | DELTA-017: no version bump |
-| Azure Pipelines, web.config, Aspire host (D11) | `NodeVersion` 26 pin; CLAUDE.md Node note updated | DELTA-001 |
+| Azure Pipelines, web.config, Aspire host (D11) | `NodeVersion` 26 pin; AGENTS.md Node note updated | DELTA-001 |
 
 ### Target versions
 
@@ -128,6 +128,7 @@ Entry criteria:
 - [ ] Node 26 is installed on the test IIS host (confirmed by `node -v` on the host)
 Exit criteria:
 - [ ] `NodeVersion: 26.x` in `Deployment/Templates/build.yaml`; `@types/node` on 26.x; CLAUDE.md's Node requirement updated
+  Note: CLAUDE.md was renamed to AGENTS.md at the owner's request (2026-11-30); this criterion now applies to AGENTS.md.
 - [ ] `npm run lint:ci` passes with stylelint-config 1.2.0; the compiled breakpoint CSS (`body::before` content mobile/tablet/desktop) is byte-identical to the baseline
 - [ ] The Phase 1 suite and the SSR smoke pass on Node 26 against the test environment
 - [ ] The pilot playbook for the uplift is written, and this brief is regenerated if the pilot changed any assumption
