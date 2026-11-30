@@ -5,18 +5,18 @@
 - **Machine:** Node 26.13.1, .NET SDK 11.0.100 targeting net10.0.
 - **The oracle:** this is today's behavior. Every later phase must reproduce these results, except the differences the brief lists and the approver accepts.
 
-Recorded: `baseline/api-baseline.trx` (85 tests, VSTest TRX), `baseline/frontend-unit.junit.xml` (72 tests, Vitest JUnit), `baseline/ssr-baseline.json` (216 route × locale × Host cases, identical to `Site/Gmf.Marush.Care.App/tests/ssr/baseline.json`).
+Recorded: `baseline/api-baseline.trx` (85 tests, VSTest TRX), `baseline/frontend-unit.junit.xml` (79 tests, Vitest JUnit), `baseline/ssr-baseline.json` (216 route × locale × Host cases, identical to `Site/Gmf.Marush.Care.App/tests/ssr/baseline.json`).
 
 ## Results
 
 | Suite | Runner | Executed | Passed | Failed | Skipped |
 |---|---|---|---|---|---|
 | API contract (`Site/Gmf.Marush.Care.Api.Tests`) | NUnit 5.0.0 (NUnit3TestAdapter 6.3.1, VSTest), Release | 85 | 85 | 0 | 0 |
-| Front-end unit (13 specs) | Vitest 3.2.7 via `@angular/build:unit-test`, jsdom | 72 | 72 | 0 | 0 |
-| SSR snapshot (`tests/ssr`) | `node --test`, built `dist/server/server.mjs` | 216 | 216 | 0 | 0 |
+| Front-end unit (13 specs) | Vitest 3.2.7 via `@angular/build:unit-test`, jsdom | 79 | 79 | 0 | 0 |
+| SSR snapshot (`tests/ssr`, TypeScript) | `node --test` on `server-rendering.spec.ts`, built `dist/server/server.mjs` | 216 | 216 | 0 | 0 |
 
 **The suite can fail:**
-- **API:** changing `< 21` to `< 20` in `AppointmentRequestValidator.cs:34` turns the RULE-019 20:45 case red (1 of 5 fails); the change was reverted.
+- **API:** changing `< 21` to `< 20` in `AppointmentRequestValidator.cs:34` turns ShouldAcceptQuarterHourStartsFromNoonTo2045 red (1 of 5 rows fails); the change was reverted.
 - **Front end:** the agent changed `total > 0` → `>= 0` and the 16-slot cap → 17, and the matching specs went red; both were reverted.
 - **SSR:** tampering with the baseline file produces a readable diff.
 
@@ -35,37 +35,41 @@ There are 54 paths: the root with 3 Accept-Language values, plus 3 locales × 17
 
 ## Behavior Contract coverage
 
-These are the §5 rules of `MODERNIZATION_BRIEF.md`.
+This table is the only place that links a business rule to its tests. Test names describe behavior and carry no rule id (project `testing` skill). The rules are the §5 contract of `MODERNIZATION_BRIEF.md`, plus the Wrong-reviewed and extra rules pinned ahead of Phase 5. Fixtures are in `Site/Gmf.Marush.Care.Api.Tests`; specs are beside the code in `Site/Gmf.Marush.Care.App/src`. Brackets give the `[TestCase]` row count.
 
-| Rule | Covered by | Note |
-|---|---|---|
-| RULE-001 | `appointment-page.spec.ts` | Browser total |
-| RULE-002 | `OnlineBookingTests` | Expectations use the test machine's time zone, so this pins "server-local time", not Europe/Belgrade |
-| RULE-003 | `OnlineBookingTests` (6) | A negative duration gives a 500 and emails the developer |
-| RULE-004 | `CalendarEntryValidationTests` (6) | |
-| RULE-005 | `SlotConflictTests`, `EntryLifecycleTests` | |
-| RULE-012 | `appointment-page.spec.ts`, `treatment-selection.spec.ts` | Catalog values through totals |
-| RULE-017 | `BookingWindowTests` (6), `date-picker.spec.ts` | Relative to `DateTime.Now` / a fixed fake clock |
-| RULE-030 | `OnlineBookingTests`, `LoginTests` | Only the non-Production skip; the Production path calls Google and is not tested |
-| RULE-031 | `LoginTests` (3) | |
-| RULE-033 | `SlotConflictTests` (3) | Includes "public booking never checks the slot" |
-| RULE-036 | `ReturningClientTests` (4) | |
-| RULE-037 | `AppointmentDecisionTests` (4) | |
-| RULE-038 | `TokenValidationTests` (10) | |
-| RULE-039 | `CustomerCardTests` | |
-| RULE-041 | `LoginTests` | Debug: 200 and login works; Release: 404 (both configurations run) |
-| RULE-042 | `AppointmentDecisionTests`, `LoginTests` | Observable through the 302 commit and the failed-login audit. No NotFound path leaves pending changes. |
-| RULE-044 | `CustomerCardTests` (3) | |
-| RULE-045 | `OnlineBookingTests` (3) | |
-| RULE-047 | `AppointmentDecisionTests` (3) | |
-| RULE-049 | `EntryLifecycleTests` (2) | |
-| RULE-050 | `EntryLifecycleTests` | |
-| RULE-054 | `EntryLifecycleTests` (2) | |
-| RULE-056 | `CustomerCardTests` | The calendar-entry cascade is SQL-only and not asserted |
-
-**Also pinned as today's behavior** (Wrong rules, to change deliberately in Phase 5): RULE-019 (5 tests), RULE-021 (6 API + 6 browser regex), RULE-023 (7), RULE-046 (2).
-
-**Extras:** RULE-009, 010, 011, 015 (browser) and RULE-048, 052, 053 (API).
+| Rule | Tests |
+|---|---|
+| RULE-001 | `appointment-page.spec.ts` |
+| RULE-002 | OnlineBookingFixture: ShouldEndAfterTheDurationInServerLocalTime. Pins server-local time, not Europe/Belgrade. |
+| RULE-003 | OnlineBookingFixture: ShouldStoreSumAndDurationUnchecked [3], ShouldRejectASumOutsideTheMoneyRange [2], ShouldFailAndEmailTheDeveloperOnANegativeDuration |
+| RULE-004 | CalendarEntryValidationFixture: ShouldRejectMoneyAboveTheMaximumInSerbian, ShouldFormatTheMoneyMessageInTheRequestCulture, ShouldStoreMoneyInsideTheLimitsAsSent [4] |
+| RULE-005 | SlotConflictFixture: ShouldCountAnEntryWithoutEndAsOneHour, ShouldShowARequestWithoutEndAsOneHour |
+| RULE-006 (Wrong) | EntryLifecycleFixture: ShouldKeepAPlacedRequestRequestedAndMoveItToTheChosenClient (pins the wall-clock storage form) |
+| RULE-012 | `appointment-page.spec.ts`, `treatment-selection.spec.ts` |
+| RULE-017 | BookingWindowFixture: ShouldAcceptTodayOnAWeekdayEvenWhenTheTimeHasPassed, ShouldEndOnTheSameDayNextMonth, ShouldRejectYesterday, ShouldRejectWeekendDays [2], ShouldAcceptAWeekdayInsideTheWindow. Also `date-picker.spec.ts`. |
+| RULE-019 (Wrong) | BookingWindowFixture: ShouldAcceptQuarterHourStartsFromNoonTo2045 [5] |
+| RULE-021 (Wrong) | BookingWindowFixture: ShouldAcceptAHalfAnchoredPhoneOfAtMostSixteenCharacters [6]. Also `request.spec.ts` (browser regex). |
+| RULE-023 (Wrong) | CalendarEntryValidationFixture: ShouldAcceptASunday, ShouldAcceptFourHoursEndingAtTen, ShouldRejectTimesOffTheGrid [5]. Also `time-interval.spec.ts`. |
+| RULE-030 | BookingWindowFixture: ShouldSkipTheCaptchaOutsideProduction. LoginFixture: ShouldNeedNoCaptchaHeadersOutsideProduction. The Production path calls Google and is not tested. |
+| RULE-031 | LoginFixture: ShouldIssueAConfiguredTokenAndAuditTheSuccess, ShouldTreatAnUnknownUserLikeAWrongPassword, ShouldRejectAWrongPasswordAndPublishTheFailureAudit |
+| RULE-033 | SlotConflictFixture: ShouldRejectAnOverlapAndAcceptBackToBackEntries, ShouldBeBlockedByARequestedRequestButNotByARejectedOne, ShouldNeverCheckThePublicBookingSlot |
+| RULE-036 | ReturningClientFixture: ShouldAttachToTheExistingClientAndKeepTheStoredName, ShouldCreateASecondClientWhenOnlyTheEmailMatches, ShouldCreateASecondClientWhenOnlyThePhoneMatches, ShouldMatchTheEmailCaseInsensitively |
+| RULE-037 | AppointmentDecisionFixture: ShouldApproveAndRedirectFromTheAnonymousAcceptLink, ShouldTakeTheConfirmationDateFromTheQuery, ShouldRejectInTheStoredLanguageWithTheQueryDate, ShouldRejectALinkWithoutDate |
+| RULE-038 | TokenValidationFixture: ShouldRequireAToken [5], ShouldAcceptATokenSignedWithTheConfiguredSettings, ShouldRejectAnotherSigningKey, ShouldRejectAnotherIssuer, ShouldRejectAnotherAudience, ShouldRejectAnExpiredToken |
+| RULE-039 | CustomerCardFixture: ShouldGiveAnyStaffMemberTheFullRecordWithMedicalFields |
+| RULE-041 | LoginFixture: ShouldCreateUsersWithoutLoginInDebugBuilds (Debug), ShouldNotOfferUserCreationInReleaseBuilds (Release). Both configurations are run. |
+| RULE-042 | AppointmentDecisionFixture: ShouldApproveAndRedirectFromTheAnonymousAcceptLink (a 302 commits). LoginFixture: ShouldRejectAWrongPasswordAndPublishTheFailureAudit (a 400 commits). No NotFound path leaves pending changes. |
+| RULE-044 | CustomerCardFixture: ShouldListOnlyApprovedAndPerformedVisits, ShouldSeedTheFourStatusesWithFixedIds. OnlineBookingFixture: ShouldStoreARequestedOnlineAppointmentInTheVisitorLanguage. |
+| RULE-045 | OnlineBookingFixture: ShouldStoreARequestedOnlineAppointmentInTheVisitorLanguage, ShouldFallBackToSerbianForAnUnsupportedLanguage [2] |
+| RULE-046 (Wrong) | BookingNotificationFixture: ShouldEmailTheOwnerFirstAndThenTheCustomer, ShouldSaveNothingWhenTheCustomerEmailFailsAfterTheOwnerEmail |
+| RULE-047 | AppointmentDecisionFixture: ShouldIgnoreASecondDecision, ShouldRedirectToTheErrorPageForAnUnknownAppointment, ShouldKeepTheRequestPendingWhenTheEmailFails |
+| RULE-048 (extra) | AppointmentDecisionFixture: ShouldKeepTheRequestPendingWhenTheEmailFails |
+| RULE-049 | EntryLifecycleFixture: ShouldCreateAnApprovedSerbianAppointmentWithoutARequest, ShouldCreateNothingForAnUnknownClient |
+| RULE-050 | EntryLifecycleFixture: ShouldKeepAPlacedRequestRequestedAndMoveItToTheChosenClient |
+| RULE-052/053 (extra) | RescheduleFixture: ShouldEmailTheClientTheOldAndNewTimeInSerbian, ShouldRaiseNoEventForANotesOnlyEdit |
+| RULE-054 | EntryLifecycleFixture: ShouldDeleteTheAppointmentWithoutEmailingTheClient, ShouldNotFindAnUnknownEntryToDelete |
+| RULE-056 | CustomerCardFixture: ShouldAddPerformedVisitsKeepListedOnesAndDeleteTheRest. The calendar-entry cascade is SQL-only and not asserted. |
+| RULE-007, 009, 010, 011, 015 (extra, browser) | `calendar-date.spec.ts`, `working-week.spec.ts`, `money-synchronization.spec.ts`, `treatment-selection.spec.ts`, `calendar-time-slots.spec.ts`, `time-interval.spec.ts`, `money-formatter.spec.ts`, `money.spec.ts` |
 
 **DELTA-007 pins:** `type-selector.spec.ts` and `hamburger/button.spec.ts`. One event per action reaches the parent today, plus the hamburger's initial `false` on creation.
 
