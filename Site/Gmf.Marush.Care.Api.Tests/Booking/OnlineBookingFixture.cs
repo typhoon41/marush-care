@@ -1,88 +1,90 @@
 ﻿using System.Net;
+using Gmf.Mail.Common.Models;
 using Gmf.Marush.Care.Api.Tests.Hosting;
 using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
 /// <summary>POST api/appointment: what an online request stores (AppointmentController.Post, AppointmentRepository.Create).</summary>
-public sealed class OnlineBookingTests
+public sealed class OnlineBookingFixture
 {
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
+    private readonly PublicSite _site;
 
-    public OnlineBookingTests()
+    public OnlineBookingFixture()
     {
         _stored = new(_factory);
+        _site = new(_factory);
     }
 
     [OneTimeTearDown]
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task Rule002_EndIsStartPlusDuration_StoredAsUtcOfServerLocalTime()
+    public async Task ShouldEndAfterTheDurationInServerLocalTime()
     {
         var date = BookingWindow.Weekday(3);
         var booking = OnlineBooking.On(date, new TimeOnly(14, 30)) with { Duration = 120 };
-        using var visitor = _factory.CreateApiClient();
 
-        using var response = await visitor.Post("api/appointment", booking);
+        await _site.Request(booking);
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         var stored = await _stored.SingleForEmail(booking.Email);
         var localStart = new DateTimeOffset(date.ToDateTime(new TimeOnly(14, 30), DateTimeKind.Local));
-        Assert.That(stored.ScheduledFor.Offset, Is.EqualTo(TimeSpan.Zero));
-        Assert.That(stored.ScheduledFor.UtcDateTime, Is.EqualTo(localStart.UtcDateTime));
-        Assert.That(stored.ExpectedEndTime?.UtcDateTime, Is.EqualTo(localStart.AddMinutes(120).UtcDateTime));
+        var expected = new { Offset = TimeSpan.Zero, Start = localStart.UtcDateTime, End = (DateTime?)localStart.AddMinutes(120).UtcDateTime };
+        var actual = new { stored.ScheduledFor.Offset, Start = stored.ScheduledFor.UtcDateTime, End = stored.ExpectedEndTime?.UtcDateTime };
+        Assert.That(actual, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [TestCase(1, 600)]
     [TestCase(0, 0)]
     [TestCase(99_999_999, 30)]
-    public async Task Rule003_SumAndDurationAreStoredUnchecked(int sum, int duration)
+    public async Task ShouldStoreSumAndDurationUnchecked(int sum, int duration)
     {
         var booking = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0)) with { Sum = sum, Duration = duration };
-        using var visitor = _factory.CreateApiClient();
 
-        using var response = await visitor.Post("api/appointment", booking);
+        await _site.Request(booking);
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         var stored = await _stored.SingleForEmail(booking.Email);
-        Assert.That(stored.Money, Is.EqualTo(sum));
-        Assert.That(stored.ExpectedEndTime - stored.ScheduledFor, Is.EqualTo(TimeSpan.FromMinutes(duration)));
+        var actual = new { stored.Money, Length = stored.ExpectedEndTime - stored.ScheduledFor };
+        Assert.That(actual, Is.EqualTo(new { Money = (decimal?)sum, Length = (TimeSpan?)TimeSpan.FromMinutes(duration) }).UsingPropertiesComparer());
     }
 
     [TestCase(-1)]
     [TestCase(100_000_000)]
-    public async Task Rule003_SumOutsideZeroToMaximumWholeMoney_Returns400(int sum)
+    public async Task ShouldRejectASumOutsideTheMoneyRange(int sum)
     {
         var booking = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0)) with { Sum = sum };
-        using var visitor = _factory.CreateApiClient();
 
-        using var response = await visitor.Post("api/appointment", booking);
+        var status = await _site.Book(booking);
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-        Assert.That(await _stored.ForEmail(booking.Email), Is.Empty);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(await _stored.ForEmail(booking.Email), Is.Empty);
+        }
     }
 
-    // Observed: Duration has no validator rule; a negative one makes Period throw, which surfaces as a 500 and emails the developer.
+    // Duration has no validator rule; a negative one makes Period throw, which surfaces as a 500 and emails the developer.
     [Test]
-    public async Task Rule003_NegativeDuration_Returns500_SavesNothing_AndEmailsTheDeveloper()
+    public async Task ShouldFailAndEmailTheDeveloperOnANegativeDuration()
     {
         var booking = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(13, 0)) with { Duration = -30 };
-        using var visitor = _factory.CreateApiClient();
-        var developerEmailsBefore = _factory.Emails.DeliveredTo(MarushApiFactory.DeveloperAddress).Count;
+        var developerEmailsBefore = DeveloperEmails().Count;
 
-        using var response = await visitor.Post("api/appointment", booking);
+        var status = await _site.Book(booking);
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
-        Assert.That(await _stored.ForEmail(booking.Email), Is.Empty);
-        var developerEmails = _factory.Emails.DeliveredTo(MarushApiFactory.DeveloperAddress);
-        Assert.That(developerEmails.Count, Is.EqualTo(developerEmailsBefore + 1));
-        Assert.That(developerEmails[^1].Subject, Is.EqualTo("Unhandled exception occurred!"));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status, Is.EqualTo(HttpStatusCode.InternalServerError));
+            Assert.That(await _stored.ForEmail(booking.Email), Is.Empty);
+            Assert.That(DeveloperEmails(), Has.Count.EqualTo(developerEmailsBefore + 1));
+            Assert.That(DeveloperEmails()[^1].Subject, Is.EqualTo("Unhandled exception occurred!"));
+        }
     }
 
     [Test]
-    public async Task Rule044_Rule045_OnlineRequestIsStoredRequested_BookedOnline_WithVisitorLanguage()
+    public async Task ShouldStoreARequestedOnlineAppointmentInTheVisitorLanguage()
     {
         var booking = OnlineBooking.On(BookingWindow.Weekday(5), new TimeOnly(15, 0)) with
         {
@@ -91,30 +93,25 @@ public sealed class OnlineBookingTests
             Sum = 4500,
             Duration = 90
         };
-        using var visitor = _factory.CreateApiClient("en");
 
-        using var response = await visitor.Post("api/appointment", booking);
+        await _site.Request(booking, "en");
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         var stored = await _stored.SingleForEmail(booking.Email);
-        Assert.That(stored.Status.Id, Is.EqualTo(AppointmentStatus.Requested.Value));
-        Assert.That(stored.BookedOnline, Is.True);
-        Assert.That(stored.Language, Is.EqualTo("en"));
-        Assert.That(stored.Money, Is.EqualTo(4500m));
-        Assert.That(stored.TreatmentNames(), Is.EqualTo(["Hidrafacijalni tretman"]));
-        Assert.That(stored.Phone, Is.EqualTo(booking.Phone));
+        var actual = new { Status = stored.Status.Id, stored.BookedOnline, stored.Language, stored.Money, Treatments = stored.TreatmentNames().ToArray(), stored.Phone };
+        var expected = new { Status = AppointmentStatus.Requested.Value, BookedOnline = true, Language = (string?)"en", Money = (decimal?)4500m, Treatments = new[] { "Hidrafacijalni tretman" }, booking.Phone };
+        Assert.That(actual, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [TestCase("de", "sr")]
     [TestCase("ru", "ru")]
-    public async Task Rule045_UnsupportedLanguageFallsBackToSerbian(string acceptLanguage, string storedLanguage)
+    public async Task ShouldFallBackToSerbianForAnUnsupportedLanguage(string acceptLanguage, string storedLanguage)
     {
         var booking = OnlineBooking.On(BookingWindow.Weekday(5), new TimeOnly(16, 0));
-        using var visitor = _factory.CreateApiClient(acceptLanguage);
 
-        using var response = await visitor.Post("api/appointment", booking);
+        await _site.Request(booking, acceptLanguage);
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         Assert.That((await _stored.SingleForEmail(booking.Email)).Language, Is.EqualTo(storedLanguage));
     }
+
+    private IReadOnlyList<EmailMessage> DeveloperEmails() => _factory.Emails.DeliveredTo(MarushApiFactory.DeveloperAddress);
 }

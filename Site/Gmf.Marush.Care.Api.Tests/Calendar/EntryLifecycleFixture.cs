@@ -5,109 +5,113 @@ using Gmf.Marush.Care.Domain.Enumerations;
 namespace Gmf.Marush.Care.Api.Tests.Calendar;
 
 /// <summary>What creating and deleting calendar entries does to appointments (CalendarModificationRepository, CalendarEntryAppointments).</summary>
-public sealed class EntryLifecycleTests
+public sealed class EntryLifecycleFixture
 {
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
-    private readonly ClientCards _cards;
+    private readonly PublicSite _site;
 
-    public EntryLifecycleTests()
+    public EntryLifecycleFixture()
     {
         _stored = new(_factory);
-        _cards = new(_factory);
+        _site = new(_factory);
     }
 
     [OneTimeTearDown]
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task Rule049_AnEntryWithoutARequest_CreatesAnApprovedSerbianAppointmentForTheClient()
+    public async Task ShouldCreateAnApprovedSerbianAppointmentWithoutARequest()
     {
-        using var staff = await StaffAccount.SignedInClient(_factory);
+        using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody { Phones = ["0651111111", "0652222222"] };
-        var client = await _cards.Create(staff, card);
+        var client = await desk.NewClient(card);
 
-        using var response = await staff.Post("api/calendar/entry",
-            CalendarEntryBody.ForCustomer(client, new DateOnly(2031, 5, 6), new TimeOnly(11, 0), new TimeOnly(12, 0)));
+        var status = await desk.Place(CalendarEntryBody.ForCustomer(client, new DateOnly(2031, 5, 6), new TimeOnly(11, 0), new TimeOnly(12, 0)));
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
         var appointment = await _stored.SingleForEmail(card.Email);
-        Assert.That(appointment.CustomerId, Is.EqualTo(client));
-        Assert.That(appointment.Status.Id, Is.EqualTo(AppointmentStatus.Approved.Value));
-        Assert.That(appointment.Language, Is.EqualTo("sr"));
-        Assert.That(appointment.BookedOnline, Is.False);
-        Assert.That(card.Phones, Does.Contain(appointment.Phone));
-        Assert.That(await _stored.EntriesFor(appointment.Id), Has.Exactly(1).Items);
+        var actual = new { Status = appointment.Status.Id, appointment.CustomerId, appointment.Language, appointment.BookedOnline };
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status, Is.EqualTo(HttpStatusCode.Created));
+            Assert.That(actual, Is.EqualTo(new { Status = AppointmentStatus.Approved.Value, CustomerId = client, Language = (string?)"sr", BookedOnline = false }).UsingPropertiesComparer());
+            Assert.That(card.Phones, Does.Contain(appointment.Phone));
+            Assert.That(await _stored.EntriesFor(appointment.Id), Has.Exactly(1).Items);
+        }
     }
 
     [Test]
-    public async Task Rule049_AnEntryForAnUnknownClient_Returns404_AndCreatesNothing()
+    public async Task ShouldCreateNothingForAnUnknownClient()
     {
-        using var staff = await StaffAccount.SignedInClient(_factory);
+        using var desk = await SalonDesk.SignIn(_factory);
         var unknownClient = Guid.NewGuid();
 
-        using var response = await staff.Post("api/calendar/entry",
-            CalendarEntryBody.ForCustomer(unknownClient, new DateOnly(2031, 5, 7), new TimeOnly(11, 0), new TimeOnly(12, 0)));
+        var status = await desk.Place(CalendarEntryBody.ForCustomer(unknownClient, new DateOnly(2031, 5, 7), new TimeOnly(11, 0), new TimeOnly(12, 0)));
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
-        Assert.That(await _stored.ForCustomer(unknownClient), Is.Empty);
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status, Is.EqualTo(HttpStatusCode.NotFound));
+            Assert.That(await _stored.ForCustomer(unknownClient), Is.Empty);
+        }
     }
 
+    // Once on the calendar, the time is stored as wall-clock time with a zero offset (reviewed as wrong; Phase 5 unifies it).
     [Test]
-    public async Task Rule050_PlacingAnOnlineRequestOnTheCalendar_KeepsItRequested_AndMovesItToTheChosenClient()
+    public async Task ShouldKeepAPlacedRequestRequestedAndMoveItToTheChosenClient()
     {
-        using var staff = await StaffAccount.SignedInClient(_factory);
-        var chosenClient = await _cards.Create(staff, new CustomerCardBody());
-        var booking = OnlineBooking.On(BookingWindow.Weekday(5), new TimeOnly(12, 0));
-        using var visitor = _factory.CreateApiClient("en");
-        using var booked = await visitor.Post("api/appointment", booking);
-        var request = await _stored.SingleForEmail(booking.Email);
+        using var desk = await SalonDesk.SignIn(_factory);
+        var chosenClient = await desk.NewClient();
+        var request = await _site.Request(OnlineBooking.On(BookingWindow.Weekday(5), new TimeOnly(12, 0)), "en");
         var day = new DateOnly(2031, 5, 8);
 
-        using var response = await staff.Post("api/calendar/entry",
-            CalendarEntryBody.FromRequest(request.Id, day, new TimeOnly(15, 0), new TimeOnly(16, 30)) with { CustomerId = chosenClient });
+        var status = await desk.Place(CalendarEntryBody.FromRequest(request, day, new TimeOnly(15, 0), new TimeOnly(16, 30)) with { CustomerId = chosenClient });
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
-        var placed = await _stored.ById(request.Id);
-        Assert.That(placed, Is.Not.Null);
-        Assert.That(placed.Status.Id, Is.EqualTo(AppointmentStatus.Requested.Value));
-        Assert.That(placed.BookedOnline, Is.True);
-        Assert.That(placed.CustomerId, Is.EqualTo(chosenClient));
-        Assert.That(placed.Language, Is.EqualTo("en"));
-        // RULE-006: once on the calendar, the time is stored as wall-clock time with a zero offset.
-        Assert.That(placed.ScheduledFor, Is.EqualTo(new DateTimeOffset(day, new TimeOnly(15, 0), TimeSpan.Zero)));
-        Assert.That(placed.ExpectedEndTime, Is.EqualTo(new DateTimeOffset(day, new TimeOnly(16, 30), TimeSpan.Zero)));
-        Assert.That(await _stored.EntriesFor(request.Id), Has.Exactly(1).Items);
+        var placed = await _stored.ById(request);
+        var actual = new { Status = placed?.Status.Id, placed?.BookedOnline, placed?.CustomerId, placed?.Language, placed?.ScheduledFor, placed?.ExpectedEndTime };
+        var expected = new
+        {
+            Status = (Guid?)AppointmentStatus.Requested.Value,
+            BookedOnline = (bool?)true,
+            CustomerId = (Guid?)chosenClient,
+            Language = (string?)"en",
+            ScheduledFor = (DateTimeOffset?)new DateTimeOffset(day, new TimeOnly(15, 0), TimeSpan.Zero),
+            ExpectedEndTime = (DateTimeOffset?)new DateTimeOffset(day, new TimeOnly(16, 30), TimeSpan.Zero)
+        };
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status, Is.EqualTo(HttpStatusCode.Created));
+            Assert.That(actual, Is.EqualTo(expected).UsingPropertiesComparer());
+            Assert.That(await _stored.EntriesFor(request), Has.Exactly(1).Items);
+        }
     }
 
     [Test]
-    public async Task Rule054_DeletingAnEntry_DeletesItsAppointment_WithoutEmailingTheClient()
+    public async Task ShouldDeleteTheAppointmentWithoutEmailingTheClient()
     {
-        using var staff = await StaffAccount.SignedInClient(_factory);
+        using var desk = await SalonDesk.SignIn(_factory);
         var booking = OnlineBooking.On(BookingWindow.Weekday(6), new TimeOnly(13, 0));
-        using var visitor = _factory.CreateApiClient();
-        using var booked = await visitor.Post("api/appointment", booking);
-        var request = await _stored.SingleForEmail(booking.Email);
-        using var placed = await staff.Post("api/calendar/entry",
-            CalendarEntryBody.FromRequest(request.Id, new DateOnly(2031, 5, 9), new TimeOnly(13, 0), new TimeOnly(14, 0)));
-        var entryId = (await _stored.EntriesFor(request.Id)).Single().Id;
+        var request = await _site.Request(booking);
+        _ = await desk.Place(CalendarEntryBody.FromRequest(request, new DateOnly(2031, 5, 9), new TimeOnly(13, 0), new TimeOnly(14, 0)));
         var emailsBefore = _factory.Emails.DeliveredTo(booking.Email).Count;
 
-        using var response = await staff.Delete($"api/calendar/entry/{entryId}");
+        var status = await desk.Delete((await _stored.EntriesFor(request)).Single().Id);
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NoContent));
-        Assert.That(await _stored.ById(request.Id), Is.Null);
-        Assert.That(await _stored.EntriesFor(request.Id), Is.Empty);
-        Assert.That(_factory.Emails.DeliveredTo(booking.Email).Count, Is.EqualTo(emailsBefore));
+        using (Assert.EnterMultipleScope())
+        {
+            Assert.That(status, Is.EqualTo(HttpStatusCode.NoContent));
+            Assert.That(await _stored.ById(request), Is.Null);
+            Assert.That(await _stored.EntriesFor(request), Is.Empty);
+            Assert.That(_factory.Emails.DeliveredTo(booking.Email), Has.Count.EqualTo(emailsBefore));
+        }
     }
 
     [Test]
-    public async Task Rule054_DeletingAnUnknownEntry_Returns404()
+    public async Task ShouldNotFindAnUnknownEntryToDelete()
     {
-        using var staff = await StaffAccount.SignedInClient(_factory);
+        using var desk = await SalonDesk.SignIn(_factory);
 
-        using var response = await staff.Delete($"api/calendar/entry/{Guid.NewGuid()}");
+        var status = await desk.Delete(Guid.NewGuid());
 
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        Assert.That(status, Is.EqualTo(HttpStatusCode.NotFound));
     }
 }
