@@ -10,23 +10,23 @@ public sealed class StoredAppointments(MarushApiFactory factory)
     public async Task<IReadOnlyList<AppointmentDto>> ForEmail(string email) =>
         await factory.QueryDatabase(async context => await WithDetails(context.Set<AppointmentDto>())
             .Where(appointment => appointment.Email == email)
-            .ToListAsync(TestContext.Current.CancellationToken));
+            .ToListAsync(TestContext.CurrentContext.CancellationToken));
 
     public async Task<IReadOnlyList<AppointmentDto>> ForCustomer(Guid customerId) =>
         await factory.QueryDatabase(async context => await WithDetails(context.Set<AppointmentDto>())
             .Where(appointment => appointment.CustomerId == customerId)
-            .ToListAsync(TestContext.Current.CancellationToken));
+            .ToListAsync(TestContext.CurrentContext.CancellationToken));
 
     public async Task<AppointmentDto?> ById(Guid id) =>
         await factory.QueryDatabase(async context => await WithDetails(context.Set<AppointmentDto>())
-            .SingleOrDefaultAsync(appointment => appointment.Id == id, TestContext.Current.CancellationToken));
+            .SingleOrDefaultAsync(appointment => appointment.Id == id, TestContext.CurrentContext.CancellationToken));
 
     public async Task<AppointmentDto> SingleForEmail(string email) => (await ForEmail(email)).Single();
 
     public async Task<IReadOnlyList<CalendarEntryDto>> EntriesFor(Guid appointmentId) =>
         await factory.QueryDatabase(async context => await context.Set<CalendarEntryDto>()
             .Where(entry => entry.AppointmentId == appointmentId)
-            .ToListAsync(TestContext.Current.CancellationToken));
+            .ToListAsync(TestContext.CurrentContext.CancellationToken));
 
     private static IQueryable<AppointmentDto> WithDetails(IQueryable<AppointmentDto> appointments) => appointments
         .AsNoTracking()

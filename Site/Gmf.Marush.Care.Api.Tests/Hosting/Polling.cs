@@ -17,7 +17,7 @@ public static class Polling
                 return found;
             }
 
-            await Task.Delay(Interval, TestContext.Current.CancellationToken);
+            await Task.Delay(Interval, TestContext.CurrentContext.CancellationToken);
         }
 
         throw new TimeoutException($"Gave up after {Timeout.TotalSeconds} s waiting for {description}.");

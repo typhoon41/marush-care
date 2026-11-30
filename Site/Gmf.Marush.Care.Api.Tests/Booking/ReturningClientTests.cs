@@ -4,70 +4,80 @@ using Gmf.Marush.Care.Api.Tests.Hosting;
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
 /// <summary>Which client an online request attaches to (Appointment.Service.Schedule, CustomerRetrievalRepository.FindCustomerBy).</summary>
-public sealed class ReturningClientTests(MarushApiFactory factory) : IClassFixture<MarushApiFactory>
+public sealed class ReturningClientTests
 {
-    private readonly StoredAppointments _stored = new(factory);
-    private readonly ClientCards _cards = new(factory);
+    private readonly MarushApiFactory _factory = new();
+    private readonly StoredAppointments _stored;
+    private readonly ClientCards _cards;
 
-    [Fact]
+    public ReturningClientTests()
+    {
+        _stored = new(_factory);
+        _cards = new(_factory);
+    }
+
+    [OneTimeTearDown]
+    public void DisposeHost() => _factory.Dispose();
+
+    [Test]
     public async Task Rule036_SameEmailAndPhone_AttachesToTheExistingClient_AndKeepsTheStoredName()
     {
         var first = OnlineBooking.On(BookingWindow.Weekday(2), new TimeOnly(12, 0)) with { Name = "Ana", Phone = "0641112222" };
         var second = first with { Name = "Anica", Time = WireFormat.Time(new TimeOnly(15, 0)) };
 
-        Assert.Equal(HttpStatusCode.OK, await Book(first));
-        Assert.Equal(HttpStatusCode.OK, await Book(second));
+        Assert.That(await Book(first), Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await Book(second), Is.EqualTo(HttpStatusCode.OK));
 
         var appointments = await _stored.ForEmail(first.Email);
-        Assert.Equal(2, appointments.Count);
-        Assert.Single(appointments.Select(appointment => appointment.CustomerId).Distinct());
-        Assert.Single(await _cards.AllIdsFor(first.Email));
-        Assert.All(appointments, appointment => Assert.Equal("Ana", appointment.Customer.Name));
+        Assert.That(appointments.Count, Is.EqualTo(2));
+        Assert.That(appointments.Select(appointment => appointment.CustomerId).Distinct(), Has.Exactly(1).Items);
+        Assert.That(await _cards.AllIdsFor(first.Email), Has.Exactly(1).Items);
+        Assert.That(appointments.Select(appointment => appointment.Customer.Name), Is.All.EqualTo("Ana"));
     }
 
-    [Fact]
+    [Test]
     public async Task Rule036_SameEmailWithAnotherPhone_CreatesASecondClient()
     {
         var first = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(12, 0)) with { Phone = "0641234567" };
         var second = first with { Phone = "0659999999" };
 
-        Assert.Equal(HttpStatusCode.OK, await Book(first));
-        Assert.Equal(HttpStatusCode.OK, await Book(second));
+        Assert.That(await Book(first), Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await Book(second), Is.EqualTo(HttpStatusCode.OK));
 
-        Assert.Equal(2, (await _cards.AllIdsFor(first.Email)).Count);
+        Assert.That((await _cards.AllIdsFor(first.Email)).Count, Is.EqualTo(2));
     }
 
-    [Fact]
+    [Test]
     public async Task Rule036_SamePhoneWithAnotherEmail_CreatesASecondClient()
     {
         var first = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(13, 0)) with { Phone = "0647778888" };
         var second = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(14, 0)) with { Phone = "0647778888" };
 
-        Assert.Equal(HttpStatusCode.OK, await Book(first));
-        Assert.Equal(HttpStatusCode.OK, await Book(second));
+        Assert.That(await Book(first), Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await Book(second), Is.EqualTo(HttpStatusCode.OK));
 
         var firstClient = (await _stored.SingleForEmail(first.Email)).CustomerId;
         var secondClient = (await _stored.SingleForEmail(second.Email)).CustomerId;
-        Assert.NotEqual(firstClient, secondClient);
+        Assert.That(secondClient, Is.Not.EqualTo(firstClient));
     }
 
     // The incoming email is lower-cased (Customer constructor) before the exact-match lookup.
-    [Fact]
+    [Test]
     public async Task Rule036_EmailIsLowerCasedBeforeMatching()
     {
         var first = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0));
         var shouted = first with { Email = first.Email.ToUpperInvariant() };
 
-        Assert.Equal(HttpStatusCode.OK, await Book(first));
-        Assert.Equal(HttpStatusCode.OK, await Book(shouted));
+        Assert.That(await Book(first), Is.EqualTo(HttpStatusCode.OK));
+        Assert.That(await Book(shouted), Is.EqualTo(HttpStatusCode.OK));
 
-        Assert.Equal(2, (await _stored.ForEmail(first.Email)).Count);
-        Assert.Single(await _cards.AllIdsFor(first.Email));
+        Assert.That((await _stored.ForEmail(first.Email)).Count, Is.EqualTo(2));
+        Assert.That(await _cards.AllIdsFor(first.Email), Has.Exactly(1).Items);
     }
 
     private async Task<HttpStatusCode> Book(OnlineBooking booking)
     {
-        using var visitor = factory.CreateApiClient();
+        using var visitor = _factory.CreateApiClient();
         using var response = await visitor.Post("api/appointment", booking);
         return response.StatusCode;
     }

@@ -31,7 +31,7 @@ filters and validators, and changes only the edges:
 Two hosting traps, both worked around in the factory:
 
 - `ConfigureTestContainer` is ignored under minimal hosting. Autofac changes go through `builder.ConfigureContainer` in `CreateHost`, which runs after Program's own `ConfigureContainer`.
-- `SwaggerExtensions` loads `<entry assembly>.xml`, so this project generates its XML documentation file.
+- `SwaggerExtensions` loads `<entry assembly>.xml`. Under VSTest the entry assembly is `testhost`, so this project generates its XML documentation file and copies it to `testhost.xml` after each build (`CopyDocumentationForTestHost` in the csproj).
 
 Clients use `https://localhost`, as production is served over HTTPS. The pipeline ends with `UseHttpsRedirection`, so an HTTP request that matches no endpoint could get a redirect instead of a 404.
 
@@ -49,7 +49,7 @@ Whatever depends on these needs a SQL Server run.
 ## Add a case
 
 1. Find the rule in `analysis/marush/BUSINESS_RULES.md` and check its verdict in `RULE_REVIEWS.json`. For a rule marked `wrong`, pin today's behavior and say so in a comment.
-2. Put the test in the class for the module that owns the behavior (`Booking/`, `Calendar/`, `Customers/`, `Security/`). Every class takes `MarushApiFactory` as an `IClassFixture`, so the tests in a class share one database. Give each test its own data: a fresh `OnlineBooking` or `CustomerCardBody` comes with a unique email, and calendar tests use dates no other test in the class uses.
+2. Put the test in the class for the module that owns the behavior (`Booking/`, `Calendar/`, `Customers/`, `Security/`). Every class is an NUnit fixture that owns one `MarushApiFactory` field (created once per class, disposed in `[OneTimeTearDown]`), so the tests in a class share one database. Give each test its own data: a fresh `OnlineBooking` or `CustomerCardBody` comes with a unique email, and calendar tests use dates no other test in the class uses.
 3. Name the test after the rule: `Rule047_DecisionOnlyFromRequested_SecondDecisionChangesNothing`. `modernize-verify` finds tests by that id.
 4. Use literal inputs and literal expected values. Booking dates come from `BookingWindow`, relative to the server clock, so they never go stale.
 5. Write the expected value from what the code does. If that differs from `BUSINESS_RULES.md`, keep the observed value and report the difference.

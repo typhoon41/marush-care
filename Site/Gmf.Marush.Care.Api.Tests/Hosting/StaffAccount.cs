@@ -27,7 +27,7 @@ public sealed class StaffAccount
         var hash = new PasswordHasher<ExistingUser>().HashPassword(new ExistingUser(Guid.Empty, account.Username, string.Empty), FakePassword);
         await factory.ChangeDatabase(async context =>
             _ = await context.Set<UserDto>().AddAsync(new UserDto { Username = account.Username, Password = hash },
-                TestContext.Current.CancellationToken));
+                TestContext.CurrentContext.CancellationToken));
         return account;
     }
 
@@ -44,7 +44,7 @@ public sealed class StaffAccount
         ArgumentNullException.ThrowIfNull(client);
         using var response = await client.Post("api/user/login", LoginBody);
         _ = response.EnsureSuccessStatusCode();
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.CurrentContext.CancellationToken);
         return body.GetProperty("token").GetString() ?? throw new InvalidOperationException("Login returned no token.");
     }
 }

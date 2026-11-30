@@ -18,16 +18,16 @@ public sealed class MarushApiClient : IDisposable
     public void UseToken(string token) => _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
 
     public async Task<HttpResponseMessage> Get(string route) =>
-        await _client.GetAsync(Relative(route), TestContext.Current.CancellationToken);
+        await _client.GetAsync(Relative(route), TestContext.CurrentContext.CancellationToken);
 
     public async Task<HttpResponseMessage> Post<TBody>(string route, TBody body) =>
-        await _client.PostAsJsonAsync(Relative(route), body, TestContext.Current.CancellationToken);
+        await _client.PostAsJsonAsync(Relative(route), body, TestContext.CurrentContext.CancellationToken);
 
     public async Task<HttpResponseMessage> Put<TBody>(string route, TBody body) =>
-        await _client.PutAsJsonAsync(Relative(route), body, TestContext.Current.CancellationToken);
+        await _client.PutAsJsonAsync(Relative(route), body, TestContext.CurrentContext.CancellationToken);
 
     public async Task<HttpResponseMessage> Delete(string route) =>
-        await _client.DeleteAsync(Relative(route), TestContext.Current.CancellationToken);
+        await _client.DeleteAsync(Relative(route), TestContext.CurrentContext.CancellationToken);
 
     public void Dispose() => _client.Dispose();
 

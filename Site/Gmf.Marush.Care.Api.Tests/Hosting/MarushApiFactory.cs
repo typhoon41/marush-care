@@ -53,7 +53,7 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<MarushCareContext>();
         await change(context);
-        _ = await context.SaveChangesAsync(TestContext.Current.CancellationToken);
+        _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)

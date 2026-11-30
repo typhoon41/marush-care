@@ -16,7 +16,7 @@ public sealed class CalendarWeekView
         ArgumentNullException.ThrowIfNull(staff);
         using var response = await staff.Get($"api/calendar/week?weekStart={day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
         _ = response.EnsureSuccessStatusCode();
-        return new CalendarWeekView(await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken));
+        return new CalendarWeekView(await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.CurrentContext.CancellationToken));
     }
 
     public IEnumerable<JsonElement> Entries => _week.GetProperty("entries").EnumerateArray();

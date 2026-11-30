@@ -11,7 +11,7 @@ Recorded: `baseline/api-baseline.trx` (85 tests, VSTest TRX), `baseline/frontend
 
 | Suite | Runner | Executed | Passed | Failed | Skipped |
 |---|---|---|---|---|---|
-| API contract (`Site/Gmf.Marush.Care.Api.Tests`) | xUnit v3 (VSTest), Release | 85 | 85 | 0 | 0 |
+| API contract (`Site/Gmf.Marush.Care.Api.Tests`) | NUnit 5.0.0 (NUnit3TestAdapter 6.3.1, VSTest), Release | 85 | 85 | 0 | 0 |
 | Front-end unit (13 specs) | Vitest 3.2.7 via `@angular/build:unit-test`, jsdom | 72 | 72 | 0 | 0 |
 | SSR snapshot (`tests/ssr`) | `node --test`, built `dist/server/server.mjs` | 216 | 216 | 0 | 0 |
 
