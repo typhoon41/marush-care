@@ -11,17 +11,16 @@ Everything runs from the .NET Aspire host (`Gmf.Marush.Care.Host`): a SQL Server
 * .NET 10 SDK, with Visual Studio or VS Code
 * Node.js 22.20.0 (with npm)
 * Docker Desktop, running before you start the host
+* Aspire CLI 17 (PowerShell): `irm https://aspire.dev/install.ps1 | iex`. Aspire 17 runs its orchestrator and dashboard from the CLI's bundle, so the host doesn't build without it. Restart Visual Studio and terminals afterwards so they pick up the new `PATH` (`aspire --version` should print 17.x). A CLI installed as a .NET tool isn't detected, because the build looks for `aspire.exe` on `PATH`.
 * `dotnet tool install --global dotnet-ef`, only if you author migrations
 
 ## First run
 
-1. Install the frontend packages once: `npm ci` in `Site/Gmf.Marush.Care.App`.
-2. Start the host: set `Gmf.Marush.Care.Host` as the startup project and press F5, or run `dotnet run --project Gmf.Marush.Care.Host`. The first run downloads the Aspire bundle and the SQL Server image, which takes a few minutes.
-3. The Aspire dashboard opens at https://localhost:17001. It starts these resources:
+1. Start the host: set `Gmf.Marush.Care.Host` as the startup project and press F5, or run `dotnet run --project Gmf.Marush.Care.Host`. The first run downloads the SQL Server image, which takes a few minutes. If Visual Studio reports build errors, don't accept "run the last successful build": that runs stale binaries.
+2. The Aspire dashboard opens at https://localhost:17001. It starts the resources in order, each one waiting for the previous to be healthy:
    * `sql`: SQL Server container with the `MarushCare` database
-   * `marush-care-api`: the API at https://localhost:7251 (Swagger at `/swagger`)
-   * `marush-care-app`: the Angular dev server at http://localhost:4200
-4. On startup in Development, the API applies all pending migrations, then seeds the database if it has no users yet.
+   * `marush-care-api`: the API at https://localhost:7251 (Swagger at `/swagger`). In Development it applies all pending migrations and seeds the database if it has no users yet, before it reports healthy.
+   * `marush-care-app`: installs the npm packages, then serves the Angular dev server at http://localhost:4200
 
 ## Seeded data
 
