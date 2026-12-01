@@ -12,69 +12,48 @@ namespace Gmf.Marush.Care.Api.Tests.Security;
 /// <summary>JWT bearer validation on the staff endpoints (AuthenticationExtensions, [Authorize] on CalendarController and CustomerController).</summary>
 public sealed class TokenValidationFixture
 {
-    private const string WeekRoute = "api/calendar/week?weekStart=2031-07-07";
-
     private readonly MarushApiFactory _factory = new();
-
-    public static IEnumerable<TestCaseData> StaffEndpoints =>
-    [
-        new("GET", WeekRoute),
-        new("GET", $"api/customer/{Guid.Empty}"),
-        new("POST", "api/customer/get-all"),
-        new("POST", "api/calendar/entry"),
-        new("DELETE", $"api/calendar/entry/{Guid.Empty}")
-    ];
 
     [OneTimeTearDown]
     public void DisposeHost() => _factory.Dispose();
 
-    [TestCaseSource(nameof(StaffEndpoints))]
-    public async Task ShouldRequireAToken(string method, string route) =>
-        Assert.That(await SendAnonymously(method, route), Is.EqualTo(HttpStatusCode.Unauthorized));
-
-    [Test]
-    public async Task ShouldAcceptATokenSignedWithTheConfiguredSettings() =>
-        Assert.That(await WeekWith(Token(Jwt("Key"), Jwt("Issuer"), Jwt("Audience"), InFiveMinutes())), Is.EqualTo(HttpStatusCode.OK));
-
-    [Test]
-    public async Task ShouldRejectAnotherSigningKey() =>
-        Assert.That(await WeekWith(Token("another-fake-signing-key-0000000000000000000000000000000000000", Jwt("Issuer"), Jwt("Audience"), InFiveMinutes())),
-            Is.EqualTo(HttpStatusCode.Unauthorized));
-
-    [Test]
-    public async Task ShouldRejectAnotherIssuer() =>
-        Assert.That(await WeekWith(Token(Jwt("Key"), "https://other-issuer.marush.test", Jwt("Audience"), InFiveMinutes())), Is.EqualTo(HttpStatusCode.Unauthorized));
-
-    [Test]
-    public async Task ShouldRejectAnotherAudience() =>
-        Assert.That(await WeekWith(Token(Jwt("Key"), Jwt("Issuer"), "https://other-audience.marush.test", InFiveMinutes())), Is.EqualTo(HttpStatusCode.Unauthorized));
-
-    // The default clock skew is 5 minutes, so the token expired 10 minutes ago.
-    [Test]
-    public async Task ShouldRejectAnExpiredToken() =>
-        Assert.That(await WeekWith(Token(Jwt("Key"), Jwt("Issuer"), Jwt("Audience"), DateTime.UtcNow.AddMinutes(-10))), Is.EqualTo(HttpStatusCode.Unauthorized));
-
-    private static DateTime InFiveMinutes() => DateTime.UtcNow.AddMinutes(5);
-
-    private static string Token(string key, string issuer, string audience, DateTime expires)
+    [TestCaseSource(typeof(StaffEndpointSource), nameof(StaffEndpointSource.Cases))]
+    public async Task ShouldRequireAToken(StaffEndpointData endpoint)
     {
-        var credentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), SecurityAlgorithms.HmacSha256);
-        var token = new JwtSecurityToken(issuer, audience, [new Claim(ClaimTypes.Name, "crafted"), new Claim(JwtRegisteredClaimNames.Sub, Guid.NewGuid().ToString())],
-            expires.AddMinutes(-60), expires, credentials);
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        var status = await SendAnonymously(endpoint);
+
+        Assert.That(status, Is.EqualTo(HttpStatusCode.Unauthorized));
+    }
+
+    [TestCaseSource(typeof(CraftedTokenSource), nameof(CraftedTokenSource.Cases))]
+    public async Task ShouldAcceptOnlyTheConfiguredKeyIssuerAudienceAndLifetime(CraftedTokenData token)
+    {
+        var status = await WeekWith(Crafted(token));
+
+        Assert.That(status, Is.EqualTo(token.Expected));
+    }
+
+    private string Crafted(CraftedTokenData token)
+    {
+        var expires = DateTime.UtcNow.AddMinutes(token.ExpiresInMinutes);
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(token.Key ?? Jwt("Key")));
+        var crafted = new JwtSecurityToken(token.Issuer ?? Jwt("Issuer"), token.Audience ?? Jwt("Audience"),
+            [new Claim(ClaimTypes.Name, "crafted"), new Claim(JwtRegisteredClaimNames.Sub, Guid.NewGuid().ToString())],
+            expires.AddMinutes(-60), expires, new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
+        return new JwtSecurityTokenHandler().WriteToken(crafted);
     }
 
     private string Jwt(string setting) =>
         _factory.Services.GetRequiredService<IConfiguration>()[$"Jwt:{setting}"] ?? throw new InvalidOperationException($"Jwt:{setting} is not configured.");
 
-    private async Task<HttpStatusCode> SendAnonymously(string method, string route)
+    private async Task<HttpStatusCode> SendAnonymously(StaffEndpointData endpoint)
     {
         using var anonymous = _factory.CreateApiClient();
-        using var response = method switch
+        using var response = endpoint.Method switch
         {
-            "POST" => await anonymous.Post(route, new { }),
-            "DELETE" => await anonymous.Delete(route),
-            _ => await anonymous.Get(route)
+            "POST" => await anonymous.Post(endpoint.Route, new { }),
+            "DELETE" => await anonymous.Delete(endpoint.Route),
+            _ => await anonymous.Get(endpoint.Route)
         };
         return response.StatusCode;
     }
@@ -83,7 +62,7 @@ public sealed class TokenValidationFixture
     {
         using var client = _factory.CreateApiClient();
         client.UseToken(token);
-        using var response = await client.Get(WeekRoute);
+        using var response = await client.Get(StaffEndpointSource.WeekRoute);
         return response.StatusCode;
     }
 }

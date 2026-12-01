@@ -23,12 +23,12 @@ public sealed class CalendarWeekView
 
     public IEnumerable<JsonElement> PublicAppointments => _week.GetProperty("publicAppointments").EnumerateArray();
 
-    public (string? Start, string? End) EntryTimes(Guid appointmentId) =>
+    public SlotTimes EntryTimes(Guid appointmentId) =>
         Times(Entries.Single(entry => entry.GetProperty("appointmentId").GetGuid() == appointmentId));
 
-    public (string? Start, string? End) RequestTimes(Guid appointmentId) =>
+    public SlotTimes RequestTimes(Guid appointmentId) =>
         Times(PublicAppointments.Single(request => request.GetProperty("id").GetGuid() == appointmentId));
 
-    private static (string? Start, string? End) Times(JsonElement item) =>
-        (item.GetProperty("startTime").GetString(), item.GetProperty("endTime").GetString());
+    private static SlotTimes Times(JsonElement item) =>
+        new(item.GetProperty("startTime").GetString(), item.GetProperty("endTime").GetString());
 }

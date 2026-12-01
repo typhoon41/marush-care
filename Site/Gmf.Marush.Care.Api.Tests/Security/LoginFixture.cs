@@ -8,8 +8,6 @@ namespace Gmf.Marush.Care.Api.Tests.Security;
 /// <summary>POST api/user/login (UserController.Login, UserService.Validate) and the DEBUG-only api/user/create.</summary>
 public sealed class LoginFixture
 {
-    private const string FakePassword = "fake-password-for-tests";
-
     private readonly MarushApiFactory _factory = new();
 
     [OneTimeTearDown]
@@ -24,13 +22,8 @@ public sealed class LoginFixture
         var token = new JwtSecurityTokenHandler().ReadJwtToken(await account.SignIn(client));
 
         var audit = await _factory.PublishedEvents.WaitFor<UserAuthenticated>(published => published.Details()[0] == account.Username);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(token.Issuer, Is.EqualTo("https://issuer.marush.test"));
-            Assert.That(token.Audiences, Is.EqualTo(["https://audience.marush.test"]));
-            Assert.That(token.ValidTo - DateTime.UtcNow, Is.InRange(TimeSpan.FromMinutes(58), TimeSpan.FromMinutes(60)));
-            Assert.That(audit.Name, Is.EqualTo("UserAuthenticated"));
-        }
+        var expected = new IssuedToken("https://issuer.marush.test", ["https://audience.marush.test"], true, "UserAuthenticated");
+        Assert.That(IssuedToken.From(token, audit.Name), Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     // The failure audit is queued in the request's unit of work; it is published only because a 400 still commits.
@@ -39,26 +32,17 @@ public sealed class LoginFixture
     {
         var account = await StaffAccount.Register(_factory);
 
-        using var response = await SignIn(account.Username, "not-the-password");
+        var outcome = await SignIn(new Credentials(account.Username, "not-the-password"));
 
-        var audit = await _factory.PublishedEvents.WaitFor<UserAuthenticationFailure>(published => published.Details()[0] == account.Username);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-            Assert.That(await response.Content.ReadAsStringAsync(TestContext.CurrentContext.CancellationToken), Does.Not.Contain("token"));
-            Assert.That(audit.Name, Is.EqualTo("UserUnauthorized"));
-        }
+        Assert.That(outcome, Is.EqualTo(LoginOutcome.Refused()).UsingPropertiesComparer());
     }
 
     [Test]
     public async Task ShouldTreatAnUnknownUserLikeAWrongPassword()
     {
-        var username = $"nobody-{Guid.NewGuid():N}";
+        var outcome = await SignIn(Credentials.Unique() with { Password = "anything" });
 
-        using var response = await SignIn(username, "anything");
-
-        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-        _ = await _factory.PublishedEvents.WaitFor<UserAuthenticationFailure>(published => published.Details()[0] == username);
+        Assert.That(outcome, Is.EqualTo(LoginOutcome.Refused()).UsingPropertiesComparer());
     }
 
     // Login and client create carry ValidateCaptchaAttribute too; outside Production no Captcha headers are needed.
@@ -69,24 +53,20 @@ public sealed class LoginFixture
 
         using var created = await desk.Staff.Post("api/customer", new CustomerCardBody());
 
-        Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+        Assert.That(CaptchaFreeCall.From(created), Is.EqualTo(CaptchaFreeCall.Accepted(HttpStatusCode.Created)).UsingPropertiesComparer());
     }
 
 #if DEBUG
     [Test]
     public async Task ShouldCreateUsersWithoutLoginInDebugBuilds()
     {
-        var username = $"created-{Guid.NewGuid():N}";
+        var credentials = Credentials.Unique();
         using var client = _factory.CreateApiClient();
 
-        using var created = await client.Post("api/user/create", new { email = username, password = FakePassword });
+        using var created = await client.Post("api/user/create", credentials);
 
-        using var login = await SignIn(username, FakePassword);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(login.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-        }
+        var login = await LoginStatus(credentials);
+        Assert.That(new UserCreation(created.StatusCode, login), Is.EqualTo(new UserCreation(HttpStatusCode.OK, HttpStatusCode.OK)).UsingPropertiesComparer());
     }
 #else
     [Test]
@@ -94,15 +74,30 @@ public sealed class LoginFixture
     {
         using var client = _factory.CreateApiClient();
 
-        using var created = await client.Post("api/user/create", new { email = $"created-{Guid.NewGuid():N}", password = FakePassword });
+        using var created = await client.Post("api/user/create", Credentials.Unique());
 
         Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
     }
 #endif
 
-    private async Task<HttpResponseMessage> SignIn(string username, string password)
+    private async Task<HttpResponseMessage> Post(Credentials credentials)
     {
         using var client = _factory.CreateApiClient();
-        return await client.Post("api/user/login", new { email = username, password });
+        return await client.Post("api/user/login", credentials);
+    }
+
+    private async Task<HttpStatusCode> LoginStatus(Credentials credentials)
+    {
+        using var response = await Post(credentials);
+        return response.StatusCode;
+    }
+
+    // A refused login answers without a token and publishes UserAuthenticationFailure for the username.
+    private async Task<LoginOutcome> SignIn(Credentials credentials)
+    {
+        using var response = await Post(credentials);
+        var body = await response.Content.ReadAsStringAsync(TestContext.CurrentContext.CancellationToken);
+        var audit = await _factory.PublishedEvents.WaitFor<UserAuthenticationFailure>(published => published.Details()[0] == credentials.Email);
+        return new LoginOutcome(response.StatusCode, body.Contains("token", StringComparison.Ordinal), audit.Name);
     }
 }

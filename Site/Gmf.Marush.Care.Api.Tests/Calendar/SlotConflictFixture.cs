@@ -26,21 +26,11 @@ public sealed class SlotConflictFixture
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var client = await desk.NewClient();
-        var day = new DateOnly(2031, 4, 2);
 
-        HttpStatusCode[] placed =
-        [
-            await Place(desk, client, day, new TimeOnly(14, 0), new TimeOnly(15, 0)),
-            await Place(desk, client, day, new TimeOnly(15, 0), new TimeOnly(16, 0)),
-            await Place(desk, client, day, new TimeOnly(13, 0), new TimeOnly(14, 0)),
-            await Place(desk, client, day, new TimeOnly(14, 30), new TimeOnly(15, 30))
-        ];
+        var sequence = await PlaceInTurn(desk, client, new DateOnly(2031, 4, 2), (14, 15), (15, 16), (13, 14), (14.5, 15.5));
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(placed, Is.EqualTo([HttpStatusCode.Created, HttpStatusCode.Created, HttpStatusCode.Created, HttpStatusCode.Conflict]));
-            Assert.That(await _stored.ForCustomer(client), Has.Count.EqualTo(3));
-        }
+        var expected = new PlacementSequence([HttpStatusCode.Created, HttpStatusCode.Created, HttpStatusCode.Created, HttpStatusCode.Conflict], 3);
+        Assert.That(sequence, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [Test]
@@ -49,20 +39,12 @@ public sealed class SlotConflictFixture
         using var desk = await SalonDesk.SignIn(_factory);
         var client = await desk.NewClient();
         var day = BookingWindow.Weekday(7);
-        var requested = await RequestOnline(day, new TimeOnly(12, 0));
+        _ = await RequestOnline(day, new TimeOnly(12, 0));
         await Reject(await RequestOnline(day, new TimeOnly(16, 0)));
 
-        HttpStatusCode[] placed =
-        [
-            await Place(desk, client, day, new TimeOnly(12, 30), new TimeOnly(13, 0)),
-            await Place(desk, client, day, new TimeOnly(16, 0), new TimeOnly(17, 0))
-        ];
+        var sequence = await PlaceInTurn(desk, client, day, (12.5, 13), (16, 17));
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(placed, Is.EqualTo([HttpStatusCode.Conflict, HttpStatusCode.Created]));
-            Assert.That(requested, Is.Not.EqualTo(Guid.Empty));
-        }
+        Assert.That(sequence, Is.EqualTo(new PlacementSequence([HttpStatusCode.Conflict, HttpStatusCode.Created], 1)).UsingPropertiesComparer());
     }
 
     [Test]
@@ -70,9 +52,9 @@ public sealed class SlotConflictFixture
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = BookingWindow.Weekday(8);
-        Assert.That(await Place(desk, await desk.NewClient(), day, new TimeOnly(14, 0), new TimeOnly(15, 0)), Is.EqualTo(HttpStatusCode.Created));
-
+        await desk.Schedule(CalendarEntryBody.ForCustomer(await desk.NewClient(), day, new TimeOnly(14, 0), new TimeOnly(15, 0)));
         var first = await RequestOnline(day, new TimeOnly(14, 0));
+
         var second = await RequestOnline(day, new TimeOnly(14, 0));
 
         Assert.That(second, Is.Not.EqualTo(first));
@@ -85,21 +67,27 @@ public sealed class SlotConflictFixture
         var card = new CustomerCardBody();
         var client = await desk.NewClient(card);
         var day = new DateOnly(2031, 4, 9);
-        Assert.That(await Place(desk, client, day, new TimeOnly(14, 0), new TimeOnly(14, 15)), Is.EqualTo(HttpStatusCode.Created));
-        var appointmentId = (await _stored.SingleForEmail(card.Email)).Id;
-        await ClearEndTime(appointmentId);
+        await desk.Schedule(CalendarEntryBody.ForCustomer(client, day, new TimeOnly(14, 0), new TimeOnly(14, 15)));
+        await ClearEndTime((await _stored.SingleForEmail(card.Email)).Id);
 
-        HttpStatusCode[] placed =
-        [
-            await Place(desk, client, day, new TimeOnly(14, 30), new TimeOnly(15, 0)),
-            await Place(desk, client, day, new TimeOnly(15, 0), new TimeOnly(15, 30))
-        ];
+        var sequence = await PlaceInTurn(desk, client, day, (14.5, 15), (15, 15.5));
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(placed, Is.EqualTo([HttpStatusCode.Conflict, HttpStatusCode.Created]));
-            Assert.That((await CalendarWeekView.Load(desk.Staff, day)).EntryTimes(appointmentId), Is.EqualTo(("14:00:00", "15:00:00")));
-        }
+        Assert.That(sequence, Is.EqualTo(new PlacementSequence([HttpStatusCode.Conflict, HttpStatusCode.Created], 2)).UsingPropertiesComparer());
+    }
+
+    [Test]
+    public async Task ShouldShowAnEntryWithoutEndAsOneHour()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var card = new CustomerCardBody();
+        var day = new DateOnly(2031, 4, 10);
+        await desk.Schedule(CalendarEntryBody.ForCustomer(await desk.NewClient(card), day, new TimeOnly(14, 0), new TimeOnly(14, 15)));
+        var appointment = (await _stored.SingleForEmail(card.Email)).Id;
+        await ClearEndTime(appointment);
+
+        var week = await CalendarWeekView.Load(desk.Staff, day);
+
+        Assert.That(week.EntryTimes(appointment), Is.EqualTo(new SlotTimes("14:00:00", "15:00:00")).UsingPropertiesComparer());
     }
 
     [Test]
@@ -112,11 +100,22 @@ public sealed class SlotConflictFixture
 
         var week = await CalendarWeekView.Load(desk.Staff, day);
 
-        Assert.That(week.RequestTimes(request), Is.EqualTo(("18:30:00", "19:30:00")));
+        Assert.That(week.RequestTimes(request), Is.EqualTo(new SlotTimes("18:30:00", "19:30:00")).UsingPropertiesComparer());
     }
 
-    private static async Task<HttpStatusCode> Place(SalonDesk desk, Guid client, DateOnly day, TimeOnly start, TimeOnly end) =>
-        await desk.Place(CalendarEntryBody.ForCustomer(client, day, start, end));
+    // Each slot is (start, end) in hours; a half hour is .5.
+    private async Task<PlacementSequence> PlaceInTurn(SalonDesk desk, Guid client, DateOnly day, params (double Start, double End)[] slots)
+    {
+        var answers = new List<HttpStatusCode>();
+        foreach (var (start, end) in slots)
+        {
+            answers.Add(await desk.Place(CalendarEntryBody.ForCustomer(client, day, AtHour(start), AtHour(end))));
+        }
+
+        return new PlacementSequence(answers, (await _stored.ForCustomer(client)).Count);
+    }
+
+    private static TimeOnly AtHour(double hour) => TimeOnly.FromTimeSpan(TimeSpan.FromHours(hour));
 
     private async Task<Guid> RequestOnline(DateOnly day, TimeOnly time) => await _site.Request(OnlineBooking.On(day, time));
 

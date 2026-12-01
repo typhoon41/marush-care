@@ -14,6 +14,15 @@ public sealed class PublicSite(MarushApiFactory factory)
         return response.StatusCode;
     }
 
+    public async Task<BookingOutcome> Attempt(OnlineBooking booking, string language = "sr")
+    {
+        ArgumentNullException.ThrowIfNull(booking);
+        var earlierDeveloperEmails = DeveloperEmails().Count;
+        var status = await Book(booking, language);
+        var stored = await _stored.ForEmail(booking.Email);
+        return new BookingOutcome(status, stored.Count, [.. DeveloperEmails().Skip(earlierDeveloperEmails).Select(email => email.Subject)]);
+    }
+
     public async Task<Guid> Request(OnlineBooking booking, string language = "sr")
     {
         ArgumentNullException.ThrowIfNull(booking);
@@ -25,4 +34,6 @@ public sealed class PublicSite(MarushApiFactory factory)
 
         return (await _stored.SingleForEmail(booking.Email)).Id;
     }
+
+    private IReadOnlyList<Gmf.Mail.Common.Models.EmailMessage> DeveloperEmails() => factory.Emails.DeliveredTo(MarushApiFactory.DeveloperAddress);
 }

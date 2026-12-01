@@ -1,7 +1,5 @@
 ﻿using System.Net;
-using Gmf.Mail.Common.Models;
 using Gmf.Marush.Care.Api.Tests.Hosting;
-using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
@@ -22,96 +20,58 @@ public sealed class OnlineBookingFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldEndAfterTheDurationInServerLocalTime()
+    public async Task ShouldStoreARequestedOnlineAppointmentEndingAfterTheDuration()
     {
-        var date = BookingWindow.Weekday(3);
-        var booking = OnlineBooking.On(date, new TimeOnly(14, 30)) with { Duration = 120 };
+        var booking = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(14, 30)) with { Duration = 120 };
 
-        await _site.Request(booking);
+        var stored = await Request(booking);
 
-        var stored = await _stored.SingleForEmail(booking.Email);
-        var localStart = new DateTimeOffset(date.ToDateTime(new TimeOnly(14, 30), DateTimeKind.Local));
-        var expected = new { Offset = TimeSpan.Zero, Start = localStart.UtcDateTime, End = (DateTime?)localStart.AddMinutes(120).UtcDateTime };
-        var actual = new { stored.ScheduledFor.Offset, Start = stored.ScheduledFor.UtcDateTime, End = stored.ExpectedEndTime?.UtcDateTime };
-        Assert.That(actual, Is.EqualTo(expected).UsingPropertiesComparer());
+        Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking)).UsingPropertiesComparer());
     }
 
-    [TestCase(1, 600)]
-    [TestCase(0, 0)]
-    [TestCase(99_999_999, 30)]
-    public async Task ShouldStoreSumAndDurationUnchecked(int sum, int duration)
+    [TestCaseSource(typeof(UncheckedAmountSource), nameof(UncheckedAmountSource.Cases))]
+    public async Task ShouldStoreSumAndDurationUnchecked(UncheckedAmountData amount)
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0)) with { Sum = sum, Duration = duration };
+        var booking = Booking() with { Sum = amount.Sum, Duration = amount.Duration };
 
-        await _site.Request(booking);
+        var stored = await Request(booking);
 
-        var stored = await _stored.SingleForEmail(booking.Email);
-        var actual = new { stored.Money, Length = stored.ExpectedEndTime - stored.ScheduledFor };
-        Assert.That(actual, Is.EqualTo(new { Money = (decimal?)sum, Length = (TimeSpan?)TimeSpan.FromMinutes(duration) }).UsingPropertiesComparer());
+        Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking)).UsingPropertiesComparer());
     }
 
-    [TestCase(-1)]
-    [TestCase(100_000_000)]
-    public async Task ShouldRejectASumOutsideTheMoneyRange(int sum)
+    [TestCaseSource(typeof(RejectedSumSource), nameof(RejectedSumSource.Cases))]
+    public async Task ShouldRejectASumOutsideTheMoneyRange(RejectedSumData rejected)
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0)) with { Sum = sum };
+        var outcome = await _site.Attempt(Booking() with { Sum = rejected.Sum });
 
-        var status = await _site.Book(booking);
-
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(status, Is.EqualTo(HttpStatusCode.BadRequest));
-            Assert.That(await _stored.ForEmail(booking.Email), Is.Empty);
-        }
+        Assert.That(outcome, Is.EqualTo(BookingOutcome.Rejected(HttpStatusCode.BadRequest)).UsingPropertiesComparer());
     }
 
     // Duration has no validator rule; a negative one makes Period throw, which surfaces as a 500 and emails the developer.
     [Test]
     public async Task ShouldFailAndEmailTheDeveloperOnANegativeDuration()
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(13, 0)) with { Duration = -30 };
-        var developerEmailsBefore = DeveloperEmails().Count;
+        var outcome = await _site.Attempt(Booking() with { Duration = -30 });
 
-        var status = await _site.Book(booking);
-
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(status, Is.EqualTo(HttpStatusCode.InternalServerError));
-            Assert.That(await _stored.ForEmail(booking.Email), Is.Empty);
-            Assert.That(DeveloperEmails(), Has.Count.EqualTo(developerEmailsBefore + 1));
-            Assert.That(DeveloperEmails()[^1].Subject, Is.EqualTo("Unhandled exception occurred!"));
-        }
+        var expected = BookingOutcome.Rejected(HttpStatusCode.InternalServerError) with { DeveloperEmailSubjects = ["Unhandled exception occurred!"] };
+        Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
-    [Test]
-    public async Task ShouldStoreARequestedOnlineAppointmentInTheVisitorLanguage()
+    [TestCaseSource(typeof(VisitorLanguageSource), nameof(VisitorLanguageSource.Cases))]
+    public async Task ShouldStoreTheRequestInTheVisitorLanguage(VisitorLanguageData language)
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(5), new TimeOnly(15, 0)) with
-        {
-            Treatments = ["Hydrafacial treatment"],
-            SerbianTreatments = ["Hidrafacijalni tretman"],
-            Sum = 4500,
-            Duration = 90
-        };
+        var booking = Booking() with { Treatments = ["Hydrafacial treatment"], SerbianTreatments = ["Hidrafacijalni tretman"], Sum = 4500 };
 
-        await _site.Request(booking, "en");
+        var stored = await Request(booking, language.AcceptLanguage);
 
-        var stored = await _stored.SingleForEmail(booking.Email);
-        var actual = new { Status = stored.Status.Id, stored.BookedOnline, stored.Language, stored.Money, Treatments = stored.TreatmentNames().ToArray(), stored.Phone };
-        var expected = new { Status = AppointmentStatus.Requested.Value, BookedOnline = true, Language = (string?)"en", Money = (decimal?)4500m, Treatments = new[] { "Hidrafacijalni tretman" }, booking.Phone };
-        Assert.That(actual, Is.EqualTo(expected).UsingPropertiesComparer());
+        Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking) with { Language = language.StoredLanguage }).UsingPropertiesComparer());
     }
 
-    [TestCase("de", "sr")]
-    [TestCase("ru", "ru")]
-    public async Task ShouldFallBackToSerbianForAnUnsupportedLanguage(string acceptLanguage, string storedLanguage)
+    private static OnlineBooking Booking() => OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0));
+
+    private async Task<StoredBooking> Request(OnlineBooking booking, string language = "sr")
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(5), new TimeOnly(16, 0));
-
-        await _site.Request(booking, acceptLanguage);
-
-        Assert.That((await _stored.SingleForEmail(booking.Email)).Language, Is.EqualTo(storedLanguage));
+        await _site.Request(booking, language);
+        return StoredBooking.From(await _stored.SingleForEmail(booking.Email));
     }
-
-    private IReadOnlyList<EmailMessage> DeveloperEmails() => _factory.Emails.DeliveredTo(MarushApiFactory.DeveloperAddress);
 }

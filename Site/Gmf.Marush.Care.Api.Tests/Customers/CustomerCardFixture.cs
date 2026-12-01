@@ -1,6 +1,4 @@
 ﻿using System.Net;
-using System.Net.Http.Json;
-using System.Text.Json;
 using Gmf.Marush.Care.Api.Tests.Hosting;
 using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
@@ -12,6 +10,7 @@ namespace Gmf.Marush.Care.Api.Tests.Customers;
 public sealed class CustomerCardFixture
 {
     private static readonly TimeOnly Noon = new(12, 0);
+    private static readonly TimeOnly OneHourAfterNoon = new(13, 0);
 
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
@@ -32,28 +31,17 @@ public sealed class CustomerCardFixture
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody { Phones = ["0653334444"] };
         var calendarVisit = new DateOnly(2031, 6, 10);
-        var client = await ClientWithAVisitAndARequest(desk, card, calendarVisit, BookingWindow.Weekday(10));
-        Assert.That(await _stored.ForCustomer(client), Has.Count.EqualTo(2));
         var historyVisit = new DateOnly(2026, 11, 1);
+        var client = await ClientWithAVisitAndARequest(desk, card, calendarVisit, BookingWindow.Weekday(10));
 
-        var status = await Save(desk, card with { Id = client, Appointments = [CustomerCardVisit.On(calendarVisit, "Facial"), CustomerCardVisit.On(historyVisit, "Peeling")] });
+        var saved = await Save(desk, card with { Id = client, Appointments = [CustomerCardVisit.On(calendarVisit, "Facial"), CustomerCardVisit.On(historyVisit, "Peeling")] });
 
-        var appointments = await _stored.ForCustomer(client);
-        var added = appointments.Single(appointment => appointment.Status.Id == AppointmentStatus.Performed.Value);
-        var expectedAdded = new
-        {
-            ScheduledFor = new DateTimeOffset(historyVisit, TimeOnly.MinValue, TimeSpan.Zero),
-            ExpectedEndTime = (DateTimeOffset?)new DateTimeOffset(historyVisit, TimeOnly.MaxValue, TimeSpan.Zero),
-            Language = (string?)"sr"
-        };
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(status, Is.EqualTo(HttpStatusCode.NoContent));
-            Assert.That(appointments, Has.Count.EqualTo(2));
-            Assert.That(appointments.Single(appointment => appointment.Status.Id == AppointmentStatus.Approved.Value).Description, Is.EqualTo("Facial"));
-            Assert.That(new { added.ScheduledFor, added.ExpectedEndTime, added.Language }, Is.EqualTo(expectedAdded).UsingPropertiesComparer());
-            Assert.That(appointments.Any(appointment => appointment.Status.Id == AppointmentStatus.Requested.Value), Is.False);
-        }
+        var expected = new CardSave(HttpStatusCode.NoContent,
+        [
+            StoredVisit.WholeDay(AppointmentStatus.Performed.Value, "Peeling", historyVisit),
+            StoredVisit.OnCalendar(AppointmentStatus.Approved.Value, "Facial", calendarVisit, Noon, OneHourAfterNoon)
+        ]);
+        Assert.That(saved, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [Test]
@@ -63,13 +51,10 @@ public sealed class CustomerCardFixture
         var card = new CustomerCardBody { Phones = ["0655556666"], Appointments = [CustomerCardVisit.On(new DateOnly(2026, 10, 1), "Massage")] };
         var client = await ClientWithAVisitAndARequest(desk, card, new DateOnly(2031, 6, 11), BookingWindow.Weekday(11));
 
-        var shown = await VisitDates(desk.Staff, client);
+        var record = await ClientRecord.Load(desk.Staff, client);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(await _stored.ForCustomer(client), Has.Count.EqualTo(3));
-            Assert.That(shown, Is.EqualTo([WireFormat.SerbianDate(new DateOnly(2031, 6, 11)), WireFormat.SerbianDate(new DateOnly(2026, 10, 1))]));
-        }
+        var expected = new CardView(3, [WireFormat.SerbianDate(new DateOnly(2031, 6, 11)), WireFormat.SerbianDate(new DateOnly(2026, 10, 1))]);
+        Assert.That(new CardView((await _stored.ForCustomer(client)).Count, record.VisitDates), Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [Test]
@@ -95,40 +80,23 @@ public sealed class CustomerCardFixture
         var client = await creator.NewClient(card);
         using var colleague = await StaffAccount.SignedInClient(_factory);
 
-        using var response = await colleague.Get($"api/customer/{client}");
+        var record = await ClientRecord.Load(colleague, client);
 
-        var record = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.CurrentContext.CancellationToken);
-        var actual = new
-        {
-            Diagnosis = record.GetProperty("diagnosis").GetString(),
-            Allergies = record.GetProperty("allergies").GetString(),
-            Email = record.GetProperty("emails")[0].GetString()
-        };
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
-            Assert.That(actual, Is.EqualTo(new { Diagnosis = (string?)"Psoriasis", Allergies = (string?)"Nickel", Email = (string?)card.Email }).UsingPropertiesComparer());
-        }
+        Assert.That(record, Is.EqualTo(new ClientRecord(HttpStatusCode.OK, "Psoriasis", "Nickel", card.Email, [])).UsingPropertiesComparer());
     }
 
-    private static async Task<HttpStatusCode> Save(SalonDesk desk, CustomerCardBody card)
+    private async Task<CardSave> Save(SalonDesk desk, CustomerCardBody card)
     {
         using var response = await desk.Staff.Put("api/customer", card);
-        return response.StatusCode;
-    }
-
-    private static async Task<IReadOnlyList<string?>> VisitDates(MarushApiClient staff, Guid client)
-    {
-        using var response = await staff.Get($"api/customer/{client}");
-        var record = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.CurrentContext.CancellationToken);
-        return [.. record.GetProperty("appointments").EnumerateArray().Select(visit => visit.GetProperty("date").GetString())];
+        var visits = await _stored.ForCustomer(card.Id ?? Guid.Empty);
+        return new CardSave(response.StatusCode, [.. visits.OrderBy(visit => visit.ScheduledFor).Select(StoredVisit.From)]);
     }
 
     // One Approved calendar visit plus one Requested online request, both on the card's own email and phone.
     private async Task<Guid> ClientWithAVisitAndARequest(SalonDesk desk, CustomerCardBody card, DateOnly calendarVisit, DateOnly requestDay)
     {
         var client = await desk.NewClient(card);
-        _ = await desk.Place(CalendarEntryBody.ForCustomer(client, calendarVisit, Noon, new TimeOnly(13, 0)));
+        await desk.Schedule(CalendarEntryBody.ForCustomer(client, calendarVisit, Noon, OneHourAfterNoon));
         _ = await _site.Book(OnlineBooking.On(requestDay, Noon) with { Email = card.Email, Phone = card.Phones[0] });
         return client;
     }

@@ -15,4 +15,8 @@ public static class WireFormat
     public static string SerbianDate(DateOnly date) => date.ToString(Serbian);
 
     public static string Time(TimeOnly time) => time.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+
+    public static DateOnly ParseDate(string date) => DateOnly.ParseExact(date, "dd.MM.yyyy", CultureInfo.InvariantCulture);
+
+    public static TimeOnly ParseTime(string time) => TimeOnly.ParseExact(time, "HH:mm:ss", CultureInfo.InvariantCulture);
 }

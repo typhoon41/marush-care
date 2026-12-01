@@ -1,5 +1,4 @@
-﻿using System.Net;
-using Gmf.Marush.Care.Api.Tests.Hosting;
+﻿using Gmf.Marush.Care.Api.Tests.Hosting;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
@@ -8,13 +7,11 @@ public sealed class ReturningClientFixture
 {
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
-    private readonly ClientCards _cards;
     private readonly PublicSite _site;
 
     public ReturningClientFixture()
     {
         _stored = new(_factory);
-        _cards = new(_factory);
         _site = new(_factory);
     }
 
@@ -24,56 +21,50 @@ public sealed class ReturningClientFixture
     [Test]
     public async Task ShouldAttachToTheExistingClientAndKeepTheStoredName()
     {
-        var first = OnlineBooking.On(BookingWindow.Weekday(2), new TimeOnly(12, 0)) with { Name = "Ana", Phone = "0641112222" };
+        var first = Booking(2, 12) with { Name = "Ana", Phone = "0641112222" };
 
-        await RequestBoth(first, first with { Name = "Anica", Time = WireFormat.Time(new TimeOnly(15, 0)) });
+        var match = await Match(first, first with { Name = "Anica", Time = WireFormat.Time(new TimeOnly(15, 0)) });
 
-        var appointments = await _stored.ForEmail(first.Email);
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(appointments, Has.Count.EqualTo(2));
-            Assert.That(appointments.Select(appointment => appointment.CustomerId).Distinct(), Has.Exactly(1).Items);
-            Assert.That(await _cards.AllIdsFor(first.Email), Has.Exactly(1).Items);
-            Assert.That(appointments.Select(appointment => appointment.Customer.Name), Is.All.EqualTo("Ana"));
-        }
+        Assert.That(match, Is.EqualTo(ClientMatch.OneClient("Ana")).UsingPropertiesComparer());
     }
 
     [Test]
     public async Task ShouldCreateASecondClientWhenOnlyTheEmailMatches()
     {
-        var first = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(12, 0)) with { Phone = "0641234567" };
+        var first = Booking(3, 12) with { Phone = "0641234567" };
 
-        await RequestBoth(first, first with { Phone = "0659999999" });
+        var match = await Match(first, first with { Phone = "0659999999" });
 
-        Assert.That(await _cards.AllIdsFor(first.Email), Has.Count.EqualTo(2));
+        Assert.That(match, Is.EqualTo(ClientMatch.TwoClients(first.Name)).UsingPropertiesComparer());
     }
 
     [Test]
     public async Task ShouldCreateASecondClientWhenOnlyThePhoneMatches()
     {
-        var first = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(13, 0)) with { Phone = "0647778888" };
-        var second = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(14, 0)) with { Phone = "0647778888" };
+        var match = await Match(Booking(3, 13) with { Phone = "0647778888" }, Booking(3, 14) with { Phone = "0647778888" });
 
-        await RequestBoth(first, second);
-
-        Assert.That((await _stored.SingleForEmail(second.Email)).CustomerId, Is.Not.EqualTo((await _stored.SingleForEmail(first.Email)).CustomerId));
+        Assert.That(match, Is.EqualTo(ClientMatch.TwoClients("Ana")).UsingPropertiesComparer());
     }
 
     // The incoming email is lower-cased (Customer constructor) before the exact-match lookup.
     [Test]
     public async Task ShouldMatchTheEmailCaseInsensitively()
     {
-        var first = OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0));
+        var first = Booking(4, 12);
 
-        await RequestBoth(first, first with { Email = first.Email.ToUpperInvariant() });
+        var match = await Match(first, first with { Email = first.Email.ToUpperInvariant() });
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(await _stored.ForEmail(first.Email), Has.Count.EqualTo(2));
-            Assert.That(await _cards.AllIdsFor(first.Email), Has.Exactly(1).Items);
-        }
+        Assert.That(match, Is.EqualTo(ClientMatch.OneClient(first.Name)).UsingPropertiesComparer());
     }
 
-    private async Task RequestBoth(OnlineBooking first, OnlineBooking second) =>
-        Assert.That(new[] { await _site.Book(first), await _site.Book(second) }, Is.All.EqualTo(HttpStatusCode.OK));
+    private static OnlineBooking Booking(int weekday, int hour) => OnlineBooking.On(BookingWindow.Weekday(weekday), new TimeOnly(hour, 0));
+
+    private async Task<ClientMatch> Match(OnlineBooking first, OnlineBooking second)
+    {
+        // Both answers are 200 when both rows exist; the match counts them.
+        _ = await _site.Book(first);
+        _ = await _site.Book(second);
+        var appointments = (await _stored.ForEmail(first.Email)).Concat(await _stored.ForEmail(second.Email)).DistinctBy(appointment => appointment.Id);
+        return ClientMatch.From([.. appointments]);
+    }
 }

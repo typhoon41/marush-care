@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using Gmf.Marush.Care.Api.Tests.Hosting;
-using Gmf.Mail.Common.Models;
 using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
@@ -10,6 +9,8 @@ public sealed class AppointmentDecisionFixture
 {
     private const string ClientNotifiedPage = "https://marushcare.com/sr/klijent-obave%C5%A1ten";
     private const string SystemErrorPage = "https://marushcare.com/sr/gre%C5%A1ka/sistemska";
+    private const string SerbianApprovalSubject = "Marush: Space of Care - zahtev za zakazivanje termina je odobren";
+    private const string EnglishRejectionSubject = "Marush: Space of Care - appointment request has been rejected";
 
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
@@ -30,15 +31,9 @@ public sealed class AppointmentDecisionFixture
         var (booking, appointmentId) = await RequestAppointment();
         var links = await OwnerDecisionLinks.For(_factory, appointmentId);
 
-        using var response = await Open(links.Accept.AbsoluteUri);
+        var outcome = await Decide(links.Accept.AbsoluteUri, appointmentId, booking, "Višegradska 25/7");
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
-            Assert.That(RedirectTarget(response), Is.EqualTo(ClientNotifiedPage));
-            Assert.That(await StatusOf(appointmentId), Is.EqualTo(AppointmentStatus.Approved.Value));
-            Assert.That(Confirmation(booking).Content, Does.Contain("Višegradska 25/7"));
-        }
+        Assert.That(outcome, Is.EqualTo(Approved()).UsingPropertiesComparer());
     }
 
     [Test]
@@ -46,13 +41,9 @@ public sealed class AppointmentDecisionFixture
     {
         var (booking, appointmentId) = await RequestAppointment();
 
-        using var response = await Open(DecisionRoute(appointmentId, true, "01.01.2000 any text"));
+        var outcome = await Decide(DecisionRoute(appointmentId, true, "01.01.2000 any text"), appointmentId, booking, "01.01.2000 any text");
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
-            Assert.That(LastEmailTo(booking).Content, Does.Contain("01.01.2000 any text"));
-        }
+        Assert.That(outcome, Is.EqualTo(Approved()).UsingPropertiesComparer());
     }
 
     // The {{date}} placeholder sits inside the AppointmentRejectedText resource, which is replaced before {{date}} is.
@@ -61,16 +52,15 @@ public sealed class AppointmentDecisionFixture
     {
         var (booking, appointmentId) = await RequestAppointment("en");
 
-        using var response = await Open(DecisionRoute(appointmentId, false, "31.12.2099 marker"));
+        var outcome = await Decide(DecisionRoute(appointmentId, false, "31.12.2099 marker"), appointmentId, booking,
+            "has rejected your request for 31.12.2099 marker");
 
-        var rejection = LastEmailTo(booking);
-        using (Assert.EnterMultipleScope())
+        var expected = DecisionOutcome.Redirected(ClientNotifiedPage, AppointmentStatus.Rejected.Value) with
         {
-            Assert.That(RedirectTarget(response), Is.EqualTo(ClientNotifiedPage));
-            Assert.That(await StatusOf(appointmentId), Is.EqualTo(AppointmentStatus.Rejected.Value));
-            Assert.That(rejection.Subject, Is.EqualTo("Marush: Space of Care - appointment request has been rejected"));
-            Assert.That(rejection.Content, Does.Contain("has rejected your request for 31.12.2099 marker"));
-        }
+            NewClientEmailSubjects = [EnglishRejectionSubject],
+            NewClientEmailsMention = true
+        };
+        Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [Test]
@@ -79,28 +69,20 @@ public sealed class AppointmentDecisionFixture
         var (booking, appointmentId) = await RequestAppointment();
         var links = await OwnerDecisionLinks.For(_factory, appointmentId);
         using var accepted = await Open(links.Accept.AbsoluteUri);
-        var emailsAfterAccept = _factory.Emails.DeliveredTo(booking.Email).Count;
 
-        using var rejected = await Open(links.Reject.AbsoluteUri);
+        var outcome = await Decide(links.Reject.AbsoluteUri, appointmentId, booking);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(RedirectTarget(rejected), Is.EqualTo(SystemErrorPage));
-            Assert.That(await StatusOf(appointmentId), Is.EqualTo(AppointmentStatus.Approved.Value));
-            Assert.That(_factory.Emails.DeliveredTo(booking.Email), Has.Count.EqualTo(emailsAfterAccept));
-        }
+        Assert.That(outcome, Is.EqualTo(DecisionOutcome.Redirected(SystemErrorPage, AppointmentStatus.Approved.Value)).UsingPropertiesComparer());
     }
 
     [Test]
     public async Task ShouldRedirectToTheErrorPageForAnUnknownAppointment()
     {
-        using var response = await Open(DecisionRoute(Guid.NewGuid(), true, "01.01.2030"));
+        var unknown = Guid.NewGuid();
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Redirect));
-            Assert.That(RedirectTarget(response), Is.EqualTo(SystemErrorPage));
-        }
+        var outcome = await Decide(DecisionRoute(unknown, true, "01.01.2030"), unknown);
+
+        Assert.That(outcome, Is.EqualTo(DecisionOutcome.Redirected(SystemErrorPage, null)).UsingPropertiesComparer());
     }
 
     // A failed send detaches the decision, so the request stays Requested and can be decided again.
@@ -110,33 +92,31 @@ public sealed class AppointmentDecisionFixture
         var (booking, appointmentId) = await RequestAppointment("ru");
         _factory.Emails.MakeUnreachable(booking.Email);
 
-        using var response = await Open(DecisionRoute(appointmentId, true, "01.01.2030"));
+        var outcome = await Decide(DecisionRoute(appointmentId, true, "01.01.2030"), appointmentId, booking);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(RedirectTarget(response), Is.EqualTo(SystemErrorPage));
-            Assert.That(await StatusOf(appointmentId), Is.EqualTo(AppointmentStatus.Requested.Value));
-        }
+        Assert.That(outcome, Is.EqualTo(DecisionOutcome.Redirected(SystemErrorPage, AppointmentStatus.Requested.Value)).UsingPropertiesComparer());
     }
 
     [Test]
     public async Task ShouldRejectALinkWithoutDate()
     {
-        var (_, appointmentId) = await RequestAppointment();
+        var (booking, appointmentId) = await RequestAppointment();
 
-        using var response = await Open($"api/appointment/decision?appointmentId={appointmentId}&accepted=true");
+        var outcome = await Decide($"api/appointment/decision?appointmentId={appointmentId}&accepted=true", appointmentId, booking);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
-            Assert.That(await StatusOf(appointmentId), Is.EqualTo(AppointmentStatus.Requested.Value));
-        }
+        var expected = new DecisionOutcome(HttpStatusCode.BadRequest, null, AppointmentStatus.Requested.Value, [], null);
+        Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer());
     }
+
+    private static DecisionOutcome Approved() =>
+        DecisionOutcome.Redirected(ClientNotifiedPage, AppointmentStatus.Approved.Value) with
+        {
+            NewClientEmailSubjects = [SerbianApprovalSubject],
+            NewClientEmailsMention = true
+        };
 
     private static string DecisionRoute(Guid appointmentId, bool accepted, string date) =>
         $"api/appointment/decision?appointmentId={appointmentId}&accepted={(accepted ? "true" : "false")}&date={date}";
-
-    private static string RedirectTarget(HttpResponseMessage response) => response.Headers.GetValues("Location").Single();
 
     private async Task<(OnlineBooking Booking, Guid AppointmentId)> RequestAppointment(string language = "sr")
     {
@@ -144,16 +124,22 @@ public sealed class AppointmentDecisionFixture
         return (booking, await _site.Request(booking, language));
     }
 
+    private async Task<DecisionOutcome> Decide(string route, Guid appointmentId, OnlineBooking? booking = null, string? mention = null)
+    {
+        var emailsBefore = ClientEmails(booking).Count;
+        using var response = await Open(route);
+        var newEmails = ClientEmails(booking).Skip(emailsBefore).ToList();
+        return new DecisionOutcome(response.StatusCode, response.Headers.TryGetValues("Location", out var location) ? location.Single() : null,
+            (await _stored.ById(appointmentId))?.Status.Id, [.. newEmails.Select(email => email.Subject)],
+            mention is null ? null : newEmails.Any(email => email.Content.Contains(mention, StringComparison.Ordinal)));
+    }
+
+    private IReadOnlyList<Gmf.Mail.Common.Models.EmailMessage> ClientEmails(OnlineBooking? booking) =>
+        booking is null ? [] : _factory.Emails.DeliveredTo(booking.Email);
+
     private async Task<HttpResponseMessage> Open(string route)
     {
         using var owner = _factory.CreateApiClient();
         return await owner.Get(route);
     }
-
-    private async Task<Guid?> StatusOf(Guid appointmentId) => (await _stored.ById(appointmentId))?.Status.Id;
-
-    private EmailMessage Confirmation(OnlineBooking booking) =>
-        _factory.Emails.DeliveredTo(booking.Email).Single(message => message.Subject.EndsWith("je odobren", StringComparison.Ordinal));
-
-    private EmailMessage LastEmailTo(OnlineBooking booking) => _factory.Emails.DeliveredTo(booking.Email)[^1];
 }

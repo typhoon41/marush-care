@@ -18,7 +18,7 @@ public sealed class StaffAccount
 
     public string Password { get; } = FakePassword;
 
-    public object LoginBody => new { email = Username, password = Password };
+    public Credentials LoginBody => new(Username, Password);
 
     public static async Task<StaffAccount> Register(MarushApiFactory factory)
     {

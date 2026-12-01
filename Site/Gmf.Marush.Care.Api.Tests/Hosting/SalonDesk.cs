@@ -28,6 +28,16 @@ public sealed class SalonDesk : IDisposable
         return response.StatusCode;
     }
 
+    // Places an entry a test needs as setup; anything but 201 means the arrangement itself is broken.
+    public async Task Schedule(CalendarEntryBody entry)
+    {
+        var status = await Place(entry);
+        if (status != HttpStatusCode.Created)
+        {
+            throw new InvalidOperationException($"The calendar entry was answered with {status}.");
+        }
+    }
+
     public async Task<HttpStatusCode> Edit(Guid entryId, CalendarEntryBody entry)
     {
         using var response = await Staff.Put($"api/calendar/entry/{entryId}", entry);

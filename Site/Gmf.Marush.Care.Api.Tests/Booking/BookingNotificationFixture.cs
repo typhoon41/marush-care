@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Gmf.Mail.Common.Models;
 using Gmf.Marush.Care.Api.Tests.Hosting;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
@@ -28,36 +29,45 @@ public sealed class BookingNotificationFixture
     [Test]
     public async Task ShouldEmailTheOwnerFirstAndThenTheCustomer()
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(2), new TimeOnly(17, 0)) with { Surname = $"Owner-first-{Guid.NewGuid():N}" };
+        var booking = Booking(2);
 
-        var appointmentId = (await _site.Request(booking)).ToString();
+        var emails = await Send(booking);
 
-        var delivered = _factory.Emails.Delivered.ToList();
-        var owner = delivered.FindIndex(message => message.Content.Contains(appointmentId, StringComparison.Ordinal));
-        var customer = delivered.FindIndex(message => message.To.Contains(booking.Email));
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(owner >= 0 && customer > owner, Is.True, $"owner email at {owner}, customer email at {customer}");
-            Assert.That(delivered[owner].To, Is.EqualTo([MarushApiFactory.OwnerAddress]));
-            Assert.That(delivered[owner].Subject, Is.EqualTo(OwnerSubject));
-            Assert.That(delivered[customer].Subject, Is.EqualTo(SerbianCustomerSubject));
-        }
+        var expected = new BookingEmails(HttpStatusCode.OK, 1, [OwnerEmail(), CustomerEmail(booking)], []);
+        Assert.That(emails, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [Test]
     public async Task ShouldSaveNothingWhenTheCustomerEmailFailsAfterTheOwnerEmail()
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(17, 0)) with { Surname = $"Unreachable-{Guid.NewGuid():N}" };
+        var booking = Booking(3);
         _factory.Emails.MakeUnreachable(booking.Email);
 
-        var status = await _site.Book(booking);
+        var emails = await Send(booking);
 
-        using (Assert.EnterMultipleScope())
-        {
-            Assert.That(status, Is.EqualTo(HttpStatusCode.InternalServerError));
-            Assert.That(await _stored.ForEmail(booking.Email), Is.Empty);
-            Assert.That(_factory.Emails.DeliveredTo(MarushApiFactory.OwnerAddress).Any(message => message.Content.Contains(booking.Surname, StringComparison.Ordinal)), Is.True);
-            Assert.That(_factory.Emails.Failed.Any(message => message.To.Contains(booking.Email)), Is.True);
-        }
+        var expected = new BookingEmails(HttpStatusCode.InternalServerError, 0, [OwnerEmail()], [CustomerEmail(booking)]);
+        Assert.That(emails, Is.EqualTo(expected).UsingPropertiesComparer());
     }
+
+    // A unique surname marks the owner email of this booking; the customer email is the one sent to its address.
+    private static OnlineBooking Booking(int weekday) =>
+        OnlineBooking.On(BookingWindow.Weekday(weekday), new TimeOnly(17, 0)) with { Surname = $"Notified-{Guid.NewGuid():N}" };
+
+    private static SentEmail OwnerEmail() => SentEmail.Addressed(MarushApiFactory.OwnerAddress, OwnerSubject);
+
+    private static SentEmail CustomerEmail(OnlineBooking booking) => SentEmail.Addressed(booking.Email, SerbianCustomerSubject);
+
+    private async Task<BookingEmails> Send(OnlineBooking booking)
+    {
+        var status = await _site.Book(booking);
+        return new BookingEmails(status, (await _stored.ForEmail(booking.Email)).Count,
+            Concerning(booking, _factory.Emails.Delivered), Concerning(booking, _factory.Emails.Failed));
+    }
+
+    private static List<SentEmail> Concerning(OnlineBooking booking, IEnumerable<EmailMessage> emails) =>
+    [
+        .. emails
+            .Where(email => email.To.Contains(booking.Email) || email.Content.Contains(booking.Surname, StringComparison.Ordinal))
+            .Select(SentEmail.From)
+    ];
 }
