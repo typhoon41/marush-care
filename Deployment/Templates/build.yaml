@@ -54,10 +54,12 @@ jobs:
           customCommand: 'run build --configuration=production'
           workingDir: ${{ parameters.angularApplicationPath }}
 
+      # MarushCare.Ci.slnf leaves out the Aspire host: it only runs locally and needs the Aspire CLI to build.
       - task: DotNetCoreCLI@2
         displayName: 'Restoring NuGet Packages'
         inputs:
           command: 'restore'
+          projects: 'MarushCare.Ci.slnf'
           restoreArguments : '-r win-x64'
 
       - task: DotNetCoreCLI@2
@@ -65,6 +67,7 @@ jobs:
         inputs:
           command: 'custom'
           custom: 'build'
+          projects: 'MarushCare.Ci.slnf'
           arguments: --no-incremental --configuration Release --no-restore $(BuildParameters)
 
       - task: DotNetCoreCLI@2

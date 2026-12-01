@@ -13,7 +13,8 @@ pool:
   vmImage: windows-latest
 
 variables:
-  solution: 'MarushCare.slnx'
+  # The Aspire host needs the Aspire CLI to build and never ships, so CI builds the filter without it.
+  solution: 'MarushCare.Ci.slnf'
 
 steps:
   - checkout: self
