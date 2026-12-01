@@ -36,6 +36,18 @@ const pressDay = (picker: HTMLElement, day: number, month: number) => {
 const showNextMonth = (picker: HTMLElement) =>
     picker.querySelector<HTMLElement>('.air-datepicker-nav--action[data-action="next"]')?.click();
 
+// Air Datepicker reports a selection on a later macrotask, so a test waits until a day has been written.
+const writtenDay = async(form: FormGroup<{ date: FormControl<string | null> }>) => {
+    await vi.waitFor(() => {
+        if (!form.controls.date.value) {
+            throw new Error('No day has been written yet.');
+        }
+    });
+    return form.controls.date.value;
+};
+
+const january14 = new Date(2026, 0, 14, 10, 0);
+
 describe('DatePicker', () => {
     beforeEach(() => {
         vi.useFakeTimers({ toFake: ['Date'] });
@@ -47,13 +59,14 @@ describe('DatePicker', () => {
     });
 
     it('enables only weekdays from today to the end of the current month view', async() => {
-        const { picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
+        const { picker } = await openPickerOn(january14);
 
         expect(enabledDays(picker)).toEqual([14, 15, 16, 19, 20, 21, 22, 23, 26, 27, 28, 29, 30]);
     });
 
     it('stops at the same day next month', async() => {
-        const { picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
+        const { picker } = await openPickerOn(january14);
+
         showNextMonth(picker);
 
         expect(enabledDays(picker)).toEqual([2, 3, 4, 5, 6, 9, 10, 11, 12, 13]);
@@ -61,36 +74,41 @@ describe('DatePicker', () => {
 
     it('clamps the last day to the end of a shorter next month (Jan 31 to Feb 28)', async() => {
         const { picker } = await openPickerOn(new Date(2026, 0, 31, 10, 0));
-        expect(enabledDays(picker)).toEqual([]);
 
+        const january = enabledDays(picker);
         showNextMonth(picker);
-        expect(enabledDays(picker)).toEqual([2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27]);
+
+        expect({ january, february: enabledDays(picker) }).toEqual({
+            january: [],
+            february: [2, 3, 4, 5, 6, 9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24, 25, 26, 27]
+        });
     });
 
     it('writes the clicked day to the control in the Serbian format', async() => {
-        const { form, picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
+        const { form, picker } = await openPickerOn(january14);
 
         pressDay(picker, 15, 0);
 
-        await vi.waitFor(() => expect(form.controls.date.value).toBe('15.1.2026.'));
+        expect(await writtenDay(form)).toBe('15.1.2026.');
     });
 
     it('ignores a click on a disabled Saturday', async() => {
-        const { form, picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0));
+        const { form, picker } = await openPickerOn(january14);
         const written: (string | null)[] = [];
         form.controls.date.valueChanges.subscribe(value => written.push(value));
 
         pressDay(picker, 17, 0);
         pressDay(picker, 16, 0);
+        await writtenDay(form);
 
-        await vi.waitFor(() => expect(form.controls.date.value).toBe('16.1.2026.'));
         expect(written).toEqual(['16.1.2026.']);
     });
 
     it('lifts every limit when a start date is given (admin use)', async() => {
-        const { picker } = await openPickerOn(new Date(2026, 0, 14, 10, 0), new Date(2026, 0, 14));
+        const { picker } = await openPickerOn(january14, new Date(2026, 0, 14));
 
-        expect(visibleCells(picker).every(cell => !cell.disabled)).toBe(true);
-        expect(visibleCells(picker).length).toBe(31);
+        const cells = visibleCells(picker);
+
+        expect({ days: cells.length, disabled: cells.filter(cell => cell.disabled).length }).toEqual({ days: 31, disabled: 0 });
     });
 });

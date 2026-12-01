@@ -40,38 +40,35 @@ const createPage = () => {
     return TestBed.createComponent(AppointmentPage).componentInstance as unknown as AppointmentPageSelection;
 };
 
+const pageWith = (...ticked: TreatmentDefinition[]) => {
+    const page = createPage();
+    ticked.forEach(definition => page.onToggleSelection(definition, true));
+    return page;
+};
+
 describe('AppointmentPage booking total', () => {
-    it('starts at 0 with nothing selected', () => {
-        expect(createPage().totalCost()).toBe(0);
+    it.each([
+        { selection: 'nothing', ticked: [], total: 0 },
+        { selection: 'Klasičan higijenski tretman (3,500) and Dermapen (6,500)', ticked: [classic, dermapen], total: 10000 },
+        { selection: 'Dermapen ticked twice, which is not blocked', ticked: [dermapen, dermapen], total: 13000 }
+    ])('totals $total for $selection', ({ ticked, total }) => {
+        expect(pageWith(...ticked).totalCost()).toBe(total);
     });
 
-    it('sums the catalog prices of the ticked treatments (3,500 + 6,500 = 10,000)', () => {
-        const page = createPage();
-
-        page.onToggleSelection(classic, true);
-        page.onToggleSelection(dermapen, true);
-
-        expect(page.totalCost()).toBe(10000);
-    });
-
-    it('drops the price of an unticked or removed treatment', () => {
-        const page = createPage();
-        page.onToggleSelection(classic, true);
-        page.onToggleSelection(dermapen, true);
+    it('drops the price of an unticked treatment', () => {
+        const page = pageWith(classic, dermapen);
 
         page.onToggleSelection(classic, false);
-        expect(page.totalCost()).toBe(6500);
 
-        page.onRemoveSelection(dermapen);
-        expect(page.totalCost()).toBe(0);
+        expect(page.totalCost()).toBe(6500);
     });
 
-    it('does not block ticking the same treatment twice', () => {
-        const page = createPage();
+    it('drops the price of a removed treatment', () => {
+        const page = pageWith(classic, dermapen);
+        page.onToggleSelection(classic, false);
 
-        page.onToggleSelection(dermapen, true);
-        page.onToggleSelection(dermapen, true);
+        page.onRemoveSelection(dermapen);
 
-        expect(page.totalCost()).toBe(13000);
+        expect(page.totalCost()).toBe(0);
     });
 });

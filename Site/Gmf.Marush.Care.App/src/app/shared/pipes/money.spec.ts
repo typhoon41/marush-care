@@ -1,25 +1,20 @@
-/* eslint-disable @typescript-eslint/no-magic-numbers -- Characterization specs pin literal legacy values. */
 import { Money } from './money';
 
 describe('Money pipe', () => {
     const money = new Money();
 
-    it('inserts "." every three digits from the right', () => {
-        expect(money.transform(12500)).toBe('12.500');
-        expect(money.transform(3500)).toBe('3.500');
-        expect(money.transform(1234567)).toBe('1.234.567');
-        expect(money.transform(999)).toBe('999');
-        expect(money.transform('12500')).toBe('12.500');
-    });
-
-    it('shows an empty string for 0 and for an empty value', () => {
-        expect(money.transform(0)).toBe('');
-        expect(money.transform('')).toBe('');
-    });
-
-    it('groups only the integer part before a decimal point and keeps a minus sign', () => {
-        expect(money.transform(1234.5)).toBe('1.234.5');
-        expect(money.transform(-12500)).toBe('-12.500');
-        expect(money.transform('3.500 - 4.000')).toBe('3.500 - 4.000');
+    it.each([
+        { value: 12500, text: '12.500' },
+        { value: 3500, text: '3.500' },
+        { value: 1234567, text: '1.234.567' },
+        { value: 999, text: '999' },
+        { value: '12500', text: '12.500' },
+        { value: 0, text: '' },
+        { value: '', text: '' },
+        { value: 1234.5, text: '1.234.5' },
+        { value: -12500, text: '-12.500' },
+        { value: '3.500 - 4.000', text: '3.500 - 4.000' }
+    ])('shows $value as $text', ({ value, text }) => {
+        expect(money.transform(value)).toBe(text);
     });
 });

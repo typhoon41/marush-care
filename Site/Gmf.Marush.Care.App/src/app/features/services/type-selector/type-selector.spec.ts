@@ -1,4 +1,4 @@
-/* eslint-disable max-lines-per-function -- Characterization specs keep one describe per unit. */
+/* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
 import { ChangeDetectionStrategy, Component, reflectComponentType, signal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectedService } from '@shared/models/services/treatments/types';
@@ -29,6 +29,15 @@ const click = async(fixture: ComponentFixture<unknown>, service: HTMLElement) =>
     await fixture.whenStable();
 };
 
+type RenderedSelector = Awaited<ReturnType<typeof renderSelector>>;
+
+// What the parent and the visitor see: the change events received, the bound value and which groups are highlighted.
+const stateOf = ({ host, services }: RenderedSelector) => ({
+    received: host.received,
+    selected: host.selected(),
+    active: services.filter(service => service.classList.contains('active')).map(service => services.indexOf(service))
+});
+
 describe('TypeSelector', () => {
     it('renders the four service groups in catalog order', async() => {
         const { services } = await renderSelector();
@@ -47,53 +56,48 @@ describe('TypeSelector', () => {
     it('fires both the model and the explicit output on one click', async() => {
         const fixture = TestBed.createComponent(TypeSelector);
         fixture.componentRef.setInput('selectedService', '');
-        const fromModel: SelectedService[] = [];
-        const fromOutput: SelectedService[] = [];
-        fixture.componentInstance.selectedService.subscribe(service => fromModel.push(service));
-        fixture.componentInstance.selectedServiceChange.subscribe(service => fromOutput.push(service));
+        const emitted = { fromModel: [] as SelectedService[], fromOutput: [] as SelectedService[] };
+        fixture.componentInstance.selectedService.subscribe(service => emitted.fromModel.push(service));
+        fixture.componentInstance.selectedServiceChange.subscribe(service => emitted.fromOutput.push(service));
         await fixture.whenStable();
 
         (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.service-placeholder')?.click();
 
-        expect(fromModel).toEqual(['face']);
-        expect(fromOutput).toEqual(['face']);
+        expect(emitted).toEqual({ fromModel: ['face'], fromOutput: ['face'] });
     });
 
     it('tells the parent nothing on creation', async() => {
-        const { host } = await renderSelector();
+        const rendered = await renderSelector();
 
-        expect(host.received).toEqual([]);
+        expect(stateOf(rendered)).toEqual({ received: [], selected: '', active: [] });
     });
 
     it('selects a group on click, telling the parent once', async() => {
-        const { fixture, host, services } = await renderSelector();
+        const rendered = await renderSelector();
 
-        await click(fixture, services[0]);
+        await click(rendered.fixture, rendered.services[0]);
 
-        expect(host.received).toEqual(['face']);
-        expect(host.selected()).toBe('face');
-        expect(services[0].classList.contains('active')).toBe(true);
+        expect(stateOf(rendered)).toEqual({ received: ['face'], selected: 'face', active: [0] });
     });
 
     it('deselects the selected group on a second click, telling the parent once more', async() => {
-        const { fixture, host, services } = await renderSelector();
-        await click(fixture, services[0]);
+        const rendered = await renderSelector();
+        await click(rendered.fixture, rendered.services[0]);
 
-        await click(fixture, services[0]);
+        await click(rendered.fixture, rendered.services[0]);
 
-        expect(host.received).toEqual(['face', '']);
-        expect(host.selected()).toBe('');
+        expect(stateOf(rendered)).toEqual({ received: ['face', ''], selected: '', active: [] });
     });
 
     it('selects on Enter or Space and ignores other keys', async() => {
-        const { fixture, host, services } = await renderSelector();
+        const rendered = await renderSelector();
+        const [, combination, browsLashes, body] = rendered.services;
 
-        services[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
-        services[2].dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
-        services[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
-        await fixture.whenStable();
+        combination.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        browsLashes.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
+        body.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+        await rendered.fixture.whenStable();
 
-        expect(host.received).toEqual(['combination', 'browsLashes']);
-        expect(host.selected()).toBe('browsLashes');
+        expect(stateOf(rendered)).toEqual({ received: ['combination', 'browsLashes'], selected: 'browsLashes', active: [2] });
     });
 });

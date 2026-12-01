@@ -25,10 +25,11 @@ const typeMoney = (money: ReturnType<typeof synchronizedWith>['money'], value: n
 };
 
 describe('MoneySynchronization', () => {
-    it('starts with the treatment total', () => {
-        const { money } = synchronizedWith(6000);
-
-        expect(money.value).toBe(6000);
+    it.each([
+        { total: 6000, money: 6000 },
+        { total: 0, money: null }
+    ])('starts at $money for a treatment total of $total', ({ total, money }) => {
+        expect(synchronizedWith(total).money.value).toBe(money);
     });
 
     it('follows the total while untouched', () => {
@@ -36,14 +37,7 @@ describe('MoneySynchronization', () => {
 
         changeTotal(total, 12500);
 
-        expect(money.value).toBe(12500);
-        expect(money.pristine).toBe(true);
-    });
-
-    it('starts empty for a total of 0', () => {
-        const { money } = synchronizedWith(0);
-
-        expect(money.value).toBeNull();
+        expect({ value: money.value, pristine: money.pristine }).toEqual({ value: 12500, pristine: true });
     });
 
     it('empties money when the total drops to 0', () => {
@@ -79,8 +73,7 @@ describe('MoneySynchronization', () => {
 
         changeTotal(total, 20000);
 
-        expect(money.value).toBe(20000);
-        expect(money.pristine).toBe(true);
+        expect({ value: money.value, pristine: money.pristine }).toEqual({ value: 20000, pristine: true });
     });
 
     it('keeps an existing entry amount that differs from the total', () => {

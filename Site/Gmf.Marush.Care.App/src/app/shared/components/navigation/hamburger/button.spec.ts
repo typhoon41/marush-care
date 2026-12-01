@@ -28,6 +28,16 @@ const click = async(fixture: ComponentFixture<unknown>, button: HTMLButtonElemen
     await fixture.whenStable();
 };
 
+type RenderedButton = Awaited<ReturnType<typeof renderButton>>;
+
+// What the parent and the visitor see: the change events received, the bound value, the cross icon and the label.
+const stateOf = ({ host, button }: RenderedButton) => ({
+    received: host.received,
+    collapsed: host.collapsed(),
+    crossed: button.classList.contains('crossed'),
+    label: button.ariaLabel
+});
+
 describe('HamburgerButton', () => {
     it('exposes one collapsedChange output, the explicit one shadowing the model change output', () => {
         expect(reflectComponentType(HamburgerButton)?.outputs).toEqual([
@@ -37,43 +47,37 @@ describe('HamburgerButton', () => {
 
     it('fires both the model and the explicit output on one click', async() => {
         const fixture = TestBed.createComponent(HamburgerButton);
-        const fromModel: boolean[] = [];
-        const fromOutput: boolean[] = [];
-        fixture.componentInstance.collapsed.subscribe(collapsed => fromModel.push(collapsed));
-        fixture.componentInstance.collapsedChange.subscribe(collapsed => fromOutput.push(collapsed));
+        const emitted = { fromModel: [] as boolean[], fromOutput: [] as boolean[] };
+        fixture.componentInstance.collapsed.subscribe(collapsed => emitted.fromModel.push(collapsed));
+        fixture.componentInstance.collapsedChange.subscribe(collapsed => emitted.fromOutput.push(collapsed));
         await fixture.whenStable();
 
         (fixture.nativeElement as HTMLElement).querySelector('button')?.click();
 
-        expect(fromModel).toEqual([true]);
-        expect(fromOutput).toEqual([false, true]);
+        expect(emitted).toEqual({ fromModel: [true], fromOutput: [false, true] });
     });
 
-    it('tells the parent its initial value once on creation', async() => {
-        const { host, button } = await renderButton();
+    it('tells the parent its initial value once on creation and offers to open', async() => {
+        const rendered = await renderButton();
 
-        expect(host.received).toEqual([false]);
-        expect(button.classList.contains('crossed')).toBe(false);
+        expect(stateOf(rendered)).toEqual({ received: [false], collapsed: false, crossed: false, label: 'Otvori meni' });
     });
 
-    it('opens on one click, telling the parent once', async() => {
-        const { fixture, host, button } = await renderButton();
+    it('opens on one click, telling the parent once and offering to close', async() => {
+        const rendered = await renderButton();
 
-        await click(fixture, button);
+        await click(rendered.fixture, rendered.button);
 
-        expect(host.received).toEqual([false, true]);
-        expect(host.collapsed()).toBe(true);
-        expect(button.classList.contains('crossed')).toBe(true);
+        expect(stateOf(rendered)).toEqual({ received: [false, true], collapsed: true, crossed: true, label: 'Zatvori meni' });
     });
 
     it('closes on a second click, telling the parent once more', async() => {
-        const { fixture, host, button } = await renderButton();
-        await click(fixture, button);
+        const rendered = await renderButton();
+        await click(rendered.fixture, rendered.button);
 
-        await click(fixture, button);
+        await click(rendered.fixture, rendered.button);
 
-        expect(host.received).toEqual([false, true, false]);
-        expect(host.collapsed()).toBe(false);
+        expect(stateOf(rendered)).toEqual({ received: [false, true, false], collapsed: false, crossed: false, label: 'Otvori meni' });
     });
 
     it('opens on Enter, preventing its default, and ignores other keys', async() => {
@@ -84,21 +88,6 @@ describe('HamburgerButton', () => {
         button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }));
         await fixture.whenStable();
 
-        expect(host.received).toEqual([false, true]);
-        expect(enter.defaultPrevented).toBe(true);
-    });
-
-    it('labels itself with the opening action while closed', async() => {
-        const { button } = await renderButton();
-
-        expect(button.ariaLabel).toBe('Otvori meni');
-    });
-
-    it('labels itself with the closing action while open', async() => {
-        const { fixture, button } = await renderButton();
-
-        await click(fixture, button);
-
-        expect(button.ariaLabel).toBe('Zatvori meni');
+        expect({ received: host.received, prevented: enter.defaultPrevented }).toEqual({ received: [false, true], prevented: true });
     });
 });
