@@ -10,10 +10,11 @@ description: How tests are written in Marush - NUnit fixtures (Fixture suffix, c
 ## Shape of a test
 
 - **Arrange, Act, Assert**, in that order and once each. One behavior per test.
+- **Exactly one assertion per test.** Several `Assert.That` / `expect` calls in a test are an antipattern, and a multiple-assert scope doesn't make them one. Gather everything the behavior affects into one outcome object, build the expected outcome, and compare the two once (`UsingPropertiesComparer()` in NUnit, `toEqual` in Vitest).
 - **A few to several lines.** A test that needs more is hiding setup. Remove the duplication in this order:
   1. a **private method** in the fixture (or spec file) when only that file needs it;
-  2. a **builder** in the test project's shared folder when several fixtures build the same thing (`OnlineBooking`, `CalendarEntryBody`, `CustomerCardBody` in `Hosting/`). A builder starts from valid defaults and exposes only what tests change (`OnlineBooking.On(day, time) with { Phone = ... }`).
-- **No logic in a test**: no loops or branches choosing what to assert. Use `[TestCase]` / `it.each` rows instead.
+  2. a **builder** in the test project's shared folder when several fixtures build the same thing. Builders exist for **inputs** (`OnlineBooking`, `CalendarEntryBody`, `CustomerCardBody` in `Hosting/`) and for **expected outcomes**. A builder starts from valid defaults derived from the input and exposes only what a test changes (`StoredBooking.ExpectedFor(booking) with { Language = "en" }`).
+- **No logic in a test**: no loops or branches choosing what to assert. Use parameterized rows instead (`[TestCaseSource]`, `it.each`).
 
 ## Names
 
@@ -21,14 +22,21 @@ description: How tests are written in Marush - NUnit fixtures (Fixture suffix, c
 - **Don't repeat the context.** A method in `ReturningClientFixture` doesn't say "ReturningClient", and one in a booking fixture doesn't say "Booking".
 - **No ticket or rule ids, and no underscores** in test names. They add no domain meaning. The link from a business rule to its tests lives only in `analysis/marush/BASELINE.md`.
 - Vitest: `describe` names the unit, and `it` reads as the rest of the sentence (`it('rejects weekend days')`). No rule ids there either.
+- **Vitest rows use `it.each` with named input objects**, never repeated `it` blocks or positional arrays: `it.each([{ time: '13:40', slot: 10 }, { time: '23:00', slot: 44 }])('maps $time to slot $slot', ({ time, slot }) => ...)`. The expectation is one `toEqual` on an object when the behavior has several observable parts.
 
 ## NUnit (`Site/Gmf.Marush.Care.Api.Tests`)
 
-- **One fixture per file, named `<Subject>Fixture`** (`ReturningClientFixture.cs`). Public classes are discovered without `[TestFixture]`, so don't add it. Every test method still needs `[Test]`, or `[TestCase]` for rows: NUnit has no name-based discovery.
+- **One fixture per file, named `<Subject>Fixture`** (`ReturningClientFixture.cs`). Public classes are discovered without `[TestFixture]`, so don't add it. Every test method still needs `[Test]` or `[TestCaseSource]`: NUnit has no name-based discovery.
 - **Constraint model only**: `Assert.That(actual, Is.EqualTo(expected))`, never the classic asserts.
-- **Compare objects as a whole** with `Is.EqualTo(expected).UsingPropertiesComparer()`, not one `Assert.That` per property. Build the expected object with the same type (or configure the comparer) rather than asserting fields one by one.
-- **Several independent checks** on one result go in `Assert.EnterMultipleScope()` (or `Assert.Multiple`), so one run reports all of them.
-- **Collections**: `Has.Exactly(1).Items`, `Is.All.EqualTo(...)`, `Does.Contain(...)`, or `Is.EqualTo(new[] { ... })` for an exact sequence.
+- **Compare objects as a whole**: the one assertion is `Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer())`.
+  - **Outcome records:** the outcome is a named record in `Hosting/` built from what the act produced (status code, stored rows, sent emails, published events), for example `BookingOutcome`, `StoredBooking.From(dto)`.
+  - **Expected values:** the expected value is the same record, from its expected-outcome builder.
+  - **No anonymous projections**, and no `Assert.EnterMultipleScope` / `Assert.Multiple`.
+- **Parameterized tests use a `*Data` record and a `*Source` class**, never inline `[TestCase]` rows:
+  - **`<Concept>Data`** is a record holding one row's values (`StartTimeData(TimeOnly Start, HttpStatusCode Expected)`).
+  - **`<Concept>Source`** has one `static IEnumerable<TestCaseData> Cases`, filling `[TestCaseSource(typeof(StartTimeSource), nameof(StartTimeSource.Cases))]`.
+  - **The test method** takes the `Data` record.
+  - **Location:** both live beside the fixture, one type per file.
 - **One API host per fixture**: a `private readonly MarushApiFactory _factory = new();` field, disposed in `[OneTimeTearDown]`. Tests in a fixture share its in-memory database, so each test creates its own data (builders give a unique email; calendar tests use dates no other test in the fixture uses).
 - `TestContext.CurrentContext.CancellationToken` is passed to every awaited I/O call.
 
