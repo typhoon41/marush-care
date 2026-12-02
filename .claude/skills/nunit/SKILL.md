@@ -23,6 +23,8 @@ The `testing` skill sets the shape of every test; this skill adds how NUnit expr
       Assert.That(actual, Is.EqualTo(expected).UsingPropertiesComparer());
   ```
 
+  A behavior that only promises two results differ gets the matching `ShouldDiffer(other)`; add an extension like these rather than repeating a constraint chain in tests.
+
   The outcome is a named record built from what the act produced (status code, stored rows, sent emails, published events); the expected value is the same record from its expected-outcome builder: `stored.ShouldEqual(StoredBooking.ExpectedFor(booking))`.
 - No anonymous projections, and no `Assert.EnterMultipleScope` / `Assert.Multiple`.
 

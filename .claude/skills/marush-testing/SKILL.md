@@ -13,8 +13,8 @@ Integration tests through an in-memory API host. Fixtures sit in feature folders
 
 | Folder | Holds |
 |---|---|
-| `Hosting/Host` | `MarushApiFactory`, the API client, recording decorators for email and events, `EmailOutbox`, `PublishedEventLog`, polling, the `ShouldEqual` extension |
-| `Hosting/Actors` | who uses the API: `PublicSite` (visitors booking online), `SalonDesk` (signed-in staff), `StaffAccount`, the owner's decision links |
+| `Hosting/Host` | `MarushApiFactory`, the API client, recording decorators for email and events, `EmailOutbox`, `PublishedEventLog`, `BackgroundEvents`, polling, the `ShouldEqual` / `ShouldDiffer` extensions |
+| `Hosting/Actors` | who uses the API: `PublicSite` (visitors booking online), `SalonDesk` (signed-in staff, `ScheduleNewClient`), `SalonOwner` and `OwnerDecisionLinks` (the emailed decision links), `StaffAccount` and `LoginForm`, `ClientCards` |
 | `Hosting/Readers` | reading state back: `StoredAppointments`, the calendar week, the client record |
 | `Hosting/Requests` | request-body builders (`OnlineBooking`, `CalendarEntryBody`, `CustomerCardBody`, `Credentials`) and wire-format helpers |
 | `Hosting/Outcomes/<Feature>` | the outcome records tests compare, with their expected-outcome builders |
