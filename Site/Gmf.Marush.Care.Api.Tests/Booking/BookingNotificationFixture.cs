@@ -30,7 +30,7 @@ public sealed class BookingNotificationFixture
         var emails = await Send(booking);
 
         var expected = new BookingEmails(HttpStatusCode.OK, 1, [OwnerEmail(), CustomerEmail(booking)], []);
-        Assert.That(emails, Is.EqualTo(expected).UsingPropertiesComparer());
+        emails.ShouldEqual(expected);
     }
 
     [Test]
@@ -42,7 +42,7 @@ public sealed class BookingNotificationFixture
         var emails = await Send(booking);
 
         var expected = new BookingEmails(HttpStatusCode.InternalServerError, 0, [OwnerEmail()], [CustomerEmail(booking)]);
-        Assert.That(emails, Is.EqualTo(expected).UsingPropertiesComparer());
+        emails.ShouldEqual(expected);
     }
 
     // A unique surname marks the owner email of this booking; the customer email is the one sent to its address.

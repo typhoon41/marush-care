@@ -24,7 +24,7 @@ public sealed class LoginFixture
 
         var audit = await _factory.PublishedEvents.WaitForLoginOf(account.Username);
         var expected = new IssuedToken(_factory.Setting(JwtSetting.Issuer), [_factory.Setting(JwtSetting.Audience)], true, "UserAuthenticated");
-        Assert.That(IssuedToken.From(token, audit.Name), Is.EqualTo(expected).UsingPropertiesComparer());
+        IssuedToken.From(token, audit.Name).ShouldEqual(expected);
     }
 
     // The failure audit is queued in the request's unit of work; it is published only because a 400 still commits.
@@ -35,7 +35,7 @@ public sealed class LoginFixture
 
         var outcome = await _form.Refusal(account.LoginBody with { Password = "not-the-password" });
 
-        Assert.That(outcome, Is.EqualTo(LoginOutcome.Refused()).UsingPropertiesComparer());
+        outcome.ShouldEqual(LoginOutcome.Refused());
     }
 
     [Test]
@@ -43,7 +43,7 @@ public sealed class LoginFixture
     {
         var outcome = await _form.Refusal(Credentials.Unique() with { Password = "anything" });
 
-        Assert.That(outcome, Is.EqualTo(LoginOutcome.Refused()).UsingPropertiesComparer());
+        outcome.ShouldEqual(LoginOutcome.Refused());
     }
 
     // Login and client create carry ValidateCaptchaAttribute too; outside Production no Captcha headers are needed.
@@ -54,7 +54,7 @@ public sealed class LoginFixture
 
         using var created = await desk.SendNewClient(new CustomerCardBody());
 
-        Assert.That(CaptchaFreeCall.From(created), Is.EqualTo(CaptchaFreeCall.Accepted(HttpStatusCode.Created)).UsingPropertiesComparer());
+        CaptchaFreeCall.From(created).ShouldEqual(CaptchaFreeCall.Accepted(HttpStatusCode.Created));
     }
 
 #if DEBUG
@@ -66,7 +66,7 @@ public sealed class LoginFixture
         var created = await _form.CreateUser(credentials);
 
         var creation = new UserCreation(created, await _form.Status(credentials));
-        Assert.That(creation, Is.EqualTo(new UserCreation(HttpStatusCode.OK, HttpStatusCode.OK)).UsingPropertiesComparer());
+        creation.ShouldEqual(new UserCreation(HttpStatusCode.OK, HttpStatusCode.OK));
     }
 #else
     [Test]
@@ -74,7 +74,7 @@ public sealed class LoginFixture
     {
         var created = await _form.CreateUser(Credentials.Unique());
 
-        Assert.That(created, Is.EqualTo(HttpStatusCode.NotFound));
+        created.ShouldEqual(HttpStatusCode.NotFound);
     }
 #endif
 }

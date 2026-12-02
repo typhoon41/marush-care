@@ -30,7 +30,8 @@ public sealed class EntryLifecycleFixture
         var status = await desk.Place(CalendarEntryBody.ForCustomer(client, day, SalonHours.Eleven, SalonHours.Noon));
 
         var expected = PlacedAppointment.OnCalendar(AppointmentStatus.Approved.Value, client, "0651111111", day, SalonHours.Eleven, SalonHours.Noon);
-        Assert.That(await _stored.Placement(status, await _stored.SingleForEmail(card.Email)), Is.EqualTo(expected).UsingPropertiesComparer());
+        var placed = await _stored.Placement(status, await _stored.SingleForEmail(card.Email));
+        placed.ShouldEqual(expected);
     }
 
     [Test]
@@ -42,7 +43,7 @@ public sealed class EntryLifecycleFixture
         var status = await desk.Place(CalendarEntryBody.ForCustomer(unknownClient, new DateOnly(2031, 5, 7), SalonHours.Eleven, SalonHours.Noon));
 
         var placed = await _stored.Placement(status, (await _stored.ForCustomer(unknownClient)).SingleOrDefault());
-        Assert.That(placed, Is.EqualTo(PlacedAppointment.Nothing(HttpStatusCode.NotFound)).UsingPropertiesComparer());
+        placed.ShouldEqual(PlacedAppointment.Nothing(HttpStatusCode.NotFound));
     }
 
     // Once on the calendar, the time is stored as wall-clock time with a zero offset (reviewed as wrong; Phase 5 unifies it).
@@ -60,7 +61,8 @@ public sealed class EntryLifecycleFixture
         var expected = PlacedAppointment.OnCalendar(AppointmentStatus.Requested.Value, chosenClient, card.Phones[0], day, new TimeOnly(15, 0), new TimeOnly(16, 30))
             with
         { Language = Language.English, BookedOnline = true };
-        Assert.That(await _stored.Placement(status, await _stored.ById(request)), Is.EqualTo(expected).UsingPropertiesComparer());
+        var placed = await _stored.Placement(status, await _stored.ById(request));
+        placed.ShouldEqual(expected);
     }
 
     [Test]
@@ -76,7 +78,7 @@ public sealed class EntryLifecycleFixture
 
         var deleted = new DeletedEntry(status, await _stored.ById(request) is not null, (await _stored.EntriesFor(request)).Count,
             _factory.Emails.DeliveredToSince(mark, booking.Email).Count);
-        Assert.That(deleted, Is.EqualTo(DeletedEntry.Silently()).UsingPropertiesComparer());
+        deleted.ShouldEqual(DeletedEntry.Silently());
     }
 
     [Test]
@@ -86,6 +88,6 @@ public sealed class EntryLifecycleFixture
 
         var status = await desk.Delete(Guid.NewGuid());
 
-        Assert.That(status, Is.EqualTo(HttpStatusCode.NotFound));
+        status.ShouldEqual(HttpStatusCode.NotFound);
     }
 }

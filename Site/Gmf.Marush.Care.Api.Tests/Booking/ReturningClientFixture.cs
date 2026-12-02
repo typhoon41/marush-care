@@ -23,7 +23,7 @@ public sealed class ReturningClientFixture
 
         var match = await Match(first, first with { Name = "Anica", Time = WireFormat.Time(new TimeOnly(15, 0)) });
 
-        Assert.That(match, Is.EqualTo(ClientMatch.OneClient("Ana")).UsingPropertiesComparer());
+        match.ShouldEqual(ClientMatch.OneClient("Ana"));
     }
 
     [Test]
@@ -33,7 +33,7 @@ public sealed class ReturningClientFixture
 
         var match = await Match(first, first with { Phone = "0659999999" });
 
-        Assert.That(match, Is.EqualTo(ClientMatch.TwoClients(first.Name)).UsingPropertiesComparer());
+        match.ShouldEqual(ClientMatch.TwoClients(first.Name));
     }
 
     [Test]
@@ -42,7 +42,7 @@ public sealed class ReturningClientFixture
         var match = await Match(OnlineBooking.OnWeekday(3, SalonHours.OneHourAfterNoon) with { Phone = "0647778888" },
             OnlineBooking.OnWeekday(3, new TimeOnly(14, 0)) with { Phone = "0647778888" });
 
-        Assert.That(match, Is.EqualTo(ClientMatch.TwoClients("Ana")).UsingPropertiesComparer());
+        match.ShouldEqual(ClientMatch.TwoClients("Ana"));
     }
 
     // The incoming email is lower-cased (Customer constructor) before the exact-match lookup.
@@ -53,7 +53,7 @@ public sealed class ReturningClientFixture
 
         var match = await Match(first, first with { Email = first.Email.ToUpperInvariant() });
 
-        Assert.That(match, Is.EqualTo(ClientMatch.OneClient(first.Name)).UsingPropertiesComparer());
+        match.ShouldEqual(ClientMatch.OneClient(first.Name));
     }
 
     private async Task<ClientMatch> Match(OnlineBooking first, OnlineBooking second)

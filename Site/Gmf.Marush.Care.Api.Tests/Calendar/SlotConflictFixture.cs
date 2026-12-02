@@ -31,7 +31,7 @@ public sealed class SlotConflictFixture
         var sequence = await PlaceInTurn(desk, client, new DateOnly(2031, 4, 2), (14, 15), (15, 16), (13, 14), (14.5, 15.5));
 
         var expected = new PlacementSequence([HttpStatusCode.Created, HttpStatusCode.Created, HttpStatusCode.Created, HttpStatusCode.Conflict], 3);
-        Assert.That(sequence, Is.EqualTo(expected).UsingPropertiesComparer());
+        sequence.ShouldEqual(expected);
     }
 
     [Test]
@@ -45,7 +45,7 @@ public sealed class SlotConflictFixture
 
         var sequence = await PlaceInTurn(desk, client, day, (12.5, 13), (16, 17));
 
-        Assert.That(sequence, Is.EqualTo(new PlacementSequence([HttpStatusCode.Conflict, HttpStatusCode.Created], 1)).UsingPropertiesComparer());
+        sequence.ShouldEqual(new PlacementSequence([HttpStatusCode.Conflict, HttpStatusCode.Created], 1));
     }
 
     [Test]
@@ -58,7 +58,7 @@ public sealed class SlotConflictFixture
 
         var second = await _site.Request(OnlineBooking.On(day, new TimeOnly(14, 0)));
 
-        Assert.That(second, Is.Not.EqualTo(first));
+        second.ShouldDiffer(first);
     }
 
     [Test]
@@ -71,7 +71,7 @@ public sealed class SlotConflictFixture
 
         var sequence = await PlaceInTurn(desk, visit.ClientId, day, (14.5, 15), (15, 15.5));
 
-        Assert.That(sequence, Is.EqualTo(new PlacementSequence([HttpStatusCode.Conflict, HttpStatusCode.Created], 2)).UsingPropertiesComparer());
+        sequence.ShouldEqual(new PlacementSequence([HttpStatusCode.Conflict, HttpStatusCode.Created], 2));
     }
 
     [Test]
@@ -84,7 +84,7 @@ public sealed class SlotConflictFixture
 
         var week = await CalendarWeekView.Load(desk.Staff, day);
 
-        Assert.That(week.EntryTimes(visit.AppointmentId), Is.EqualTo(new SlotTimes("14:00:00", "15:00:00")).UsingPropertiesComparer());
+        week.EntryTimes(visit.AppointmentId).ShouldEqual(new SlotTimes("14:00:00", "15:00:00"));
     }
 
     [Test]
@@ -97,7 +97,7 @@ public sealed class SlotConflictFixture
 
         var week = await CalendarWeekView.Load(desk.Staff, day);
 
-        Assert.That(week.RequestTimes(request), Is.EqualTo(new SlotTimes("18:30:00", "19:30:00")).UsingPropertiesComparer());
+        week.RequestTimes(request).ShouldEqual(new SlotTimes("18:30:00", "19:30:00"));
     }
 
     // Each slot is (start, end) in hours; a half hour is .5.

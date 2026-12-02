@@ -20,7 +20,7 @@ public sealed class TokenValidationFixture
     {
         var status = await SendAnonymously(endpoint);
 
-        Assert.That(status, Is.EqualTo(HttpStatusCode.Unauthorized));
+        status.ShouldEqual(HttpStatusCode.Unauthorized);
     }
 
     [TestCaseSource(typeof(CraftedTokenSource), nameof(CraftedTokenSource.Cases))]
@@ -28,7 +28,7 @@ public sealed class TokenValidationFixture
     {
         var status = await WeekWith(Crafted(token));
 
-        Assert.That(status, Is.EqualTo(token.Expected));
+        status.ShouldEqual(token.Expected);
     }
 
     private string Crafted(CraftedTokenData token)

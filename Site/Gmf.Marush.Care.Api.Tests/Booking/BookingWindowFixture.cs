@@ -20,7 +20,7 @@ public sealed class BookingWindowFixture
     {
         var status = await _site.Book(OnlineBooking.On(day.Date, SalonHours.Noon));
 
-        Assert.That(status, Is.EqualTo(day.Expected));
+        status.ShouldEqual(day.Expected);
     }
 
     // The last start is reviewed as wrong in RULE_REVIEWS.json (Phase 5 moves it to 20:00); this pins today's server rule.
@@ -29,7 +29,7 @@ public sealed class BookingWindowFixture
     {
         var status = await _site.Book(OnlineBooking.OnWeekday(2, time.Start));
 
-        Assert.That(status, Is.EqualTo(time.Expected));
+        status.ShouldEqual(time.Expected);
     }
 
     // The phone check is reviewed as wrong (Phase 5 anchors the regex); "0641234567abc" passing is the half-anchored regex today.
@@ -38,7 +38,7 @@ public sealed class BookingWindowFixture
     {
         var status = await _site.Book(OnlineBooking.OnWeekday(2, SalonHours.Noon) with { Phone = phone.Phone });
 
-        Assert.That(status, Is.EqualTo(phone.Expected));
+        status.ShouldEqual(phone.Expected);
     }
 
     // ValidateCaptchaAttribute skips the check outside Production, so no Captcha/CaptchaAction headers are needed here.
@@ -47,6 +47,6 @@ public sealed class BookingWindowFixture
     {
         using var response = await _site.Send(OnlineBooking.OnWeekday(1, SalonHours.Noon));
 
-        Assert.That(CaptchaFreeCall.From(response), Is.EqualTo(CaptchaFreeCall.Accepted(HttpStatusCode.OK)).UsingPropertiesComparer());
+        CaptchaFreeCall.From(response).ShouldEqual(CaptchaFreeCall.Accepted(HttpStatusCode.OK));
     }
 }

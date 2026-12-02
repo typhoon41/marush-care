@@ -37,7 +37,7 @@ public sealed class CustomerCardFixture
             StoredVisit.WholeDay(AppointmentStatus.Performed.Value, "Peeling", historyVisit),
             StoredVisit.OnCalendar(AppointmentStatus.Approved.Value, "Facial", calendarVisit, SalonHours.Noon, SalonHours.OneHourAfterNoon)
         ]);
-        Assert.That(saved, Is.EqualTo(expected).UsingPropertiesComparer());
+        saved.ShouldEqual(expected);
     }
 
     [Test]
@@ -50,7 +50,8 @@ public sealed class CustomerCardFixture
         var record = await ClientRecord.Load(desk.Staff, client);
 
         var expected = new CardView(3, [WireFormat.SerbianDate(new DateOnly(2031, 6, 11)), WireFormat.SerbianDate(new DateOnly(2026, 10, 1))]);
-        Assert.That(new CardView((await _stored.ForCustomer(client)).Count, record.VisitDates), Is.EqualTo(expected).UsingPropertiesComparer());
+        var view = new CardView((await _stored.ForCustomer(client)).Count, record.VisitDates);
+        view.ShouldEqual(expected);
     }
 
     [Test]
@@ -61,11 +62,11 @@ public sealed class CustomerCardFixture
             .Select(status => $"{status.Name}={status.Id}")
             .ToListAsync(TestContext.CurrentContext.CancellationToken));
 
-        Assert.That(statuses, Is.EqualTo([
+        statuses.ShouldEqual([
             "Approved=b14a3e57-15c6-4de2-bd70-431e00e14520",
             "Performed=4f8b1835-c724-4635-bef7-30b2f1c37965",
             "Rejected=26c7dd9f-b501-4116-8438-00a5549d2555",
-            "Requested=c932c2d0-ac07-4f10-a1f9-a934175881f2"]));
+            "Requested=c932c2d0-ac07-4f10-a1f9-a934175881f2"]);
     }
 
     [Test]
@@ -78,7 +79,7 @@ public sealed class CustomerCardFixture
 
         var record = await ClientRecord.Load(colleague.Staff, client);
 
-        Assert.That(record, Is.EqualTo(new ClientRecord(HttpStatusCode.OK, card.Diagnosis, card.Allergies, card.Email, [])).UsingPropertiesComparer());
+        record.ShouldEqual(new ClientRecord(HttpStatusCode.OK, card.Diagnosis, card.Allergies, card.Email, []));
     }
 
     private async Task<CardSave> Save(SalonDesk desk, CustomerCardBody card)

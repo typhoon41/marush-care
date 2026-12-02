@@ -29,7 +29,7 @@ public sealed class AppointmentDecisionFixture
 
         var outcome = await Decide(links.Accept.AbsoluteUri, appointmentId, booking, "Višegradska 25/7");
 
-        Assert.That(outcome, Is.EqualTo(Approved()).UsingPropertiesComparer());
+        outcome.ShouldEqual(Approved());
     }
 
     [Test]
@@ -39,7 +39,7 @@ public sealed class AppointmentDecisionFixture
 
         var outcome = await Decide(ApiRoute.Decision(appointmentId, true, "01.01.2000 any text"), appointmentId, booking, "01.01.2000 any text");
 
-        Assert.That(outcome, Is.EqualTo(Approved()).UsingPropertiesComparer());
+        outcome.ShouldEqual(Approved());
     }
 
     // The {{date}} placeholder sits inside the AppointmentRejectedText resource, which is replaced before {{date}} is.
@@ -56,7 +56,7 @@ public sealed class AppointmentDecisionFixture
             NewClientEmailSubjects = [EmailSubject.EnglishRejection],
             NewClientEmailsMention = true
         };
-        Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer());
+        outcome.ShouldEqual(expected);
     }
 
     [Test]
@@ -68,7 +68,7 @@ public sealed class AppointmentDecisionFixture
 
         var outcome = await Decide(links.Reject.AbsoluteUri, appointmentId, booking);
 
-        Assert.That(outcome, Is.EqualTo(DecisionOutcome.Redirected(Page.SystemError, AppointmentStatus.Approved.Value)).UsingPropertiesComparer());
+        outcome.ShouldEqual(DecisionOutcome.Redirected(Page.SystemError, AppointmentStatus.Approved.Value));
     }
 
     [Test]
@@ -78,7 +78,7 @@ public sealed class AppointmentDecisionFixture
 
         var outcome = await Decide(ApiRoute.Decision(unknown, true, "01.01.2030"), unknown);
 
-        Assert.That(outcome, Is.EqualTo(DecisionOutcome.Redirected(Page.SystemError, null)).UsingPropertiesComparer());
+        outcome.ShouldEqual(DecisionOutcome.Redirected(Page.SystemError, null));
     }
 
     // A failed send detaches the decision, so the request stays Requested and can be decided again.
@@ -90,7 +90,7 @@ public sealed class AppointmentDecisionFixture
 
         var outcome = await Decide(ApiRoute.Decision(appointmentId, true, "01.01.2030"), appointmentId, booking);
 
-        Assert.That(outcome, Is.EqualTo(DecisionOutcome.Redirected(Page.SystemError, AppointmentStatus.Requested.Value)).UsingPropertiesComparer());
+        outcome.ShouldEqual(DecisionOutcome.Redirected(Page.SystemError, AppointmentStatus.Requested.Value));
     }
 
     [Test]
@@ -101,7 +101,7 @@ public sealed class AppointmentDecisionFixture
         var outcome = await Decide(ApiRoute.DecisionWithoutDate(appointmentId, true), appointmentId, booking);
 
         var expected = new DecisionOutcome(HttpStatusCode.BadRequest, null, AppointmentStatus.Requested.Value, [], null);
-        Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer());
+        outcome.ShouldEqual(expected);
     }
 
     private static DecisionOutcome Approved() =>

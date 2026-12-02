@@ -25,7 +25,7 @@ public sealed class RescheduleFixture
         var outcome = await Edit(desk, visit.EntryId, moved, card.Email, $"{WireFormat.SerbianDate(new DateOnly(2031, 8, 4))} 11:00–12:00",
             $"{WireFormat.SerbianDate(new DateOnly(2031, 8, 5))} 16:00–17:00");
 
-        Assert.That(outcome, Is.EqualTo(new RescheduleOutcome(HttpStatusCode.NoContent, 1, [EmailSubject.SerbianReschedule], true)).UsingPropertiesComparer());
+        outcome.ShouldEqual(new RescheduleOutcome(HttpStatusCode.NoContent, 1, [EmailSubject.SerbianReschedule], true));
     }
 
     [Test]
@@ -37,7 +37,7 @@ public sealed class RescheduleFixture
 
         var outcome = await Edit(desk, visit.EntryId, visit.Entry with { Notes = "Bring the voucher" }, card.Email);
 
-        Assert.That(outcome, Is.EqualTo(RescheduleOutcome.Unannounced()).UsingPropertiesComparer());
+        outcome.ShouldEqual(RescheduleOutcome.Unannounced());
     }
 
     // Times to find in the client's email; without them only the event and email counts are taken.

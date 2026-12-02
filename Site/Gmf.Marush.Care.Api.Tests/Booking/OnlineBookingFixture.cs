@@ -23,7 +23,7 @@ public sealed class OnlineBookingFixture
 
         var stored = StoredBooking.From(await _site.RequestStored(booking));
 
-        Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking)).UsingPropertiesComparer());
+        stored.ShouldEqual(StoredBooking.ExpectedFor(booking));
     }
 
     [TestCaseSource(typeof(UncheckedAmountSource), nameof(UncheckedAmountSource.Cases))]
@@ -33,7 +33,7 @@ public sealed class OnlineBookingFixture
 
         var stored = StoredBooking.From(await _site.RequestStored(booking));
 
-        Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking)).UsingPropertiesComparer());
+        stored.ShouldEqual(StoredBooking.ExpectedFor(booking));
     }
 
     [TestCaseSource(typeof(RejectedSumSource), nameof(RejectedSumSource.Cases))]
@@ -41,7 +41,7 @@ public sealed class OnlineBookingFixture
     {
         var outcome = await _site.Attempt(Booking with { Sum = rejected.Sum });
 
-        Assert.That(outcome, Is.EqualTo(BookingOutcome.Rejected(HttpStatusCode.BadRequest)).UsingPropertiesComparer());
+        outcome.ShouldEqual(BookingOutcome.Rejected(HttpStatusCode.BadRequest));
     }
 
     // Duration has no validator rule; a negative one makes Period throw, which surfaces as a 500 and emails the developer.
@@ -51,7 +51,7 @@ public sealed class OnlineBookingFixture
         var outcome = await _site.Attempt(Booking with { Duration = -30 });
 
         var expected = BookingOutcome.Rejected(HttpStatusCode.InternalServerError) with { DeveloperEmailSubjects = [EmailSubject.UnhandledException] };
-        Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer());
+        outcome.ShouldEqual(expected);
     }
 
     [TestCaseSource(typeof(VisitorLanguageSource), nameof(VisitorLanguageSource.Cases))]
@@ -61,6 +61,6 @@ public sealed class OnlineBookingFixture
 
         var stored = StoredBooking.From(await _site.RequestStored(booking, language.AcceptLanguage));
 
-        Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking) with { Language = language.StoredLanguage }).UsingPropertiesComparer());
+        stored.ShouldEqual(StoredBooking.ExpectedFor(booking) with { Language = language.StoredLanguage });
     }
 }

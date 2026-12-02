@@ -23,7 +23,7 @@ public sealed class CalendarEntryValidationFixture
 
         var answer = await desk.Validate(entry, "money");
 
-        Assert.That(answer, Is.EqualTo(ValidationAnswer.Rejected("Iznos mora biti između 0 i 99.999.999,99 RSD.")).UsingPropertiesComparer());
+        answer.ShouldEqual(ValidationAnswer.Rejected("Iznos mora biti između 0 i 99.999.999,99 RSD."));
     }
 
     // The message is formatted with the request culture, so an English request reads "99,999,999.99".
@@ -35,7 +35,7 @@ public sealed class CalendarEntryValidationFixture
 
         var answer = await desk.Validate(entry, "money");
 
-        Assert.That(answer, Is.EqualTo(ValidationAnswer.Rejected("Iznos mora biti između 0 i 99,999,999.99 RSD.")).UsingPropertiesComparer());
+        answer.ShouldEqual(ValidationAnswer.Rejected("Iznos mora biti između 0 i 99,999,999.99 RSD."));
     }
 
     [TestCaseSource(typeof(StoredMoneySource), nameof(StoredMoneySource.Cases))]
@@ -51,7 +51,7 @@ public sealed class CalendarEntryValidationFixture
         var status = await desk.Place(entry);
 
         var placed = new PlacedMoney(status, (await _stored.SingleForEmail(card.Email)).Money);
-        Assert.That(placed, Is.EqualTo(new PlacedMoney(HttpStatusCode.Created, amount.Money)).UsingPropertiesComparer());
+        placed.ShouldEqual(new PlacedMoney(HttpStatusCode.Created, amount.Money));
     }
 
     // Blocking Sundays is reviewed as wrong (Phase 5 blocks Sundays for admin entries); today a Sunday entry is accepted.
@@ -66,7 +66,8 @@ public sealed class CalendarEntryValidationFixture
         var status = await desk.Place(CalendarEntryBody.ForCustomer(client, sunday, SalonHours.Noon, SalonHours.OneHourAfterNoon));
 
         var expected = PlacedAppointment.OnCalendar(AppointmentStatus.Approved.Value, client, card.Phones[0], sunday, SalonHours.Noon, SalonHours.OneHourAfterNoon);
-        Assert.That(await _stored.Placement(status, await _stored.SingleForEmail(card.Email)), Is.EqualTo(expected).UsingPropertiesComparer());
+        var placed = await _stored.Placement(status, await _stored.SingleForEmail(card.Email));
+        placed.ShouldEqual(expected);
     }
 
     [Test]
@@ -76,7 +77,7 @@ public sealed class CalendarEntryValidationFixture
 
         var status = await desk.Place(OnTheGrid(await desk.NewClient(), new TimeOnly(18, 0), new TimeOnly(22, 0)));
 
-        Assert.That(status, Is.EqualTo(HttpStatusCode.Created));
+        status.ShouldEqual(HttpStatusCode.Created);
     }
 
     [TestCaseSource(typeof(OffGridTimeSource), nameof(OffGridTimeSource.Cases))]
@@ -87,7 +88,7 @@ public sealed class CalendarEntryValidationFixture
 
         var answer = await desk.Validate(entry, time.Field);
 
-        Assert.That(answer, Is.EqualTo(ValidationAnswer.Rejected(time.Messages)).UsingPropertiesComparer());
+        answer.ShouldEqual(ValidationAnswer.Rejected(time.Messages));
     }
 
     private static async Task<CalendarEntryBody> AtNoon(SalonDesk desk, DateOnly day) =>
