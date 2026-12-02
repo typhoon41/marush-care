@@ -58,7 +58,7 @@ jobs:
         displayName: 'Running Angular unit tests'
         inputs:
           command: 'custom'
-          customCommand: 'run test -- --watch=false'
+          customCommand: 'run test'
           workingDir: ${{ parameters.angularApplicationPath }}
 
       - task: Npm@1

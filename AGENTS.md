@@ -16,7 +16,7 @@ npm run start-en     # Dev server, English locale
 npm run start-ru     # Dev server, Russian locale
 npm run build        # Production build
 npm run lint         # ESLint + Stylelint (auto-fix)
-npm run test         # Vitest unit tests (@angular/build:unit-test); CI adds -- --watch=false
+npm run test         # Vitest unit tests (@angular/build:unit-test); watches only in an interactive terminal
 npm run test:ssr     # SSR snapshot check of the built app against tests/ssr/baseline.json
 npm run test:ssr:record  # re-record the SSR baseline after an intended change
 npm run translate    # Extract i18n strings, then sort locale files
