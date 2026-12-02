@@ -16,7 +16,7 @@ Recorded: `baseline/api-baseline.trx` (87 tests, VSTest TRX), `baseline/frontend
 | SSR snapshot (`tests/ssr`, TypeScript) | `node --test` on `server-rendering.spec.ts`, built `dist/server/server.mjs` | 216 | 216 | 0 | 0 |
 
 **The suite can fail:**
-- **API:** changing `< 21` to `< 20` in `AppointmentRequestValidator.cs:34` turns ShouldAcceptQuarterHourStartsFromNoonTo2045 red (1 of 5 rows fails); the change was reverted.
+- **API:** changing `< 21` to `< 20` in `AppointmentRequestValidator.cs:34` turns AcceptQuarterHoursFromNoonTo2045 red (1 of 5 rows fails); the change was reverted.
 - **Front end:** the agent changed `total > 0` → `>= 0` and the 16-slot cap → 17, and the matching specs went red; both were reverted.
 - **SSR:** tampering with the baseline file produces a readable diff.
 
@@ -35,40 +35,40 @@ There are 54 paths: the root with 3 Accept-Language values, plus 3 locales × 17
 
 ## Behavior Contract coverage
 
-This table is the only place that links a business rule to its tests. Test names describe behavior and carry no rule id (project `testing` skill). The rules are the §5 contract of `MODERNIZATION_BRIEF.md`, plus the Wrong-reviewed and extra rules pinned ahead of Phase 5. Fixtures are in `Site/Gmf.Marush.Care.Api.Tests`; specs are beside the code in `Site/Gmf.Marush.Care.App/src`. Brackets give the `TestCaseSource` row count.
+This table is the only place that links a business rule to its tests. Test names describe behavior and carry no rule id (project `testing` and `marush-testing` skills). The rules are the §5 contract of `MODERNIZATION_BRIEF.md`, plus the Wrong-reviewed and extra rules pinned ahead of Phase 5. Fixtures are in `Site/Gmf.Marush.Care.Api.Tests`; specs are beside the code in `Site/Gmf.Marush.Care.App/src`. Brackets give the `TestCaseSource` row count.
 
 | Rule | Tests |
 |---|---|
 | RULE-001 | `appointment-page.spec.ts` |
-| RULE-002 | OnlineBookingFixture: ShouldStoreARequestedOnlineAppointmentEndingAfterTheDuration. Pins server-local time, not Europe/Belgrade. |
-| RULE-003 | OnlineBookingFixture: ShouldStoreSumAndDurationUnchecked [3], ShouldRejectASumOutsideTheMoneyRange [2], ShouldFailAndEmailTheDeveloperOnANegativeDuration |
-| RULE-004 | CalendarEntryValidationFixture: ShouldRejectMoneyAboveTheMaximumInSerbian, ShouldFormatTheMoneyMessageInTheRequestCulture, ShouldStoreMoneyInsideTheLimitsAsSent [4] |
-| RULE-005 | SlotConflictFixture: ShouldCountAnEntryWithoutEndAsOneHour, ShouldShowAnEntryWithoutEndAsOneHour, ShouldShowARequestWithoutEndAsOneHour |
-| RULE-006 (Wrong) | EntryLifecycleFixture: ShouldKeepAPlacedRequestRequestedAndMoveItToTheChosenClient (pins the wall-clock storage form) |
+| RULE-002 | OnlineBookingFixture: StoreRequestEndingAfterDuration. Pins server-local time, not Europe/Belgrade. |
+| RULE-003 | OnlineBookingFixture: StoreSumAndDurationUnchecked [3], RejectSumOutsideMoneyRange [2], EmailDeveloperOnNegativeDuration |
+| RULE-004 | CalendarEntryValidationFixture: RejectMoneyAboveMaximumInSerbian, FormatMoneyMessageInRequestCulture, StoreMoneyWithinLimitsAsSent [4] |
+| RULE-005 | SlotConflictFixture: CountEntryWithoutEndAsHour, ShowEntryWithoutEndAsHour, ShowRequestWithoutEndAsHour |
+| RULE-006 (Wrong) | EntryLifecycleFixture: KeepRequestRequestedForChosenClient (pins the wall-clock storage form) |
 | RULE-012 | `appointment-page.spec.ts`, `treatment-selection.spec.ts` |
-| RULE-017 | BookingWindowFixture: ShouldAcceptOnlyWeekdaysFromTodayToTheSameDayNextMonth [7]. Also `date-picker.spec.ts`. |
-| RULE-019 (Wrong) | BookingWindowFixture: ShouldAcceptQuarterHourStartsFromNoonTo2045 [5] |
-| RULE-021 (Wrong) | BookingWindowFixture: ShouldAcceptAHalfAnchoredPhoneOfAtMostSixteenCharacters [6]. Also `request.spec.ts` (browser regex). |
-| RULE-023 (Wrong) | CalendarEntryValidationFixture: ShouldAcceptASunday, ShouldAcceptFourHoursEndingAtTen, ShouldRejectTimesOffTheGrid [5]. Also `time-interval.spec.ts`. |
-| RULE-030 | BookingWindowFixture: ShouldSkipTheCaptchaOutsideProduction. LoginFixture: ShouldNeedNoCaptchaHeadersOutsideProduction. The Production path calls Google and is not tested. |
-| RULE-031 | LoginFixture: ShouldIssueAConfiguredTokenAndAuditTheSuccess, ShouldTreatAnUnknownUserLikeAWrongPassword, ShouldRejectAWrongPasswordAndPublishTheFailureAudit |
-| RULE-033 | SlotConflictFixture: ShouldRejectAnOverlapAndAcceptBackToBackEntries, ShouldBeBlockedByARequestedRequestButNotByARejectedOne, ShouldNeverCheckThePublicBookingSlot |
-| RULE-036 | ReturningClientFixture: ShouldAttachToTheExistingClientAndKeepTheStoredName, ShouldCreateASecondClientWhenOnlyTheEmailMatches, ShouldCreateASecondClientWhenOnlyThePhoneMatches, ShouldMatchTheEmailCaseInsensitively |
-| RULE-037 | AppointmentDecisionFixture: ShouldApproveAndRedirectFromTheAnonymousAcceptLink, ShouldTakeTheConfirmationDateFromTheQuery, ShouldRejectInTheStoredLanguageWithTheQueryDate, ShouldRejectALinkWithoutDate |
-| RULE-038 | TokenValidationFixture: ShouldRequireAToken [5], ShouldAcceptOnlyTheConfiguredKeyIssuerAudienceAndLifetime [5] |
-| RULE-039 | CustomerCardFixture: ShouldGiveAnyStaffMemberTheFullRecordWithMedicalFields |
-| RULE-041 | LoginFixture: ShouldCreateUsersWithoutLoginInDebugBuilds (Debug), ShouldNotOfferUserCreationInReleaseBuilds (Release). Both configurations are run. |
-| RULE-042 | AppointmentDecisionFixture: ShouldApproveAndRedirectFromTheAnonymousAcceptLink (a 302 commits). LoginFixture: ShouldRejectAWrongPasswordAndPublishTheFailureAudit (a 400 commits). No NotFound path leaves pending changes. |
-| RULE-044 | CustomerCardFixture: ShouldListOnlyApprovedAndPerformedVisits, ShouldSeedTheFourStatusesWithFixedIds. OnlineBookingFixture: ShouldStoreARequestedOnlineAppointmentEndingAfterTheDuration, ShouldStoreTheRequestInTheVisitorLanguage [3]. |
-| RULE-045 | OnlineBookingFixture: ShouldStoreTheRequestInTheVisitorLanguage [3] (en, ru, and de stored as sr) |
-| RULE-046 (Wrong) | BookingNotificationFixture: ShouldEmailTheOwnerFirstAndThenTheCustomer, ShouldSaveNothingWhenTheCustomerEmailFailsAfterTheOwnerEmail |
-| RULE-047 | AppointmentDecisionFixture: ShouldIgnoreASecondDecision, ShouldRedirectToTheErrorPageForAnUnknownAppointment, ShouldKeepTheRequestPendingWhenTheEmailFails |
-| RULE-048 (extra) | AppointmentDecisionFixture: ShouldKeepTheRequestPendingWhenTheEmailFails |
-| RULE-049 | EntryLifecycleFixture: ShouldCreateAnApprovedSerbianAppointmentWithoutARequest, ShouldCreateNothingForAnUnknownClient |
-| RULE-050 | EntryLifecycleFixture: ShouldKeepAPlacedRequestRequestedAndMoveItToTheChosenClient |
-| RULE-052/053 (extra) | RescheduleFixture: ShouldEmailTheClientTheOldAndNewTimeInSerbian, ShouldRaiseNoEventForANotesOnlyEdit |
-| RULE-054 | EntryLifecycleFixture: ShouldDeleteTheAppointmentWithoutEmailingTheClient, ShouldNotFindAnUnknownEntryToDelete |
-| RULE-056 | CustomerCardFixture: ShouldAddPerformedVisitsKeepListedOnesAndDeleteTheRest. The calendar-entry cascade is SQL-only and not asserted. |
+| RULE-017 | BookingWindowFixture: AcceptWeekdaysUntilSameDayNextMonth [7]. Also `date-picker.spec.ts`. |
+| RULE-019 (Wrong) | BookingWindowFixture: AcceptQuarterHoursFromNoonTo2045 [5] |
+| RULE-021 (Wrong) | BookingWindowFixture: AcceptHalfAnchoredPhoneUpTo16Characters [6]. Also `request.spec.ts` (browser regex). |
+| RULE-023 (Wrong) | CalendarEntryValidationFixture: AcceptSunday, AcceptFourHoursEndingAtTen, RejectTimesOffGrid [5]. Also `time-interval.spec.ts`. |
+| RULE-030 | BookingWindowFixture: SkipCaptchaOutsideProduction. LoginFixture: NeedNoCaptchaOutsideProduction. The Production path calls Google and is not tested. |
+| RULE-031 | LoginFixture: IssueConfiguredTokenAndAudit, TreatUnknownUserAsWrongPassword, RefuseWrongPasswordAndAudit |
+| RULE-033 | SlotConflictFixture: RejectOverlapAcceptBackToBack, BlockOnRequestedNotRejectedRequest, NeverCheckPublicBooking |
+| RULE-036 | ReturningClientFixture: KeepStoredNameOnMatch, CreateSecondOnEmailOnlyMatch, CreateSecondOnPhoneOnlyMatch, MatchEmailIgnoringCase |
+| RULE-037 | AppointmentDecisionFixture: ApproveFromAnonymousAcceptLink, TakeConfirmationDateFromQuery, RejectInStoredLanguageWithQueryDate, RefuseLinkWithoutDate |
+| RULE-038 | TokenValidationFixture: RequireToken [5], AcceptOnlyConfiguredSettings [5] |
+| RULE-039 | CustomerCardFixture: ShowMedicalFieldsToAnyStaff |
+| RULE-041 | LoginFixture: CreateUsersAnonymouslyInDebug (Debug), HideUserCreationInRelease (Release). Both configurations are run. |
+| RULE-042 | AppointmentDecisionFixture: ApproveFromAnonymousAcceptLink (a 302 commits). LoginFixture: RefuseWrongPasswordAndAudit (a 400 commits). No NotFound path leaves pending changes. |
+| RULE-044 | CustomerCardFixture: ListApprovedAndPerformedVisitsOnly, SeedFourStatusesWithFixedIds. OnlineBookingFixture: StoreRequestEndingAfterDuration, StoreRequestInVisitorLanguage [3]. |
+| RULE-045 | OnlineBookingFixture: StoreRequestInVisitorLanguage [3] (en, ru, and de stored as sr) |
+| RULE-046 (Wrong) | BookingNotificationFixture: EmailOwnerBeforeCustomer, SaveNothingWhenCustomerEmailFailsAfterOwners |
+| RULE-047 | AppointmentDecisionFixture: IgnoreSecondAnswer, ShowErrorPageForUnknownRequest, KeepRequestPendingWhenEmailFails |
+| RULE-048 (extra) | AppointmentDecisionFixture: KeepRequestPendingWhenEmailFails |
+| RULE-049 | EntryLifecycleFixture: CreateApprovedSerbianAppointment, CreateNothingForUnknownClient |
+| RULE-050 | EntryLifecycleFixture: KeepRequestRequestedForChosenClient |
+| RULE-052/053 (extra) | RescheduleFixture: EmailOldAndNewTimeInSerbian, PublishNoEventForNotesOnlyEdit |
+| RULE-054 | EntryLifecycleFixture: DeleteAppointmentWithoutEmailingClient, NotFindUnknownEntryToDelete |
+| RULE-056 | CustomerCardFixture: AddPerformedKeepListedDeleteRest. The calendar-entry cascade is SQL-only and not asserted. |
 | RULE-007, 009, 010, 011, 015 (extra, browser) | `calendar-date.spec.ts`, `working-week.spec.ts`, `money-synchronization.spec.ts`, `treatment-selection.spec.ts`, `calendar-time-slots.spec.ts`, `time-interval.spec.ts`, `money-formatter.spec.ts`, `money.spec.ts` |
 
 **DELTA-007 pins:** `type-selector.spec.ts` and `hamburger/button.spec.ts`. One event per action reaches the parent today, plus the hamburger's initial `false` on creation.
