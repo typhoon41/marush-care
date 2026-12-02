@@ -25,7 +25,7 @@ const enabledDays = (picker: HTMLElement) => visibleCells(picker)
     .filter(cell => !cell.disabled)
     .map(cell => cell.day);
 
-// A real press; Air Datepicker selects on click but reports the selection through onSelect on a later macrotask.
+/** A real press: Air Datepicker selects on click but reports the selection through onSelect on a later macrotask. */
 const pressDay = (picker: HTMLElement, day: number, month: number) => {
     const cell = picker.querySelector<HTMLElement>(`.air-datepicker-cell.-day-[data-date="${day}"][data-month="${month}"]`);
     cell?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
@@ -36,7 +36,7 @@ const pressDay = (picker: HTMLElement, day: number, month: number) => {
 const showNextMonth = (picker: HTMLElement) =>
     picker.querySelector<HTMLElement>('.air-datepicker-nav--action[data-action="next"]')?.click();
 
-// Air Datepicker reports a selection on a later macrotask, so a test waits until a day has been written.
+/** Air Datepicker reports a selection on a later macrotask, so a test waits until a day has been written. */
 const writtenDay = async(form: FormGroup<{ date: FormControl<string | null> }>) => {
     await vi.waitFor(() => {
         if (!form.controls.date.value) {

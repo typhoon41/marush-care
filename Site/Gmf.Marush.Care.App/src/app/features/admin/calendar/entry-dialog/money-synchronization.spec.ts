@@ -24,37 +24,26 @@ const typeMoney = (money: ReturnType<typeof synchronizedWith>['money'], value: n
     TestBed.tick();
 };
 
+const typedIn = (typed: (number | null)[]) => {
+    const synchronized = synchronizedWith(12500);
+    typed.forEach(value => typeMoney(synchronized.money, value));
+    return synchronized;
+};
+
+const openedEntry = (amount?: number) => {
+    const opened = synchronizedWith(12500);
+    opened.synchronization.reset(amount);
+    TestBed.tick();
+    opened.money.setValue(amount ?? null);
+    return opened;
+};
+
 describe('MoneySynchronization', () => {
     it.each([
         { total: 6000, money: 6000 },
         { total: 0, money: null }
     ])('starts at $money for a treatment total of $total', ({ total, money }) => {
         expect(synchronizedWith(total).money.value).toBe(money);
-    });
-
-    it('follows the total while untouched', () => {
-        const { total, money } = synchronizedWith(6000);
-
-        changeTotal(total, 12500);
-
-        expect({ value: money.value, pristine: money.pristine }).toEqual({ value: 12500, pristine: true });
-    });
-
-    it('empties money when the total drops to 0', () => {
-        const { total, money } = synchronizedWith(6500);
-
-        changeTotal(total, 0);
-
-        expect(money.value).toBeNull();
-    });
-
-    it('stops following once the admin types an amount', () => {
-        const { total, money } = synchronizedWith(12500);
-        typeMoney(money, 11000);
-
-        changeTotal(total, 18500);
-
-        expect(money.value).toBe(11000);
     });
 
     it('stays empty right after the admin clears the field', () => {
@@ -66,42 +55,28 @@ describe('MoneySynchronization', () => {
         expect(money.value).toBeNull();
     });
 
-    it('resumes following on the next total change after the field is cleared', () => {
-        const { total, money } = synchronizedWith(12500);
-        typeMoney(money, 11000);
-        typeMoney(money, null);
+    it.each([
+        { history: 'untouched', typed: [], newTotal: 18500, state: { value: 18500, pristine: true } },
+        { history: 'untouched', typed: [], newTotal: 0, state: { value: null, pristine: true } },
+        { history: 'typed', typed: [11000], newTotal: 18500, state: { value: 11000, pristine: false } },
+        { history: 'typed and cleared', typed: [11000, null], newTotal: 20000, state: { value: 20000, pristine: true } }
+    ])('holds $state.value after the total changes to $newTotal when money is $history', ({ typed, newTotal, state }) => {
+        const { total, money } = typedIn(typed);
 
-        changeTotal(total, 20000);
+        changeTotal(total, newTotal);
 
-        expect({ value: money.value, pristine: money.pristine }).toEqual({ value: 20000, pristine: true });
+        expect({ value: money.value, pristine: money.pristine }).toEqual(state);
     });
 
-    it('keeps an existing entry amount that differs from the total', () => {
-        const { total, money, synchronization } = synchronizedWith(12500);
-        synchronization.reset(9000);
-        TestBed.tick();
-        money.setValue(9000);
+    it.each([
+        { entry: 'an amount differing from the total', amount: 9000, newTotal: 18500, money: 9000 },
+        { entry: 'an amount equal to the total', amount: 12500, newTotal: 18500, money: 18500 },
+        { entry: 'no amount', amount: undefined, newTotal: 6000, money: 6000 }
+    ])('shows $money after the total changes to $newTotal for an entry with $entry', ({ amount, newTotal, money }) => {
+        const opened = openedEntry(amount);
 
-        changeTotal(total, 18500);
+        changeTotal(opened.total, newTotal);
 
-        expect(money.value).toBe(9000);
-    });
-
-    it('follows the total for an entry whose amount equals it', () => {
-        const { total, money, synchronization } = synchronizedWith(12500);
-        synchronization.reset(12500);
-
-        changeTotal(total, 18500);
-
-        expect(money.value).toBe(18500);
-    });
-
-    it('follows the total for an entry without an amount', () => {
-        const { total, money, synchronization } = synchronizedWith(12500);
-        synchronization.reset();
-
-        changeTotal(total, 6000);
-
-        expect(money.value).toBe(6000);
+        expect(opened.money.value).toBe(money);
     });
 });

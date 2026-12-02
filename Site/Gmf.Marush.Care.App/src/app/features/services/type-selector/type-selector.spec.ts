@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
 import { ChangeDetectionStrategy, Component, reflectComponentType, signal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { SelectedService } from '@shared/models/services/treatments/types';
 import { TypeSelector } from './type-selector';
 
-// Binds the selector the way services-page.html does, plus a listener that records every change event the parent receives.
+/** Binds the selector the way services-page.html does, plus a listener that records every change event the parent receives. */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-type-selector-host',
@@ -24,14 +24,18 @@ const renderSelector = async() => {
     return { fixture, host: fixture.componentInstance, services };
 };
 
-const click = async(fixture: ComponentFixture<unknown>, service: HTMLElement) => {
-    service.click();
-    await fixture.whenStable();
-};
-
 type RenderedSelector = Awaited<ReturnType<typeof renderSelector>>;
 
-// What the parent and the visitor see: the change events received, the bound value and which groups are highlighted.
+const clickFirstTimes = async(rendered: RenderedSelector, times: number): Promise<void> => {
+    if (times === 0) {
+        return;
+    }
+    rendered.services[0].click();
+    await rendered.fixture.whenStable();
+    await clickFirstTimes(rendered, times - 1);
+};
+
+/** What the parent and the visitor see: the change events received, the bound value and which groups are highlighted. */
 const stateOf = ({ host, services }: RenderedSelector) => ({
     received: host.received,
     selected: host.selected(),
@@ -66,27 +70,16 @@ describe('TypeSelector', () => {
         expect(emitted).toEqual({ fromModel: ['face'], fromOutput: ['face'] });
     });
 
-    it('tells the parent nothing on creation', async() => {
+    it.each([
+        { clicks: 0, state: { received: [], selected: '', active: [] } },
+        { clicks: 1, state: { received: ['face'], selected: 'face', active: [0] } },
+        { clicks: 2, state: { received: ['face', ''], selected: '', active: [] } }
+    ])('selects "$state.selected" after $clicks clicks on the first group, telling the parent once per change', async({ clicks, state }) => {
         const rendered = await renderSelector();
 
-        expect(stateOf(rendered)).toEqual({ received: [], selected: '', active: [] });
-    });
+        await clickFirstTimes(rendered, clicks);
 
-    it('selects a group on click, telling the parent once', async() => {
-        const rendered = await renderSelector();
-
-        await click(rendered.fixture, rendered.services[0]);
-
-        expect(stateOf(rendered)).toEqual({ received: ['face'], selected: 'face', active: [0] });
-    });
-
-    it('deselects the selected group on a second click, telling the parent once more', async() => {
-        const rendered = await renderSelector();
-        await click(rendered.fixture, rendered.services[0]);
-
-        await click(rendered.fixture, rendered.services[0]);
-
-        expect(stateOf(rendered)).toEqual({ received: ['face', ''], selected: '', active: [] });
+        expect(stateOf(rendered)).toEqual(state);
     });
 
     it('selects on Enter or Space and ignores other keys', async() => {

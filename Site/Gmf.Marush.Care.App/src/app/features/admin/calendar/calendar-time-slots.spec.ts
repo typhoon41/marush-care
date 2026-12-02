@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
 import { CalendarTimeSlots } from './calendar-time-slots';
+import { CalendarTimeSlotsSource } from './sources/calendar-time-slots.source';
 
 describe('CalendarTimeSlots', () => {
     it('counts 44 quarter-hour slots between 11:00 and 22:00', () => {
@@ -18,14 +19,7 @@ describe('CalendarTimeSlots', () => {
         expect(CalendarTimeSlots.toTime(slot)).toBe(time);
     });
 
-    it.each([
-        { time: '11:00', slot: 0 },
-        { time: '13:40', slot: 10 },
-        { time: '22:00', slot: 44 },
-        { time: '23:00', slot: 48 },
-        { time: '10:00', slot: -4 },
-        { time: '', slot: Number.NaN }
-    ])('maps $time to slot $slot, flooring to the quarter hour', ({ time, slot }) => {
+    it.each(CalendarTimeSlotsSource.slotIndexes)('maps $time to slot $slot, flooring to the quarter hour', ({ time, slot }) => {
         expect(CalendarTimeSlots.toSlotIndex(time)).toBe(slot);
     });
 
@@ -51,20 +45,13 @@ describe('CalendarTimeSlots', () => {
         expect(CalendarTimeSlots.all.filter(slot => slot.label).length).toBe(11);
     });
 
-    it('offers 44 starts from 11:00 to 21:45', () => {
-        const starts = CalendarTimeSlots.startOptions;
+    it.each([
+        { kind: 'starts', options: CalendarTimeSlots.startOptions, first: '11:00', last: '21:45' },
+        { kind: 'ends', options: CalendarTimeSlots.endOptions, first: '11:15', last: '22:00' }
+    ])('offers 44 $kind from $first to $last', ({ options, first, last }) => {
+        const offered = { count: options.length, first: options[0], last: options[43] };
 
-        expect({ count: starts.length, first: starts[0], last: starts[43] }).toEqual({
-            count: 44, first: { value: '11:00', label: '11:00' }, last: { value: '21:45', label: '21:45' }
-        });
-    });
-
-    it('offers 44 ends from 11:15 to 22:00', () => {
-        const ends = CalendarTimeSlots.endOptions;
-
-        expect({ count: ends.length, first: ends[0], last: ends[43] }).toEqual({
-            count: 44, first: { value: '11:15', label: '11:15' }, last: { value: '22:00', label: '22:00' }
-        });
+        expect(offered).toEqual({ count: 44, first: { value: first, label: first }, last: { value: last, label: last } });
     });
 
     it.each([

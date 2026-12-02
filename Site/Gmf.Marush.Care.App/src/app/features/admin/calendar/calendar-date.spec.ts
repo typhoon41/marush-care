@@ -1,15 +1,9 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
 import { CalendarDate } from './calendar-date';
+import { CalendarDateSource } from './sources/calendar-date.source';
 
 describe('CalendarDate', () => {
-    it.each([
-        { day: 'Sunday 2026-11-29', moment: new Date(2026, 10, 29), monday: '2026-11-23' },
-        { day: 'Monday 2026-11-23', moment: new Date(2026, 10, 23), monday: '2026-11-23' },
-        { day: 'Tuesday 2026-11-24', moment: new Date(2026, 10, 24), monday: '2026-11-23' },
-        { day: 'Saturday 2026-11-28 23:59', moment: new Date(2026, 10, 28, 23, 59), monday: '2026-11-23' },
-        { day: 'Tuesday 2026-12-01', moment: new Date(2026, 11, 1), monday: '2026-11-30' },
-        { day: 'Friday 2027-01-01', moment: new Date(2027, 0, 1), monday: '2026-12-28' }
-    ])('moves $day back to Monday $monday', ({ moment, monday }) => {
+    it.each(CalendarDateSource.mondays)('moves $day back to Monday $monday', ({ moment, monday }) => {
         expect(CalendarDate.mondayOf(moment).iso).toBe(monday);
     });
 

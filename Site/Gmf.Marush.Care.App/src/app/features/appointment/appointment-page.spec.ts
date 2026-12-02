@@ -7,7 +7,7 @@ import supportedFaceTreatments from '@shared/models/services/treatments/definiti
 import { TreatmentDefinition } from '@shared/models/services/treatments/treatment-definition';
 import { AppointmentPage } from './appointment-page';
 
-// The page keeps its selection handlers and total protected for its template; the specs drive them the same way.
+/** The page keeps its selection handlers and total protected for its template; the specs drive them the same way. */
 interface AppointmentPageSelection {
     totalCost: Signal<number>;
     onToggleSelection: (item: TreatmentDefinition, checked: boolean) => void;
@@ -25,7 +25,7 @@ const treatment = (name: string) => {
 const classic = treatment('Klasičan higijenski tretman');
 const dermapen = treatment('Dermapen');
 
-// Stapler writes page metadata into the structured-data script that index.html ships.
+/** Stapler writes page metadata into the structured-data script that index.html ships. */
 const addIndexStructuredData = () => {
     if (!document.head.querySelector('script[type="application/ld+json"]')) {
         const script = document.createElement('script');

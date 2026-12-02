@@ -1,9 +1,9 @@
 /* eslint-disable max-lines-per-function -- Characterization specs keep one describe per unit. */
 import { ChangeDetectionStrategy, Component, reflectComponentType, signal } from '@angular/core';
-import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HamburgerButton } from './button';
 
-// Binds the button the way menu.html does, plus a listener that records every change event the parent receives.
+/** Binds the button the way menu.html does, plus a listener that records every change event the parent receives. */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-hamburger-host',
@@ -23,14 +23,18 @@ const renderButton = async() => {
     return { fixture, host: fixture.componentInstance, button };
 };
 
-const click = async(fixture: ComponentFixture<unknown>, button: HTMLButtonElement) => {
-    button.click();
-    await fixture.whenStable();
-};
-
 type RenderedButton = Awaited<ReturnType<typeof renderButton>>;
 
-// What the parent and the visitor see: the change events received, the bound value, the cross icon and the label.
+const clickTimes = async(rendered: RenderedButton, times: number): Promise<void> => {
+    if (times === 0) {
+        return;
+    }
+    rendered.button.click();
+    await rendered.fixture.whenStable();
+    await clickTimes(rendered, times - 1);
+};
+
+/** What the parent and the visitor see: the change events received, the bound value, the cross icon and the label. */
 const stateOf = ({ host, button }: RenderedButton) => ({
     received: host.received,
     collapsed: host.collapsed(),
@@ -57,27 +61,16 @@ describe('HamburgerButton', () => {
         expect(emitted).toEqual({ fromModel: [true], fromOutput: [false, true] });
     });
 
-    it('tells the parent its initial value once on creation and offers to open', async() => {
+    it.each([
+        { clicks: 0, state: { received: [false], collapsed: false, crossed: false, label: 'Otvori meni' } },
+        { clicks: 1, state: { received: [false, true], collapsed: true, crossed: true, label: 'Zatvori meni' } },
+        { clicks: 2, state: { received: [false, true, false], collapsed: false, crossed: false, label: 'Otvori meni' } }
+    ])('offers "$state.label" after $clicks clicks, telling the parent once per change', async({ clicks, state }) => {
         const rendered = await renderButton();
 
-        expect(stateOf(rendered)).toEqual({ received: [false], collapsed: false, crossed: false, label: 'Otvori meni' });
-    });
+        await clickTimes(rendered, clicks);
 
-    it('opens on one click, telling the parent once and offering to close', async() => {
-        const rendered = await renderButton();
-
-        await click(rendered.fixture, rendered.button);
-
-        expect(stateOf(rendered)).toEqual({ received: [false, true], collapsed: true, crossed: true, label: 'Zatvori meni' });
-    });
-
-    it('closes on a second click, telling the parent once more', async() => {
-        const rendered = await renderButton();
-        await click(rendered.fixture, rendered.button);
-
-        await click(rendered.fixture, rendered.button);
-
-        expect(stateOf(rendered)).toEqual({ received: [false, true, false], collapsed: false, crossed: false, label: 'Otvori meni' });
+        expect(stateOf(rendered)).toEqual(state);
     });
 
     it('opens on Enter, preventing its default, and ignores other keys', async() => {
