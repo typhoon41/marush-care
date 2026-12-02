@@ -50,6 +50,10 @@ Need a real mailbox or other settings? API user secrets still override `appsetti
 
 Stop the host, delete the `sql` container and its volume from Docker Desktop (the container's name starts with `sql-`, the volume's name ends with `-sql-data`), then start the host again. It recreates the database, migrates it and seeds it.
 
+## Troubleshooting
+
+**The host fails after 2 minutes with `TimeoutRejectedException` in `KubernetesService.EnsureKubernetesAsync`.** Visual Studio or the terminal is running as Administrator. Aspire's orchestrator (DCP) refuses to write its files from an elevated process and exits, and the host then times out waiting for it. Start Visual Studio (or the terminal) without "Run as administrator", and check that its shortcut or `devenv.exe` has no "Run this program as an administrator" compatibility setting.
+
 ## Migrations
 
 See [MigrationCommands](Site/Gmf.Marush.Care.Infrastructure/MigrationCommands.md).
