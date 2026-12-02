@@ -77,11 +77,12 @@ Coding conventions come from the `conventions` plugin ([typhoon41/toolkit](https
 ## Local Development Setup
 
 1. .NET 10.0 SDK
-2. Node.js 22.20.0, then `npm ci` in `Site/Gmf.Marush.Care.App`
+2. Node.js 22.20.0
 3. Docker Desktop, running
-4. `dotnet tool install --global dotnet-ef` (only to author migrations)
+4. Aspire CLI 17 on `PATH` (`irm https://aspire.dev/install.ps1 | iex`). The host builds against the CLI's bundle (ASPIRE013), and CI builds `MarushCare.Ci.slnf`, which leaves the host out.
+5. `dotnet tool install --global dotnet-ef` (only to author migrations)
 
-Run the Aspire host (`Gmf.Marush.Care.Host`) to start everything: a persistent SQL Server container (`127.0.0.1,14330`, data volume), the API and the Angular app (http://localhost:4200). No user secrets are needed. Aspire generates the sa password and JWT key into the host's user secrets, and the other dev settings live in the API's `appsettings.Development.json` (emails go to `.eml` files in `C:/Temp/Marush/Emails`).
+Run the Aspire host (`Gmf.Marush.Care.Host`) to start everything, in this order, each waiting for the previous to be healthy: a persistent SQL Server container (`127.0.0.1,14330`, data volume), the API (added with `AddDotnetProject`, https profile, `/health` check), and the Angular app (http://localhost:4200, `npm install` first). No user secrets are needed. Aspire generates the sa password and JWT key into the host's user secrets, and the other dev settings live in the API's `appsettings.Development.json` (emails go to `.eml` files in `C:/Temp/Marush/Emails`).
 
 In Development the API migrates on startup (`DevelopmentDatabaseMigrator`), and EF Core seeding (`Infrastructure/Data/Seeding/`) fills an empty database. Log in with `admin@marushcare.local` / `Marush!2026`. See `README.md` for the seeded data and how to reset it.
 
