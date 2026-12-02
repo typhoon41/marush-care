@@ -22,7 +22,7 @@ public sealed record StoredBooking(
             appointment.Phone, appointment.ScheduledFor.UtcDateTime, appointment.ScheduledFor.Offset, appointment.ExpectedEndTime?.UtcDateTime);
     }
 
-    // Requested, booked online, in Serbian; the requested server-local time is stored as a UTC instant and the end is start plus the duration.
+    /// <summary>Requested, booked online, in Serbian; the requested server-local time is stored as a UTC instant and the end is start plus the duration.</summary>
     public static StoredBooking ExpectedFor(OnlineBooking booking)
     {
         ArgumentNullException.ThrowIfNull(booking);

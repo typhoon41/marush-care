@@ -16,7 +16,7 @@ public sealed class TokenValidationFixture
     public void DisposeHost() => _factory.Dispose();
 
     [TestCaseSource(typeof(StaffEndpointSource), nameof(StaffEndpointSource.Cases))]
-    public async Task ShouldRequireAToken(StaffEndpointData endpoint)
+    public async Task RequireToken(StaffEndpointData endpoint)
     {
         var status = await SendAnonymously(endpoint);
 
@@ -24,7 +24,7 @@ public sealed class TokenValidationFixture
     }
 
     [TestCaseSource(typeof(CraftedTokenSource), nameof(CraftedTokenSource.Cases))]
-    public async Task ShouldAcceptOnlyTheConfiguredKeyIssuerAudienceAndLifetime(CraftedTokenData token)
+    public async Task AcceptOnlyConfiguredSettings(CraftedTokenData token)
     {
         var status = await WeekWith(Crafted(token));
 

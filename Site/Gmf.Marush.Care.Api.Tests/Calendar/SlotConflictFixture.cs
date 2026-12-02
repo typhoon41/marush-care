@@ -23,7 +23,7 @@ public sealed class SlotConflictFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldRejectAnOverlapAndAcceptBackToBackEntries()
+    public async Task RejectOverlapAcceptBackToBack()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var client = await desk.NewClient();
@@ -35,7 +35,7 @@ public sealed class SlotConflictFixture
     }
 
     [Test]
-    public async Task ShouldBeBlockedByARequestedRequestButNotByARejectedOne()
+    public async Task BlockOnRequestedNotRejectedRequest()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var client = await desk.NewClient();
@@ -49,7 +49,7 @@ public sealed class SlotConflictFixture
     }
 
     [Test]
-    public async Task ShouldNeverCheckThePublicBookingSlot()
+    public async Task NeverCheckPublicBooking()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = BookingWindow.Weekday(8);
@@ -62,7 +62,7 @@ public sealed class SlotConflictFixture
     }
 
     [Test]
-    public async Task ShouldCountAnEntryWithoutEndAsOneHour()
+    public async Task CountEntryWithoutEndAsHour()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = new DateOnly(2031, 4, 9);
@@ -75,7 +75,7 @@ public sealed class SlotConflictFixture
     }
 
     [Test]
-    public async Task ShouldShowAnEntryWithoutEndAsOneHour()
+    public async Task ShowEntryWithoutEndAsHour()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = new DateOnly(2031, 4, 10);
@@ -88,7 +88,7 @@ public sealed class SlotConflictFixture
     }
 
     [Test]
-    public async Task ShouldShowARequestWithoutEndAsOneHour()
+    public async Task ShowRequestWithoutEndAsHour()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = BookingWindow.Weekday(9);
@@ -100,19 +100,18 @@ public sealed class SlotConflictFixture
         week.RequestTimes(request).ShouldEqual(new SlotTimes("18:30:00", "19:30:00"));
     }
 
-    // Each slot is (start, end) in hours; a half hour is .5.
-    private async Task<PlacementSequence> PlaceInTurn(SalonDesk desk, Guid client, DateOnly day, params (double Start, double End)[] slots)
+    private async Task<PlacementSequence> PlaceInTurn(SalonDesk desk, Guid client, DateOnly day, params (double StartHour, double EndHour)[] slots)
     {
         var answers = new List<HttpStatusCode>();
-        foreach (var (start, end) in slots)
+        foreach (var (startHour, endHour) in slots)
         {
-            answers.Add(await desk.Place(CalendarEntryBody.ForCustomer(client, day, SalonHours.At(start), SalonHours.At(end))));
+            answers.Add(await desk.Place(CalendarEntryBody.ForCustomer(client, day, SalonHours.At(startHour), SalonHours.At(endHour))));
         }
 
         return new PlacementSequence(answers, (await _stored.ForCustomer(client)).Count);
     }
 
-    // ExpectedEndTime is nullable, but every API path fills it, so the row is edited directly.
+    /// <summary>ExpectedEndTime is nullable, but every API path fills it, so the row is edited directly.</summary>
     private async Task ClearEndTime(Guid appointmentId) =>
         await _factory.ChangeDatabase(async context =>
             (await context.Set<AppointmentDto>().SingleAsync(appointment => appointment.Id == appointmentId, TestContext.CurrentContext.CancellationToken))

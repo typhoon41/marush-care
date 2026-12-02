@@ -16,7 +16,7 @@ No database, SMTP server, Node.js or network access is needed.
 
 ## How the API is hosted
 
-`Hosting/MarushApiFactory` is a `WebApplicationFactory<Program>`. It runs the real `Program.cs`, `ApiRunner`, Autofac modules,
+`Hosting/Host/MarushApiFactory` is a `WebApplicationFactory<Program>`. It runs the real `Program.cs`, `ApiRunner`, Autofac modules,
 filters and validators, and changes only the edges:
 
 | Edge | Under test |
@@ -46,14 +46,18 @@ The real database is SQL Server. InMemory differs in ways these tests cannot see
 
 Whatever depends on these needs a SQL Server run.
 
+## Layout
+
+| Folder | Holds |
+|---|---|
+| `Booking/`, `Calendar/`, `Customers/`, `Security/` | One `<Subject>Fixture` per behavior; each area keeps its `*Data` rows and `*Source` classes in `Sources/`. |
+| `CodeBooks/` | Named values several fixtures share: pages, API routes, email subjects, languages, salon hours, money limits, JWT settings. |
+| `Hosting/Host/` | The in-memory API, its recording decorators, polling and the `ShouldEqual` assertion. |
+| `Hosting/Actors/` | Who calls the API: `PublicSite`, `SalonDesk`, `SalonOwner`, `LoginForm`, `StaffAccount`. |
+| `Hosting/Readers/` | What tests read back: stored appointments, the calendar week, the client record. |
+| `Hosting/Requests/` | Request body builders with valid defaults, plus the wire format and the booking window. |
+| `Hosting/Outcomes/<area>/` | The records a test builds from what its action left behind and compares once. |
+
 ## Add a case
 
-How a test is shaped and named is in the project skill `.claude/skills/testing/SKILL.md`. In short:
-
-1. Find the rule in `analysis/marush/BUSINESS_RULES.md` and check its verdict in `RULE_REVIEWS.json`. For a rule marked `wrong`, pin today's behavior and say so in one comment line.
-2. Put the test in the `<Subject>Fixture` of the module that owns the behavior (`Booking/`, `Calendar/`, `Customers/`, `Security/`). Each fixture owns one `MarushApiFactory` field (created once per fixture, disposed in `[OneTimeTearDown]`), so its tests share one database. Give each test its own data: a fresh `OnlineBooking` or `CustomerCardBody` comes with a unique email, and calendar tests use dates no other test in the fixture uses.
-3. Name the test for the behavior, contextual and short: `ShouldIgnoreASecondDecision` in `AppointmentDecisionFixture`. No rule ids and no underscores. The rule → test map lives in `analysis/marush/BASELINE.md`.
-4. Keep it AAA and a few lines long. Repeated setup moves into a private method first, then into a builder in `Hosting/` when several fixtures share it (`PublicSite` posts bookings, `SalonDesk` is a signed-in staff member placing entries and creating client cards).
-5. Compare an object in one assert with `Is.EqualTo(expected).UsingPropertiesComparer()` (an anonymous projection on both sides works), and group independent checks in `Assert.EnterMultipleScope()`.
-6. Use literal inputs and literal expected values. Booking dates come from `BookingWindow`, relative to the server clock, so they never go stale.
-7. Write the expected value from what the code does. If that differs from `BUSINESS_RULES.md`, keep the observed value and report the difference.
+How a test is shaped, named and kept free of duplication is in the project skills `testing`, `nunit` and `marush-testing` (`.claude/skills/`). The rule → test map lives in `analysis/marush/BASELINE.md`.

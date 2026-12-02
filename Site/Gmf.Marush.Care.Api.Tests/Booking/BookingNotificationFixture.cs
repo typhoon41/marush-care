@@ -23,9 +23,9 @@ public sealed class BookingNotificationFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldEmailTheOwnerFirstAndThenTheCustomer()
+    public async Task EmailOwnerBeforeCustomer()
     {
-        var booking = Booking(2);
+        var booking = UniquelyNamedBooking(2);
 
         var emails = await Send(booking);
 
@@ -34,9 +34,9 @@ public sealed class BookingNotificationFixture
     }
 
     [Test]
-    public async Task ShouldSaveNothingWhenTheCustomerEmailFailsAfterTheOwnerEmail()
+    public async Task SaveNothingWhenCustomerEmailFailsAfterOwners()
     {
-        var booking = Booking(3);
+        var booking = UniquelyNamedBooking(3);
         _factory.Emails.MakeUnreachable(booking.Email);
 
         var emails = await Send(booking);
@@ -45,8 +45,8 @@ public sealed class BookingNotificationFixture
         emails.ShouldEqual(expected);
     }
 
-    // A unique surname marks the owner email of this booking; the customer email is the one sent to its address.
-    private static OnlineBooking Booking(int weekday) =>
+    /// <summary>A unique surname marks the owner email of this booking; the customer email is the one sent to its address.</summary>
+    private static OnlineBooking UniquelyNamedBooking(int weekday) =>
         OnlineBooking.OnWeekday(weekday, new TimeOnly(17, 0)) with { Surname = $"Notified-{Guid.NewGuid():N}" };
 
     private static SentEmail OwnerEmail() => SentEmail.Addressed(MarushApiFactory.OwnerAddress, EmailSubject.OwnerRequest);

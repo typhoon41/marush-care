@@ -22,7 +22,7 @@ public sealed class CustomerCardFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldAddPerformedVisitsKeepListedOnesAndDeleteTheRest()
+    public async Task AddPerformedKeepListedDeleteRest()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody { Phones = ["0653334444"] };
@@ -41,7 +41,7 @@ public sealed class CustomerCardFixture
     }
 
     [Test]
-    public async Task ShouldListOnlyApprovedAndPerformedVisits()
+    public async Task ListApprovedAndPerformedVisitsOnly()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody { Phones = ["0655556666"], Appointments = [CustomerCardVisit.On(new DateOnly(2026, 10, 1), "Massage")] };
@@ -55,7 +55,7 @@ public sealed class CustomerCardFixture
     }
 
     [Test]
-    public async Task ShouldSeedTheFourStatusesWithFixedIds()
+    public async Task SeedFourStatusesWithFixedIds()
     {
         var statuses = await _factory.QueryDatabase(async context => await context.Set<AppointmentStatusDto>()
             .OrderBy(status => status.Name)
@@ -70,7 +70,7 @@ public sealed class CustomerCardFixture
     }
 
     [Test]
-    public async Task ShouldGiveAnyStaffMemberTheFullRecordWithMedicalFields()
+    public async Task ShowMedicalFieldsToAnyStaff()
     {
         using var creator = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody { Diagnosis = "Psoriasis", Allergies = "Nickel" };
@@ -89,7 +89,6 @@ public sealed class CustomerCardFixture
         return new CardSave(status, [.. visits.OrderBy(visit => visit.ScheduledFor).Select(StoredVisit.From)]);
     }
 
-    // One Approved calendar visit plus one Requested online request, both on the card's own email and phone.
     private async Task<Guid> ClientWithAVisitAndARequest(SalonDesk desk, CustomerCardBody card, DateOnly calendarVisit, DateOnly requestDay)
     {
         var visit = await desk.ScheduleNewClient(card, calendarVisit, SalonHours.Noon, SalonHours.OneHourAfterNoon);

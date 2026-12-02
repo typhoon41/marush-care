@@ -13,7 +13,7 @@ public sealed record StoredVisit(Guid Status, string? Description, string Start,
             appointment.ExpectedEndTime?.ToString("O", CultureInfo.InvariantCulture), appointment.Language);
     }
 
-    // History visits added on the card span the whole day at a zero offset, in Serbian.
+    /// <summary>History visits added on the card span the whole day at a zero offset, in Serbian.</summary>
     public static StoredVisit WholeDay(Guid status, string description, DateOnly day) =>
         new(status, description, Round(day, TimeOnly.MinValue), Round(day, TimeOnly.MaxValue), "sr");
 

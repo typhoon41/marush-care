@@ -16,7 +16,7 @@ public sealed class CalendarEntryValidationFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldRejectMoneyAboveTheMaximumInSerbian()
+    public async Task RejectMoneyAboveMaximumInSerbian()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var entry = await AtNoon(desk, new DateOnly(2031, 3, 3)) with { Money = MoneyLimit.EntryAboveMaximum };
@@ -26,9 +26,8 @@ public sealed class CalendarEntryValidationFixture
         answer.ShouldEqual(ValidationAnswer.Rejected("Iznos mora biti između 0 i 99.999.999,99 RSD."));
     }
 
-    // The message is formatted with the request culture, so an English request reads "99,999,999.99".
     [Test]
-    public async Task ShouldFormatTheMoneyMessageInTheRequestCulture()
+    public async Task FormatMoneyMessageInRequestCulture()
     {
         using var desk = await SalonDesk.SignIn(_factory, Language.English);
         var entry = await AtNoon(desk, new DateOnly(2031, 3, 4)) with { Money = MoneyLimit.EntryBelowMinimum };
@@ -39,7 +38,7 @@ public sealed class CalendarEntryValidationFixture
     }
 
     [TestCaseSource(typeof(StoredMoneySource), nameof(StoredMoneySource.Cases))]
-    public async Task ShouldStoreMoneyInsideTheLimitsAsSent(StoredMoneyData amount)
+    public async Task StoreMoneyWithinLimitsAsSent(StoredMoneyData amount)
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody();
@@ -54,9 +53,9 @@ public sealed class CalendarEntryValidationFixture
         placed.ShouldEqual(new PlacedMoney(HttpStatusCode.Created, amount.Money));
     }
 
-    // Blocking Sundays is reviewed as wrong (Phase 5 blocks Sundays for admin entries); today a Sunday entry is accepted.
+    /// <remarks>Blocking Sundays is reviewed as wrong (Phase 5 blocks Sundays for admin entries); today a Sunday entry is accepted.</remarks>
     [Test]
-    public async Task ShouldAcceptASunday()
+    public async Task AcceptSunday()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody();
@@ -71,7 +70,7 @@ public sealed class CalendarEntryValidationFixture
     }
 
     [Test]
-    public async Task ShouldAcceptFourHoursEndingAtTen()
+    public async Task AcceptFourHoursEndingAtTen()
     {
         using var desk = await SalonDesk.SignIn(_factory);
 
@@ -81,7 +80,7 @@ public sealed class CalendarEntryValidationFixture
     }
 
     [TestCaseSource(typeof(OffGridTimeSource), nameof(OffGridTimeSource.Cases))]
-    public async Task ShouldRejectTimesOffTheGrid(OffGridTimeData time)
+    public async Task RejectTimesOffGrid(OffGridTimeData time)
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var entry = OnTheGrid(await desk.NewClient(), time.Start, time.End);

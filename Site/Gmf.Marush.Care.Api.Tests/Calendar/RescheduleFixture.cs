@@ -15,7 +15,7 @@ public sealed class RescheduleFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldEmailTheClientTheOldAndNewTimeInSerbian()
+    public async Task EmailOldAndNewTimeInSerbian()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody();
@@ -29,7 +29,7 @@ public sealed class RescheduleFixture
     }
 
     [Test]
-    public async Task ShouldRaiseNoEventForANotesOnlyEdit()
+    public async Task PublishNoEventForNotesOnlyEdit()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody();
@@ -40,21 +40,20 @@ public sealed class RescheduleFixture
         outcome.ShouldEqual(RescheduleOutcome.Unannounced());
     }
 
-    // Times to find in the client's email; without them only the event and email counts are taken.
-    private async Task<RescheduleOutcome> Edit(SalonDesk desk, Guid entryId, CalendarEntryBody entry, string email, params string[] times)
+    private async Task<RescheduleOutcome> Edit(SalonDesk desk, Guid entryId, CalendarEntryBody entry, string email, params string[] timesInEmail)
     {
         var eventsBefore = _factory.PublishedEvents.Count<AppointmentRescheduled>();
 
         var status = await desk.Edit(entryId, entry);
 
-        if (times.Length > 0)
+        if (timesInEmail.Length > 0)
         {
             _ = await _factory.Emails.WaitForDeliveryTo(email);
         }
 
         await _events.Drain();
         var emails = _factory.Emails.DeliveredTo(email);
-        bool? showsTimes = times.Length == 0 ? null : emails.Any(sent => times.All(time => sent.Content.Contains(time, StringComparison.Ordinal)));
+        bool? showsTimes = timesInEmail.Length == 0 ? null : emails.Any(sent => timesInEmail.All(time => sent.Content.Contains(time, StringComparison.Ordinal)));
         return new RescheduleOutcome(status, _factory.PublishedEvents.Count<AppointmentRescheduled>() - eventsBefore, [.. emails.Select(sent => sent.Subject)], showsTimes);
     }
 }

@@ -22,7 +22,7 @@ public sealed class AppointmentDecisionFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldApproveAndRedirectFromTheAnonymousAcceptLink()
+    public async Task ApproveFromAnonymousAcceptLink()
     {
         var (booking, appointmentId) = await RequestAppointment();
         var links = await _owner.LinksFor(appointmentId);
@@ -33,7 +33,7 @@ public sealed class AppointmentDecisionFixture
     }
 
     [Test]
-    public async Task ShouldTakeTheConfirmationDateFromTheQuery()
+    public async Task TakeConfirmationDateFromQuery()
     {
         var (booking, appointmentId) = await RequestAppointment();
 
@@ -42,9 +42,9 @@ public sealed class AppointmentDecisionFixture
         outcome.ShouldEqual(Approved());
     }
 
-    // The {{date}} placeholder sits inside the AppointmentRejectedText resource, which is replaced before {{date}} is.
+    /// <summary>The {{date}} placeholder sits inside the AppointmentRejectedText resource, which is replaced before {{date}} is.</summary>
     [Test]
-    public async Task ShouldRejectInTheStoredLanguageWithTheQueryDate()
+    public async Task RejectInStoredLanguageWithQueryDate()
     {
         var (booking, appointmentId) = await RequestAppointment(Language.English);
 
@@ -60,7 +60,7 @@ public sealed class AppointmentDecisionFixture
     }
 
     [Test]
-    public async Task ShouldIgnoreASecondDecision()
+    public async Task IgnoreSecondAnswer()
     {
         var (booking, appointmentId) = await RequestAppointment();
         var links = await _owner.LinksFor(appointmentId);
@@ -72,7 +72,7 @@ public sealed class AppointmentDecisionFixture
     }
 
     [Test]
-    public async Task ShouldRedirectToTheErrorPageForAnUnknownAppointment()
+    public async Task ShowErrorPageForUnknownRequest()
     {
         var unknown = Guid.NewGuid();
 
@@ -81,9 +81,9 @@ public sealed class AppointmentDecisionFixture
         outcome.ShouldEqual(DecisionOutcome.Redirected(Page.SystemError, null));
     }
 
-    // A failed send detaches the decision, so the request stays Requested and can be decided again.
+    /// <summary>A failed send detaches the decision, so the request stays Requested and can be decided again.</summary>
     [Test]
-    public async Task ShouldKeepTheRequestPendingWhenTheEmailFails()
+    public async Task KeepRequestPendingWhenEmailFails()
     {
         var (booking, appointmentId) = await RequestAppointment(Language.Russian);
         _factory.Emails.MakeUnreachable(booking.Email);
@@ -94,7 +94,7 @@ public sealed class AppointmentDecisionFixture
     }
 
     [Test]
-    public async Task ShouldRejectALinkWithoutDate()
+    public async Task RefuseLinkWithoutDate()
     {
         var (booking, appointmentId) = await RequestAppointment();
 

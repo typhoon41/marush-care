@@ -15,7 +15,7 @@ public sealed class LoginFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldIssueAConfiguredTokenAndAuditTheSuccess()
+    public async Task IssueConfiguredTokenAndAudit()
     {
         var account = await StaffAccount.Register(_factory);
         using var client = _factory.CreateApiClient();
@@ -27,9 +27,9 @@ public sealed class LoginFixture
         IssuedToken.From(token, audit.Name).ShouldEqual(expected);
     }
 
-    // The failure audit is queued in the request's unit of work; it is published only because a 400 still commits.
+    /// <summary>The failure audit is queued in the request's unit of work; it is published only because a 400 still commits.</summary>
     [Test]
-    public async Task ShouldRejectAWrongPasswordAndPublishTheFailureAudit()
+    public async Task RefuseWrongPasswordAndAudit()
     {
         var account = await StaffAccount.Register(_factory);
 
@@ -39,16 +39,15 @@ public sealed class LoginFixture
     }
 
     [Test]
-    public async Task ShouldTreatAnUnknownUserLikeAWrongPassword()
+    public async Task TreatUnknownUserAsWrongPassword()
     {
         var outcome = await _form.Refusal(Credentials.Unique() with { Password = "anything" });
 
         outcome.ShouldEqual(LoginOutcome.Refused());
     }
 
-    // Login and client create carry ValidateCaptchaAttribute too; outside Production no Captcha headers are needed.
     [Test]
-    public async Task ShouldNeedNoCaptchaHeadersOutsideProduction()
+    public async Task NeedNoCaptchaOutsideProduction()
     {
         using var desk = await SalonDesk.SignIn(_factory);
 
@@ -59,7 +58,7 @@ public sealed class LoginFixture
 
 #if DEBUG
     [Test]
-    public async Task ShouldCreateUsersWithoutLoginInDebugBuilds()
+    public async Task CreateUsersAnonymouslyInDebug()
     {
         var credentials = Credentials.Unique();
 
@@ -70,7 +69,7 @@ public sealed class LoginFixture
     }
 #else
     [Test]
-    public async Task ShouldNotOfferUserCreationInReleaseBuilds()
+    public async Task HideUserCreationInRelease()
     {
         var created = await _form.CreateUser(Credentials.Unique());
 

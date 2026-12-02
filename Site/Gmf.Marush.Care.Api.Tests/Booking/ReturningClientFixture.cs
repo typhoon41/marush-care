@@ -17,7 +17,7 @@ public sealed class ReturningClientFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldAttachToTheExistingClientAndKeepTheStoredName()
+    public async Task KeepStoredNameOnMatch()
     {
         var first = OnlineBooking.OnWeekday(2, SalonHours.Noon) with { Name = "Ana", Phone = "0641112222" };
 
@@ -27,7 +27,7 @@ public sealed class ReturningClientFixture
     }
 
     [Test]
-    public async Task ShouldCreateASecondClientWhenOnlyTheEmailMatches()
+    public async Task CreateSecondOnEmailOnlyMatch()
     {
         var first = OnlineBooking.OnWeekday(3, SalonHours.Noon) with { Phone = "0641234567" };
 
@@ -37,7 +37,7 @@ public sealed class ReturningClientFixture
     }
 
     [Test]
-    public async Task ShouldCreateASecondClientWhenOnlyThePhoneMatches()
+    public async Task CreateSecondOnPhoneOnlyMatch()
     {
         var match = await Match(OnlineBooking.OnWeekday(3, SalonHours.OneHourAfterNoon) with { Phone = "0647778888" },
             OnlineBooking.OnWeekday(3, new TimeOnly(14, 0)) with { Phone = "0647778888" });
@@ -45,9 +45,9 @@ public sealed class ReturningClientFixture
         match.ShouldEqual(ClientMatch.TwoClients("Ana"));
     }
 
-    // The incoming email is lower-cased (Customer constructor) before the exact-match lookup.
+    /// <summary>The incoming email is lower-cased (Customer constructor) before the exact-match lookup.</summary>
     [Test]
-    public async Task ShouldMatchTheEmailCaseInsensitively()
+    public async Task MatchEmailIgnoringCase()
     {
         var first = OnlineBooking.OnWeekday(4, SalonHours.Noon);
 
@@ -58,7 +58,6 @@ public sealed class ReturningClientFixture
 
     private async Task<ClientMatch> Match(OnlineBooking first, OnlineBooking second)
     {
-        // Both answers are 200 when both rows exist; the match counts them.
         _ = await _site.Book(first);
         _ = await _site.Book(second);
         var appointments = (await _stored.ForEmail(first.Email)).Concat(await _stored.ForEmail(second.Email)).DistinctBy(appointment => appointment.Id);

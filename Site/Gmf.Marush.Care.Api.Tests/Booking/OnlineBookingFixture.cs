@@ -17,7 +17,7 @@ public sealed class OnlineBookingFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldStoreARequestedOnlineAppointmentEndingAfterTheDuration()
+    public async Task StoreRequestEndingAfterDuration()
     {
         var booking = OnlineBooking.OnWeekday(3, new TimeOnly(14, 30)) with { Duration = 120 };
 
@@ -27,7 +27,7 @@ public sealed class OnlineBookingFixture
     }
 
     [TestCaseSource(typeof(UncheckedAmountSource), nameof(UncheckedAmountSource.Cases))]
-    public async Task ShouldStoreSumAndDurationUnchecked(UncheckedAmountData amount)
+    public async Task StoreSumAndDurationUnchecked(UncheckedAmountData amount)
     {
         var booking = Booking with { Sum = amount.Sum, Duration = amount.Duration };
 
@@ -37,16 +37,16 @@ public sealed class OnlineBookingFixture
     }
 
     [TestCaseSource(typeof(RejectedSumSource), nameof(RejectedSumSource.Cases))]
-    public async Task ShouldRejectASumOutsideTheMoneyRange(RejectedSumData rejected)
+    public async Task RejectSumOutsideMoneyRange(RejectedSumData rejected)
     {
         var outcome = await _site.Attempt(Booking with { Sum = rejected.Sum });
 
         outcome.ShouldEqual(BookingOutcome.Rejected(HttpStatusCode.BadRequest));
     }
 
-    // Duration has no validator rule; a negative one makes Period throw, which surfaces as a 500 and emails the developer.
+    /// <summary>Duration has no validator rule; a negative one makes Period throw, which surfaces as a 500 and emails the developer.</summary>
     [Test]
-    public async Task ShouldFailAndEmailTheDeveloperOnANegativeDuration()
+    public async Task EmailDeveloperOnNegativeDuration()
     {
         var outcome = await _site.Attempt(Booking with { Duration = -30 });
 
@@ -55,7 +55,7 @@ public sealed class OnlineBookingFixture
     }
 
     [TestCaseSource(typeof(VisitorLanguageSource), nameof(VisitorLanguageSource.Cases))]
-    public async Task ShouldStoreTheRequestInTheVisitorLanguage(VisitorLanguageData language)
+    public async Task StoreRequestInVisitorLanguage(VisitorLanguageData language)
     {
         var booking = Booking with { Treatments = ["Hydrafacial treatment"], SerbianTreatments = ["Hidrafacijalni tretman"], Sum = 4500 };
 

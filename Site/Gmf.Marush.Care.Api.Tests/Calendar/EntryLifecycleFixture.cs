@@ -20,7 +20,7 @@ public sealed class EntryLifecycleFixture
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ShouldCreateAnApprovedSerbianAppointmentWithoutARequest()
+    public async Task CreateApprovedSerbianAppointment()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody { Phones = ["0651111111", "0652222222"] };
@@ -35,7 +35,7 @@ public sealed class EntryLifecycleFixture
     }
 
     [Test]
-    public async Task ShouldCreateNothingForAnUnknownClient()
+    public async Task CreateNothingForUnknownClient()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var unknownClient = Guid.NewGuid();
@@ -46,9 +46,9 @@ public sealed class EntryLifecycleFixture
         placed.ShouldEqual(PlacedAppointment.Nothing(HttpStatusCode.NotFound));
     }
 
-    // Once on the calendar, the time is stored as wall-clock time with a zero offset (reviewed as wrong; Phase 5 unifies it).
+    /// <remarks>Once on the calendar, the time is stored as wall-clock time with a zero offset (reviewed as wrong; Phase 5 unifies it).</remarks>
     [Test]
-    public async Task ShouldKeepAPlacedRequestRequestedAndMoveItToTheChosenClient()
+    public async Task KeepRequestRequestedForChosenClient()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody();
@@ -66,7 +66,7 @@ public sealed class EntryLifecycleFixture
     }
 
     [Test]
-    public async Task ShouldDeleteTheAppointmentWithoutEmailingTheClient()
+    public async Task DeleteAppointmentWithoutEmailingClient()
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var booking = OnlineBooking.OnWeekday(6, SalonHours.OneHourAfterNoon);
@@ -82,7 +82,7 @@ public sealed class EntryLifecycleFixture
     }
 
     [Test]
-    public async Task ShouldNotFindAnUnknownEntryToDelete()
+    public async Task NotFindUnknownEntryToDelete()
     {
         using var desk = await SalonDesk.SignIn(_factory);
 

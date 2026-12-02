@@ -1,8 +1,8 @@
-using System.Net;
+﻿using System.Net;
 
 namespace Gmf.Marush.Care.Api.Tests.Security.Sources;
 
-// The default clock skew is 5 minutes, so the expired token expired 10 minutes ago.
+/// <summary>The default clock skew is 5 minutes, so the expired token expired 10 minutes ago.</summary>
 public static class CraftedTokenSource
 {
     public static IEnumerable<TestCaseData> Cases =>
