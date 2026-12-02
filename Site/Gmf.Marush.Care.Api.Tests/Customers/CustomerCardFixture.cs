@@ -1,5 +1,4 @@
 ﻿using System.Net;
-using Gmf.Marush.Care.Api.Tests.Hosting;
 using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 using Microsoft.EntityFrameworkCore;

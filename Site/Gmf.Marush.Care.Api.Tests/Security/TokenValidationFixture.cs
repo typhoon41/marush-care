@@ -2,10 +2,10 @@
 using System.Net;
 using System.Security.Claims;
 using System.Text;
-using Gmf.Marush.Care.Api.Tests.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Gmf.Marush.Care.Api.Tests.Security.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Security;
 

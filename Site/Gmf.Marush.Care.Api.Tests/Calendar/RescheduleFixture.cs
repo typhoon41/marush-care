@@ -1,7 +1,7 @@
 ﻿using System.Net;
-using Gmf.Marush.Care.Api.Tests.Hosting;
 using Gmf.Marush.Care.Domain.Events.Calendar;
 using Gmf.Marush.Care.Domain.Events.User;
+using Gmf.Marush.Care.Api.Tests.Calendar.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Calendar;
 

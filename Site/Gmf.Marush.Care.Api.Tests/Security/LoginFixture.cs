@@ -1,7 +1,7 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Net;
-using Gmf.Marush.Care.Api.Tests.Hosting;
 using Gmf.Marush.Care.Domain.Events.User;
+using Gmf.Marush.Care.Api.Tests.Security.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Security;
 

@@ -1,4 +1,4 @@
-﻿using Gmf.Marush.Care.Api.Tests.Hosting;
+﻿using Gmf.Marush.Care.Api.Tests.Booking.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
