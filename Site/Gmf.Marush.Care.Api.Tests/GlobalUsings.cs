@@ -1,4 +1,5 @@
-﻿global using Gmf.Marush.Care.Api.Tests.Hosting.Actors;
+﻿global using Gmf.Marush.Care.Api.Tests.CodeBooks;
+global using Gmf.Marush.Care.Api.Tests.Hosting.Actors;
 global using Gmf.Marush.Care.Api.Tests.Hosting.Host;
 global using Gmf.Marush.Care.Api.Tests.Hosting.Outcomes.Booking;
 global using Gmf.Marush.Care.Api.Tests.Hosting.Outcomes.Calendar;

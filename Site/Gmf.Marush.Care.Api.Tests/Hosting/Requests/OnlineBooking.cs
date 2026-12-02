@@ -28,4 +28,7 @@ public sealed record OnlineBooking
         Date = WireFormat.Date(date),
         Time = WireFormat.Time(time)
     };
+
+    /// <summary>A booking on the n-th weekday of the booking window (see BookingWindow.Weekday).</summary>
+    public static OnlineBooking OnWeekday(int number, TimeOnly time) => On(BookingWindow.Weekday(number), time);
 }

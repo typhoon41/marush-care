@@ -10,7 +10,7 @@ public sealed record ClientRecord(HttpStatusCode Status, string? Diagnosis, stri
     public static async Task<ClientRecord> Load(MarushApiClient staff, Guid client)
     {
         ArgumentNullException.ThrowIfNull(staff);
-        using var response = await staff.Get($"api/customer/{client}");
+        using var response = await staff.Get(ApiRoute.CustomerById(client));
         var record = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.CurrentContext.CancellationToken);
         return new(response.StatusCode, record.GetProperty("diagnosis").GetString(), record.GetProperty("allergies").GetString(),
             record.GetProperty("emails")[0].GetString(),

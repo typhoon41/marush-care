@@ -8,9 +8,6 @@ namespace Gmf.Marush.Care.Api.Tests.Customers;
 /// <summary>The client card (api/customer): which visits it shows and what saving it does (CustomerModificationRepository.SetAppointmentsFor).</summary>
 public sealed class CustomerCardFixture
 {
-    private static readonly TimeOnly Noon = new(12, 0);
-    private static readonly TimeOnly OneHourAfterNoon = new(13, 0);
-
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
     private readonly PublicSite _site;
@@ -38,7 +35,7 @@ public sealed class CustomerCardFixture
         var expected = new CardSave(HttpStatusCode.NoContent,
         [
             StoredVisit.WholeDay(AppointmentStatus.Performed.Value, "Peeling", historyVisit),
-            StoredVisit.OnCalendar(AppointmentStatus.Approved.Value, "Facial", calendarVisit, Noon, OneHourAfterNoon)
+            StoredVisit.OnCalendar(AppointmentStatus.Approved.Value, "Facial", calendarVisit, SalonHours.Noon, SalonHours.OneHourAfterNoon)
         ]);
         Assert.That(saved, Is.EqualTo(expected).UsingPropertiesComparer());
     }
@@ -77,26 +74,25 @@ public sealed class CustomerCardFixture
         using var creator = await SalonDesk.SignIn(_factory);
         var card = new CustomerCardBody { Diagnosis = "Psoriasis", Allergies = "Nickel" };
         var client = await creator.NewClient(card);
-        using var colleague = await StaffAccount.SignedInClient(_factory);
+        using var colleague = await SalonDesk.SignIn(_factory);
 
-        var record = await ClientRecord.Load(colleague, client);
+        var record = await ClientRecord.Load(colleague.Staff, client);
 
-        Assert.That(record, Is.EqualTo(new ClientRecord(HttpStatusCode.OK, "Psoriasis", "Nickel", card.Email, [])).UsingPropertiesComparer());
+        Assert.That(record, Is.EqualTo(new ClientRecord(HttpStatusCode.OK, card.Diagnosis, card.Allergies, card.Email, [])).UsingPropertiesComparer());
     }
 
     private async Task<CardSave> Save(SalonDesk desk, CustomerCardBody card)
     {
-        using var response = await desk.Staff.Put("api/customer", card);
+        var status = await desk.Save(card);
         var visits = await _stored.ForCustomer(card.Id ?? Guid.Empty);
-        return new CardSave(response.StatusCode, [.. visits.OrderBy(visit => visit.ScheduledFor).Select(StoredVisit.From)]);
+        return new CardSave(status, [.. visits.OrderBy(visit => visit.ScheduledFor).Select(StoredVisit.From)]);
     }
 
     // One Approved calendar visit plus one Requested online request, both on the card's own email and phone.
     private async Task<Guid> ClientWithAVisitAndARequest(SalonDesk desk, CustomerCardBody card, DateOnly calendarVisit, DateOnly requestDay)
     {
-        var client = await desk.NewClient(card);
-        await desk.Schedule(CalendarEntryBody.ForCustomer(client, calendarVisit, Noon, OneHourAfterNoon));
-        _ = await _site.Book(OnlineBooking.On(requestDay, Noon) with { Email = card.Email, Phone = card.Phones[0] });
-        return client;
+        var visit = await desk.ScheduleNewClient(card, calendarVisit, SalonHours.Noon, SalonHours.OneHourAfterNoon);
+        _ = await _site.Book(OnlineBooking.On(requestDay, SalonHours.Noon) with { Email = card.Email, Phone = card.Phones[0] });
+        return visit.ClientId;
     }
 }

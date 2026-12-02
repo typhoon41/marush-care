@@ -1,6 +1,4 @@
-﻿using Gmf.Marush.Care.Api.Tests.Booking.Sources;
-
-namespace Gmf.Marush.Care.Api.Tests.Booking;
+﻿namespace Gmf.Marush.Care.Api.Tests.Booking;
 
 /// <summary>Which client an online request attaches to (Appointment.Service.Schedule, CustomerRetrievalRepository.FindCustomerBy).</summary>
 public sealed class ReturningClientFixture
@@ -21,7 +19,7 @@ public sealed class ReturningClientFixture
     [Test]
     public async Task ShouldAttachToTheExistingClientAndKeepTheStoredName()
     {
-        var first = Booking(2, 12) with { Name = "Ana", Phone = "0641112222" };
+        var first = OnlineBooking.OnWeekday(2, SalonHours.Noon) with { Name = "Ana", Phone = "0641112222" };
 
         var match = await Match(first, first with { Name = "Anica", Time = WireFormat.Time(new TimeOnly(15, 0)) });
 
@@ -31,7 +29,7 @@ public sealed class ReturningClientFixture
     [Test]
     public async Task ShouldCreateASecondClientWhenOnlyTheEmailMatches()
     {
-        var first = Booking(3, 12) with { Phone = "0641234567" };
+        var first = OnlineBooking.OnWeekday(3, SalonHours.Noon) with { Phone = "0641234567" };
 
         var match = await Match(first, first with { Phone = "0659999999" });
 
@@ -41,7 +39,8 @@ public sealed class ReturningClientFixture
     [Test]
     public async Task ShouldCreateASecondClientWhenOnlyThePhoneMatches()
     {
-        var match = await Match(Booking(3, 13) with { Phone = "0647778888" }, Booking(3, 14) with { Phone = "0647778888" });
+        var match = await Match(OnlineBooking.OnWeekday(3, SalonHours.OneHourAfterNoon) with { Phone = "0647778888" },
+            OnlineBooking.OnWeekday(3, new TimeOnly(14, 0)) with { Phone = "0647778888" });
 
         Assert.That(match, Is.EqualTo(ClientMatch.TwoClients("Ana")).UsingPropertiesComparer());
     }
@@ -50,14 +49,12 @@ public sealed class ReturningClientFixture
     [Test]
     public async Task ShouldMatchTheEmailCaseInsensitively()
     {
-        var first = Booking(4, 12);
+        var first = OnlineBooking.OnWeekday(4, SalonHours.Noon);
 
         var match = await Match(first, first with { Email = first.Email.ToUpperInvariant() });
 
         Assert.That(match, Is.EqualTo(ClientMatch.OneClient(first.Name)).UsingPropertiesComparer());
     }
-
-    private static OnlineBooking Booking(int weekday, int hour) => OnlineBooking.On(BookingWindow.Weekday(weekday), new TimeOnly(hour, 0));
 
     private async Task<ClientMatch> Match(OnlineBooking first, OnlineBooking second)
     {

@@ -11,5 +11,5 @@ public sealed record CaptchaFreeCall(string Environment, bool CaptchaHeaderSent,
         return new(MarushApiFactory.EnvironmentName, response.RequestMessage?.Headers.Contains("Captcha") ?? false, response.StatusCode);
     }
 
-    public static CaptchaFreeCall Accepted(HttpStatusCode status) => new("Test", false, status);
+    public static CaptchaFreeCall Accepted(HttpStatusCode status) => new(MarushApiFactory.EnvironmentName, false, status);
 }

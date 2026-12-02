@@ -1,7 +1,5 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Net;
-using Gmf.Marush.Care.Domain.Events.User;
-using Gmf.Marush.Care.Api.Tests.Security.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Security;
 
@@ -9,6 +7,9 @@ namespace Gmf.Marush.Care.Api.Tests.Security;
 public sealed class LoginFixture
 {
     private readonly MarushApiFactory _factory = new();
+    private readonly LoginForm _form;
+
+    public LoginFixture() => _form = new(_factory);
 
     [OneTimeTearDown]
     public void DisposeHost() => _factory.Dispose();
@@ -21,8 +22,8 @@ public sealed class LoginFixture
 
         var token = new JwtSecurityTokenHandler().ReadJwtToken(await account.SignIn(client));
 
-        var audit = await _factory.PublishedEvents.WaitFor<UserAuthenticated>(published => published.Details()[0] == account.Username);
-        var expected = new IssuedToken("https://issuer.marush.test", ["https://audience.marush.test"], true, "UserAuthenticated");
+        var audit = await _factory.PublishedEvents.WaitForLoginOf(account.Username);
+        var expected = new IssuedToken(_factory.Setting(JwtSetting.Issuer), [_factory.Setting(JwtSetting.Audience)], true, "UserAuthenticated");
         Assert.That(IssuedToken.From(token, audit.Name), Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
@@ -32,7 +33,7 @@ public sealed class LoginFixture
     {
         var account = await StaffAccount.Register(_factory);
 
-        var outcome = await SignIn(new Credentials(account.Username, "not-the-password"));
+        var outcome = await _form.Refusal(account.LoginBody with { Password = "not-the-password" });
 
         Assert.That(outcome, Is.EqualTo(LoginOutcome.Refused()).UsingPropertiesComparer());
     }
@@ -40,7 +41,7 @@ public sealed class LoginFixture
     [Test]
     public async Task ShouldTreatAnUnknownUserLikeAWrongPassword()
     {
-        var outcome = await SignIn(Credentials.Unique() with { Password = "anything" });
+        var outcome = await _form.Refusal(Credentials.Unique() with { Password = "anything" });
 
         Assert.That(outcome, Is.EqualTo(LoginOutcome.Refused()).UsingPropertiesComparer());
     }
@@ -51,7 +52,7 @@ public sealed class LoginFixture
     {
         using var desk = await SalonDesk.SignIn(_factory);
 
-        using var created = await desk.Staff.Post("api/customer", new CustomerCardBody());
+        using var created = await desk.SendNewClient(new CustomerCardBody());
 
         Assert.That(CaptchaFreeCall.From(created), Is.EqualTo(CaptchaFreeCall.Accepted(HttpStatusCode.Created)).UsingPropertiesComparer());
     }
@@ -61,43 +62,19 @@ public sealed class LoginFixture
     public async Task ShouldCreateUsersWithoutLoginInDebugBuilds()
     {
         var credentials = Credentials.Unique();
-        using var client = _factory.CreateApiClient();
 
-        using var created = await client.Post("api/user/create", credentials);
+        var created = await _form.CreateUser(credentials);
 
-        var login = await LoginStatus(credentials);
-        Assert.That(new UserCreation(created.StatusCode, login), Is.EqualTo(new UserCreation(HttpStatusCode.OK, HttpStatusCode.OK)).UsingPropertiesComparer());
+        var creation = new UserCreation(created, await _form.Status(credentials));
+        Assert.That(creation, Is.EqualTo(new UserCreation(HttpStatusCode.OK, HttpStatusCode.OK)).UsingPropertiesComparer());
     }
 #else
     [Test]
     public async Task ShouldNotOfferUserCreationInReleaseBuilds()
     {
-        using var client = _factory.CreateApiClient();
+        var created = await _form.CreateUser(Credentials.Unique());
 
-        using var created = await client.Post("api/user/create", Credentials.Unique());
-
-        Assert.That(created.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+        Assert.That(created, Is.EqualTo(HttpStatusCode.NotFound));
     }
 #endif
-
-    private async Task<HttpResponseMessage> Post(Credentials credentials)
-    {
-        using var client = _factory.CreateApiClient();
-        return await client.Post("api/user/login", credentials);
-    }
-
-    private async Task<HttpStatusCode> LoginStatus(Credentials credentials)
-    {
-        using var response = await Post(credentials);
-        return response.StatusCode;
-    }
-
-    // A refused login answers without a token and publishes UserAuthenticationFailure for the username.
-    private async Task<LoginOutcome> SignIn(Credentials credentials)
-    {
-        using var response = await Post(credentials);
-        var body = await response.Content.ReadAsStringAsync(TestContext.CurrentContext.CancellationToken);
-        var audit = await _factory.PublishedEvents.WaitFor<UserAuthenticationFailure>(published => published.Details()[0] == credentials.Email);
-        return new LoginOutcome(response.StatusCode, body.Contains("token", StringComparison.Ordinal), audit.Name);
-    }
 }

@@ -6,6 +6,6 @@ public static class UncheckedAmountSource
     [
         new(new UncheckedAmountData(Sum: 1, Duration: 600)),
         new(new UncheckedAmountData(Sum: 0, Duration: 0)),
-        new(new UncheckedAmountData(Sum: 99_999_999, Duration: 30))
+        new(new UncheckedAmountData(Sum: MoneyLimit.BookingMaximum, Duration: 30))
     ];
 }

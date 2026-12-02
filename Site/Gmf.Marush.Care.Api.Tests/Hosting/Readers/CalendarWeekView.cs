@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using System.Text.Json;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Readers;
@@ -14,7 +13,7 @@ public sealed class CalendarWeekView
     public static async Task<CalendarWeekView> Load(MarushApiClient staff, DateOnly day)
     {
         ArgumentNullException.ThrowIfNull(staff);
-        using var response = await staff.Get($"api/calendar/week?weekStart={day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}");
+        using var response = await staff.Get(ApiRoute.CalendarWeek(day));
         _ = response.EnsureSuccessStatusCode();
         return new CalendarWeekView(await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.CurrentContext.CancellationToken));
     }

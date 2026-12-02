@@ -1,5 +1,4 @@
-﻿using System.Net;
-using Gmf.Marush.Care.Infrastructure.Data.Entities.Customers;
+﻿using Gmf.Marush.Care.Infrastructure.Data.Entities.Customers;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Actors;
@@ -11,7 +10,7 @@ public sealed class ClientCards(MarushApiFactory factory)
     {
         ArgumentNullException.ThrowIfNull(staff);
         ArgumentNullException.ThrowIfNull(card);
-        using var response = await staff.Post("api/customer", card);
+        using var response = await staff.Post(ApiRoute.Customer, card);
         _ = response.EnsureSuccessStatusCode();
         return await IdFor(card.Email);
     }

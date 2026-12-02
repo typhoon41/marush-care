@@ -1,7 +1,6 @@
 ﻿using System.Net;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 using Microsoft.EntityFrameworkCore;
-using Gmf.Marush.Care.Api.Tests.Calendar.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Calendar;
 
@@ -11,11 +10,13 @@ public sealed class SlotConflictFixture
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
     private readonly PublicSite _site;
+    private readonly SalonOwner _owner;
 
     public SlotConflictFixture()
     {
         _stored = new(_factory);
         _site = new(_factory);
+        _owner = new(_factory);
     }
 
     [OneTimeTearDown]
@@ -39,8 +40,8 @@ public sealed class SlotConflictFixture
         using var desk = await SalonDesk.SignIn(_factory);
         var client = await desk.NewClient();
         var day = BookingWindow.Weekday(7);
-        _ = await RequestOnline(day, new TimeOnly(12, 0));
-        await Reject(await RequestOnline(day, new TimeOnly(16, 0)));
+        _ = await _site.Request(OnlineBooking.On(day, SalonHours.Noon));
+        await _owner.Reject(await _site.Request(OnlineBooking.On(day, new TimeOnly(16, 0))));
 
         var sequence = await PlaceInTurn(desk, client, day, (12.5, 13), (16, 17));
 
@@ -52,10 +53,10 @@ public sealed class SlotConflictFixture
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = BookingWindow.Weekday(8);
-        await desk.Schedule(CalendarEntryBody.ForCustomer(await desk.NewClient(), day, new TimeOnly(14, 0), new TimeOnly(15, 0)));
-        var first = await RequestOnline(day, new TimeOnly(14, 0));
+        _ = await desk.ScheduleNewClient(new CustomerCardBody(), day, new TimeOnly(14, 0), new TimeOnly(15, 0));
+        var first = await _site.Request(OnlineBooking.On(day, new TimeOnly(14, 0)));
 
-        var second = await RequestOnline(day, new TimeOnly(14, 0));
+        var second = await _site.Request(OnlineBooking.On(day, new TimeOnly(14, 0)));
 
         Assert.That(second, Is.Not.EqualTo(first));
     }
@@ -64,13 +65,11 @@ public sealed class SlotConflictFixture
     public async Task ShouldCountAnEntryWithoutEndAsOneHour()
     {
         using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody();
-        var client = await desk.NewClient(card);
         var day = new DateOnly(2031, 4, 9);
-        await desk.Schedule(CalendarEntryBody.ForCustomer(client, day, new TimeOnly(14, 0), new TimeOnly(14, 15)));
-        await ClearEndTime((await _stored.SingleForEmail(card.Email)).Id);
+        var visit = await desk.ScheduleNewClient(new CustomerCardBody(), day, new TimeOnly(14, 0), new TimeOnly(14, 15));
+        await ClearEndTime(visit.AppointmentId);
 
-        var sequence = await PlaceInTurn(desk, client, day, (14.5, 15), (15, 15.5));
+        var sequence = await PlaceInTurn(desk, visit.ClientId, day, (14.5, 15), (15, 15.5));
 
         Assert.That(sequence, Is.EqualTo(new PlacementSequence([HttpStatusCode.Conflict, HttpStatusCode.Created], 2)).UsingPropertiesComparer());
     }
@@ -79,15 +78,13 @@ public sealed class SlotConflictFixture
     public async Task ShouldShowAnEntryWithoutEndAsOneHour()
     {
         using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody();
         var day = new DateOnly(2031, 4, 10);
-        await desk.Schedule(CalendarEntryBody.ForCustomer(await desk.NewClient(card), day, new TimeOnly(14, 0), new TimeOnly(14, 15)));
-        var appointment = (await _stored.SingleForEmail(card.Email)).Id;
-        await ClearEndTime(appointment);
+        var visit = await desk.ScheduleNewClient(new CustomerCardBody(), day, new TimeOnly(14, 0), new TimeOnly(14, 15));
+        await ClearEndTime(visit.AppointmentId);
 
         var week = await CalendarWeekView.Load(desk.Staff, day);
 
-        Assert.That(week.EntryTimes(appointment), Is.EqualTo(new SlotTimes("14:00:00", "15:00:00")).UsingPropertiesComparer());
+        Assert.That(week.EntryTimes(visit.AppointmentId), Is.EqualTo(new SlotTimes("14:00:00", "15:00:00")).UsingPropertiesComparer());
     }
 
     [Test]
@@ -95,7 +92,7 @@ public sealed class SlotConflictFixture
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = BookingWindow.Weekday(9);
-        var request = await RequestOnline(day, new TimeOnly(18, 30));
+        var request = await _site.Request(OnlineBooking.On(day, new TimeOnly(18, 30)));
         await ClearEndTime(request);
 
         var week = await CalendarWeekView.Load(desk.Staff, day);
@@ -109,20 +106,10 @@ public sealed class SlotConflictFixture
         var answers = new List<HttpStatusCode>();
         foreach (var (start, end) in slots)
         {
-            answers.Add(await desk.Place(CalendarEntryBody.ForCustomer(client, day, AtHour(start), AtHour(end))));
+            answers.Add(await desk.Place(CalendarEntryBody.ForCustomer(client, day, SalonHours.At(start), SalonHours.At(end))));
         }
 
         return new PlacementSequence(answers, (await _stored.ForCustomer(client)).Count);
-    }
-
-    private static TimeOnly AtHour(double hour) => TimeOnly.FromTimeSpan(TimeSpan.FromHours(hour));
-
-    private async Task<Guid> RequestOnline(DateOnly day, TimeOnly time) => await _site.Request(OnlineBooking.On(day, time));
-
-    private async Task Reject(Guid appointmentId)
-    {
-        using var owner = _factory.CreateApiClient();
-        using var decision = await owner.Get($"api/appointment/decision?appointmentId={appointmentId}&accepted=false&date=x");
     }
 
     // ExpectedEndTime is nullable, but every API path fills it, so the row is edited directly.

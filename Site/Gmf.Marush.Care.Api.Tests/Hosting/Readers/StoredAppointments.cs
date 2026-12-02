@@ -1,4 +1,5 @@
-﻿using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
+﻿using System.Net;
+using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Calendar;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,6 +28,14 @@ public sealed class StoredAppointments(MarushApiFactory factory)
         await factory.QueryDatabase(async context => await context.Set<CalendarEntryDto>()
             .Where(entry => entry.AppointmentId == appointmentId)
             .ToListAsync(TestContext.CurrentContext.CancellationToken));
+
+    public async Task<CalendarEntryDto> SingleEntryForCustomer(Guid customerId) =>
+        await factory.QueryDatabase(async context => await context.Set<CalendarEntryDto>()
+            .Where(entry => context.Set<AppointmentDto>().Any(appointment => appointment.Id == entry.AppointmentId && appointment.CustomerId == customerId))
+            .SingleAsync(TestContext.CurrentContext.CancellationToken));
+
+    public async Task<PlacedAppointment> Placement(HttpStatusCode status, AppointmentDto? appointment) =>
+        PlacedAppointment.From(status, appointment, appointment is null ? 0 : (await EntriesFor(appointment.Id)).Count);
 
     private static IQueryable<AppointmentDto> WithDetails(IQueryable<AppointmentDto> appointments) => appointments
         .AsNoTracking()

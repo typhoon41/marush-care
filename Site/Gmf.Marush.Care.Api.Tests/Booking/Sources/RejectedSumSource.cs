@@ -5,6 +5,6 @@ public static class RejectedSumSource
     public static IEnumerable<TestCaseData> Cases =>
     [
         new(new RejectedSumData(Sum: -1)),
-        new(new RejectedSumData(Sum: 100_000_000))
+        new(new RejectedSumData(Sum: MoneyLimit.BookingAboveMaximum))
     ];
 }

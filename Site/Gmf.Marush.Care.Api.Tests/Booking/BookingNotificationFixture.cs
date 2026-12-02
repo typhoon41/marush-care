@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using Gmf.Mail.Common.Models;
-using Gmf.Marush.Care.Api.Tests.Booking.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
@@ -10,9 +9,6 @@ namespace Gmf.Marush.Care.Api.Tests.Booking;
 /// </summary>
 public sealed class BookingNotificationFixture
 {
-    private const string OwnerSubject = "Marush: Space of Care - zahtev za zakazivanje termina";
-    private const string SerbianCustomerSubject = "Marush: Space of Care - zahtev za zakazivanje termina je podnet";
-
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
     private readonly PublicSite _site;
@@ -51,11 +47,11 @@ public sealed class BookingNotificationFixture
 
     // A unique surname marks the owner email of this booking; the customer email is the one sent to its address.
     private static OnlineBooking Booking(int weekday) =>
-        OnlineBooking.On(BookingWindow.Weekday(weekday), new TimeOnly(17, 0)) with { Surname = $"Notified-{Guid.NewGuid():N}" };
+        OnlineBooking.OnWeekday(weekday, new TimeOnly(17, 0)) with { Surname = $"Notified-{Guid.NewGuid():N}" };
 
-    private static SentEmail OwnerEmail() => SentEmail.Addressed(MarushApiFactory.OwnerAddress, OwnerSubject);
+    private static SentEmail OwnerEmail() => SentEmail.Addressed(MarushApiFactory.OwnerAddress, EmailSubject.OwnerRequest);
 
-    private static SentEmail CustomerEmail(OnlineBooking booking) => SentEmail.Addressed(booking.Email, SerbianCustomerSubject);
+    private static SentEmail CustomerEmail(OnlineBooking booking) => SentEmail.Addressed(booking.Email, EmailSubject.SerbianCustomerRequest);
 
     private async Task<BookingEmails> Send(OnlineBooking booking)
     {

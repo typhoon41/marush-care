@@ -6,8 +6,6 @@ namespace Gmf.Marush.Care.Api.Tests.Booking;
 /// <summary>AppointmentRequestValidator date and time rules, against the server clock (AppointmentBookingWindow).</summary>
 public sealed class BookingWindowFixture
 {
-    private static readonly TimeOnly Noon = new(12, 0);
-
     private readonly MarushApiFactory _factory = new();
     private readonly PublicSite _site;
 
@@ -20,7 +18,7 @@ public sealed class BookingWindowFixture
     [TestCaseSource(typeof(BookingDateSource), nameof(BookingDateSource.Cases))]
     public async Task ShouldAcceptOnlyWeekdaysFromTodayToTheSameDayNextMonth(BookingDateData day)
     {
-        var status = await _site.Book(OnlineBooking.On(day.Date, Noon));
+        var status = await _site.Book(OnlineBooking.On(day.Date, SalonHours.Noon));
 
         Assert.That(status, Is.EqualTo(day.Expected));
     }
@@ -29,7 +27,7 @@ public sealed class BookingWindowFixture
     [TestCaseSource(typeof(StartTimeSource), nameof(StartTimeSource.Cases))]
     public async Task ShouldAcceptQuarterHourStartsFromNoonTo2045(StartTimeData time)
     {
-        var status = await _site.Book(OnlineBooking.On(BookingWindow.Weekday(2), time.Start));
+        var status = await _site.Book(OnlineBooking.OnWeekday(2, time.Start));
 
         Assert.That(status, Is.EqualTo(time.Expected));
     }
@@ -38,7 +36,7 @@ public sealed class BookingWindowFixture
     [TestCaseSource(typeof(PhoneSource), nameof(PhoneSource.Cases))]
     public async Task ShouldAcceptAHalfAnchoredPhoneOfAtMostSixteenCharacters(PhoneData phone)
     {
-        var status = await _site.Book(OnlineBooking.On(BookingWindow.Weekday(2), Noon) with { Phone = phone.Phone });
+        var status = await _site.Book(OnlineBooking.OnWeekday(2, SalonHours.Noon) with { Phone = phone.Phone });
 
         Assert.That(status, Is.EqualTo(phone.Expected));
     }
@@ -47,9 +45,7 @@ public sealed class BookingWindowFixture
     [Test]
     public async Task ShouldSkipTheCaptchaOutsideProduction()
     {
-        using var visitor = _factory.CreateApiClient();
-
-        using var response = await visitor.Post("api/appointment", OnlineBooking.On(BookingWindow.Weekday(1), Noon));
+        using var response = await _site.Send(OnlineBooking.OnWeekday(1, SalonHours.Noon));
 
         Assert.That(CaptchaFreeCall.From(response), Is.EqualTo(CaptchaFreeCall.Accepted(HttpStatusCode.OK)).UsingPropertiesComparer());
     }

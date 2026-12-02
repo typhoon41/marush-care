@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Actors;
 
@@ -7,23 +8,32 @@ public sealed class PublicSite(MarushApiFactory factory)
 {
     private readonly StoredAppointments _stored = new(factory);
 
-    public async Task<HttpStatusCode> Book(OnlineBooking booking, string language = "sr")
+    public async Task<HttpResponseMessage> Send(OnlineBooking booking, string language = Language.Serbian)
     {
         using var visitor = factory.CreateApiClient(language);
-        using var response = await visitor.Post("api/appointment", booking);
+        return await visitor.Post(ApiRoute.Appointment, booking);
+    }
+
+    public async Task<HttpStatusCode> Book(OnlineBooking booking, string language = Language.Serbian)
+    {
+        using var response = await Send(booking, language);
         return response.StatusCode;
     }
 
-    public async Task<BookingOutcome> Attempt(OnlineBooking booking, string language = "sr")
+    public async Task<BookingOutcome> Attempt(OnlineBooking booking, string language = Language.Serbian)
     {
         ArgumentNullException.ThrowIfNull(booking);
-        var earlierDeveloperEmails = DeveloperEmails().Count;
+        var mark = factory.Emails.Mark();
         var status = await Book(booking, language);
         var stored = await _stored.ForEmail(booking.Email);
-        return new BookingOutcome(status, stored.Count, [.. DeveloperEmails().Skip(earlierDeveloperEmails).Select(email => email.Subject)]);
+        return new BookingOutcome(status, stored.Count,
+            [.. factory.Emails.DeliveredToSince(mark, MarushApiFactory.DeveloperAddress).Select(email => email.Subject)]);
     }
 
-    public async Task<Guid> Request(OnlineBooking booking, string language = "sr")
+    public async Task<Guid> Request(OnlineBooking booking, string language = Language.Serbian) => (await RequestStored(booking, language)).Id;
+
+    /// <summary>Books as setup and reads the stored request back; anything but 200 means the arrangement itself is broken.</summary>
+    public async Task<AppointmentDto> RequestStored(OnlineBooking booking, string language = Language.Serbian)
     {
         ArgumentNullException.ThrowIfNull(booking);
         var status = await Book(booking, language);
@@ -32,8 +42,6 @@ public sealed class PublicSite(MarushApiFactory factory)
             throw new InvalidOperationException($"The booking was answered with {status}.");
         }
 
-        return (await _stored.SingleForEmail(booking.Email)).Id;
+        return await _stored.SingleForEmail(booking.Email);
     }
-
-    private IReadOnlyList<Gmf.Mail.Common.Models.EmailMessage> DeveloperEmails() => factory.Emails.DeliveredTo(MarushApiFactory.DeveloperAddress);
 }

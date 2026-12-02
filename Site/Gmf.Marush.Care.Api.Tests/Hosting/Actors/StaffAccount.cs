@@ -9,7 +9,6 @@ namespace Gmf.Marush.Care.Api.Tests.Hosting.Actors;
 /// <summary>A salon staff login, stored the way UserService.Create stores one: a PasswordHasher hash in Users.</summary>
 public sealed class StaffAccount
 {
-    // Test-only credential, never used outside the in-memory database.
     private const string FakePassword = "fake-staff-password-for-tests";
 
     private StaffAccount(string username) => Username = username;
@@ -31,7 +30,7 @@ public sealed class StaffAccount
         return account;
     }
 
-    public static async Task<MarushApiClient> SignedInClient(MarushApiFactory factory, string language = "sr")
+    public static async Task<MarushApiClient> SignedInClient(MarushApiFactory factory, string language = Language.Serbian)
     {
         var account = await Register(factory);
         var client = factory.CreateApiClient(language);
@@ -42,7 +41,7 @@ public sealed class StaffAccount
     public async Task<string> SignIn(MarushApiClient client)
     {
         ArgumentNullException.ThrowIfNull(client);
-        using var response = await client.Post("api/user/login", LoginBody);
+        using var response = await client.Post(ApiRoute.Login, LoginBody);
         _ = response.EnsureSuccessStatusCode();
         var body = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.CurrentContext.CancellationToken);
         return body.GetProperty("token").GetString() ?? throw new InvalidOperationException("Login returned no token.");

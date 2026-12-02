@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -33,12 +34,18 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
 
     public PublishedEventLog PublishedEvents { get; } = new();
 
-    // HTTPS as in production; the pipeline ends with UseHttpsRedirection, which an unmatched HTTP request would reach.
-    public MarushApiClient CreateApiClient(string language = "sr") => new(CreateClient(new WebApplicationFactoryClientOptions
+    /// <summary>
+    /// A client calling over HTTPS, as production is served: the pipeline ends with UseHttpsRedirection, which an
+    /// unmatched HTTP request would reach.
+    /// </summary>
+    public MarushApiClient CreateApiClient(string language = Language.Serbian) => new(CreateClient(new WebApplicationFactoryClientOptions
     {
         AllowAutoRedirect = false,
         BaseAddress = new Uri("https://localhost")
     }), language);
+
+    public string Setting(string key) =>
+        Services.GetRequiredService<IConfiguration>()[key] ?? throw new InvalidOperationException($"{key} is not configured.");
 
     public async Task<T> QueryDatabase<T>(Func<MarushCareContext, Task<T>> query)
     {
@@ -66,14 +73,16 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
         _ = builder.ConfigureTestServices(ReplaceExternalServices);
     }
 
+    /// <summary>
+    /// ConfigureTestContainer is ignored under minimal hosting, so Autofac changes go through ConfigureContainer, which
+    /// runs after Program's own. The InMemory database seeds the four AppointmentStatus rows on EnsureCreated.
+    /// </summary>
     protected override IHost CreateHost(IHostBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        // ConfigureTestContainer is ignored under minimal hosting; this callback runs after Program's own ConfigureContainer.
         _ = builder.ConfigureContainer<ContainerBuilder>((_, container) => RecordOutgoingTraffic(container));
         var host = base.CreateHost(builder);
         using var scope = host.Services.CreateScope();
-        // InMemory applies HasData on EnsureCreated, which seeds the four AppointmentStatus rows.
         _ = scope.ServiceProvider.GetRequiredService<MarushCareContext>().Database.EnsureCreated();
         return host;
     }
@@ -87,15 +96,15 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
         }
     }
 
+    /// <summary>Swaps SQL Server for InMemory and drops the Node.js SSR server Program.cs starts outside Development.</summary>
     private void ReplaceExternalServices(IServiceCollection services)
     {
         var sqlServerRegistrations = services
             .Where(descriptor => descriptor.ServiceType == typeof(DbContextOptions<MarushCareContext>)
                                  || descriptor.ServiceType == typeof(DbContextOptions)
                                  || descriptor.ServiceType == typeof(IDbContextOptionsConfiguration<MarushCareContext>));
-        // Outside Development, Program.cs starts the Node.js SSR server; the API tests never need it.
-        var nodeRunner = services.Where(descriptor => descriptor.ImplementationType == typeof(NodeJsRunnerService));
-        foreach (var registration in sqlServerRegistrations.Concat(nodeRunner).ToList())
+        var nodeJsSsrRunner = services.Where(descriptor => descriptor.ImplementationType == typeof(NodeJsRunnerService));
+        foreach (var registration in sqlServerRegistrations.Concat(nodeJsSsrRunner).ToList())
         {
             _ = services.Remove(registration);
         }

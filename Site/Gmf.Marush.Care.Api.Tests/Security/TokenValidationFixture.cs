@@ -2,10 +2,8 @@
 using System.Net;
 using System.Security.Claims;
 using System.Text;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.IdentityModel.Tokens;
 using Gmf.Marush.Care.Api.Tests.Security.Sources;
+using Microsoft.IdentityModel.Tokens;
 
 namespace Gmf.Marush.Care.Api.Tests.Security;
 
@@ -36,15 +34,12 @@ public sealed class TokenValidationFixture
     private string Crafted(CraftedTokenData token)
     {
         var expires = DateTime.UtcNow.AddMinutes(token.ExpiresInMinutes);
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(token.Key ?? Jwt("Key")));
-        var crafted = new JwtSecurityToken(token.Issuer ?? Jwt("Issuer"), token.Audience ?? Jwt("Audience"),
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(token.Key ?? _factory.Setting(JwtSetting.Key)));
+        var crafted = new JwtSecurityToken(token.Issuer ?? _factory.Setting(JwtSetting.Issuer), token.Audience ?? _factory.Setting(JwtSetting.Audience),
             [new Claim(ClaimTypes.Name, "crafted"), new Claim(JwtRegisteredClaimNames.Sub, Guid.NewGuid().ToString())],
             expires.AddMinutes(-60), expires, new SigningCredentials(key, SecurityAlgorithms.HmacSha256));
         return new JwtSecurityTokenHandler().WriteToken(crafted);
     }
-
-    private string Jwt(string setting) =>
-        _factory.Services.GetRequiredService<IConfiguration>()[$"Jwt:{setting}"] ?? throw new InvalidOperationException($"Jwt:{setting} is not configured.");
 
     private async Task<HttpStatusCode> SendAnonymously(StaffEndpointData endpoint)
     {

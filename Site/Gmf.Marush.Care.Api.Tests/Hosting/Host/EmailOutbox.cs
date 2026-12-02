@@ -17,9 +17,15 @@ public sealed class EmailOutbox
 
     public IReadOnlyList<EmailMessage> Failed => [.. _failed];
 
+    /// <summary>A position in the delivered emails; DeliveredToSince returns only the emails delivered after it.</summary>
+    public int Mark() => _delivered.Count;
+
     public void MakeUnreachable(string address) => _unreachableRecipients[address] = true;
 
     public IReadOnlyList<EmailMessage> DeliveredTo(string address) => [.. Delivered.Where(message => IsAddressedTo(message, address))];
+
+    public IReadOnlyList<EmailMessage> DeliveredToSince(int mark, string address) =>
+        [.. Delivered.Skip(mark).Where(message => IsAddressedTo(message, address))];
 
     public async Task<EmailMessage> WaitForDeliveryTo(string address) =>
         await Polling.Until(() => Delivered.FirstOrDefault(message => IsAddressedTo(message, address)), $"an email delivered to {address}");

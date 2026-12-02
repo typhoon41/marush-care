@@ -7,14 +7,11 @@ namespace Gmf.Marush.Care.Api.Tests.Booking;
 public sealed class OnlineBookingFixture
 {
     private readonly MarushApiFactory _factory = new();
-    private readonly StoredAppointments _stored;
     private readonly PublicSite _site;
 
-    public OnlineBookingFixture()
-    {
-        _stored = new(_factory);
-        _site = new(_factory);
-    }
+    public OnlineBookingFixture() => _site = new(_factory);
+
+    private static OnlineBooking Booking => OnlineBooking.OnWeekday(4, SalonHours.Noon);
 
     [OneTimeTearDown]
     public void DisposeHost() => _factory.Dispose();
@@ -22,9 +19,9 @@ public sealed class OnlineBookingFixture
     [Test]
     public async Task ShouldStoreARequestedOnlineAppointmentEndingAfterTheDuration()
     {
-        var booking = OnlineBooking.On(BookingWindow.Weekday(3), new TimeOnly(14, 30)) with { Duration = 120 };
+        var booking = OnlineBooking.OnWeekday(3, new TimeOnly(14, 30)) with { Duration = 120 };
 
-        var stored = await Request(booking);
+        var stored = StoredBooking.From(await _site.RequestStored(booking));
 
         Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking)).UsingPropertiesComparer());
     }
@@ -32,9 +29,9 @@ public sealed class OnlineBookingFixture
     [TestCaseSource(typeof(UncheckedAmountSource), nameof(UncheckedAmountSource.Cases))]
     public async Task ShouldStoreSumAndDurationUnchecked(UncheckedAmountData amount)
     {
-        var booking = Booking() with { Sum = amount.Sum, Duration = amount.Duration };
+        var booking = Booking with { Sum = amount.Sum, Duration = amount.Duration };
 
-        var stored = await Request(booking);
+        var stored = StoredBooking.From(await _site.RequestStored(booking));
 
         Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking)).UsingPropertiesComparer());
     }
@@ -42,7 +39,7 @@ public sealed class OnlineBookingFixture
     [TestCaseSource(typeof(RejectedSumSource), nameof(RejectedSumSource.Cases))]
     public async Task ShouldRejectASumOutsideTheMoneyRange(RejectedSumData rejected)
     {
-        var outcome = await _site.Attempt(Booking() with { Sum = rejected.Sum });
+        var outcome = await _site.Attempt(Booking with { Sum = rejected.Sum });
 
         Assert.That(outcome, Is.EqualTo(BookingOutcome.Rejected(HttpStatusCode.BadRequest)).UsingPropertiesComparer());
     }
@@ -51,27 +48,19 @@ public sealed class OnlineBookingFixture
     [Test]
     public async Task ShouldFailAndEmailTheDeveloperOnANegativeDuration()
     {
-        var outcome = await _site.Attempt(Booking() with { Duration = -30 });
+        var outcome = await _site.Attempt(Booking with { Duration = -30 });
 
-        var expected = BookingOutcome.Rejected(HttpStatusCode.InternalServerError) with { DeveloperEmailSubjects = ["Unhandled exception occurred!"] };
+        var expected = BookingOutcome.Rejected(HttpStatusCode.InternalServerError) with { DeveloperEmailSubjects = [EmailSubject.UnhandledException] };
         Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer());
     }
 
     [TestCaseSource(typeof(VisitorLanguageSource), nameof(VisitorLanguageSource.Cases))]
     public async Task ShouldStoreTheRequestInTheVisitorLanguage(VisitorLanguageData language)
     {
-        var booking = Booking() with { Treatments = ["Hydrafacial treatment"], SerbianTreatments = ["Hidrafacijalni tretman"], Sum = 4500 };
+        var booking = Booking with { Treatments = ["Hydrafacial treatment"], SerbianTreatments = ["Hidrafacijalni tretman"], Sum = 4500 };
 
-        var stored = await Request(booking, language.AcceptLanguage);
+        var stored = StoredBooking.From(await _site.RequestStored(booking, language.AcceptLanguage));
 
         Assert.That(stored, Is.EqualTo(StoredBooking.ExpectedFor(booking) with { Language = language.StoredLanguage }).UsingPropertiesComparer());
-    }
-
-    private static OnlineBooking Booking() => OnlineBooking.On(BookingWindow.Weekday(4), new TimeOnly(12, 0));
-
-    private async Task<StoredBooking> Request(OnlineBooking booking, string language = "sr")
-    {
-        await _site.Request(booking, language);
-        return StoredBooking.From(await _stored.SingleForEmail(booking.Email));
     }
 }
