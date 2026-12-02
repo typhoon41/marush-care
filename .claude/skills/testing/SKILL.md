@@ -1,58 +1,60 @@
 ---
 name: testing
-description: How tests are written in Marush - NUnit fixtures (Fixture suffix, contextual Should names, AAA, a few lines each, private methods then builders against duplication, UsingPropertiesComparer for objects), Vitest specs and the SSR snapshot check in TypeScript, the API test host and its limits. Apply whenever writing, refactoring or reviewing a test in Site/Gmf.Marush.Care.Api.Tests or a *.spec.ts / tests/ file under Site/Gmf.Marush.Care.App.
+description: Stack-independent rules for automated tests - test levels (unit, integration, system), AAA with one assertion on one outcome object, short behavior names, the duplication ladder (private method, shared builder, code book, source), test data, folder grouping, few comments, determinism, parallel-safe tests and proving a test can fail. Apply whenever writing, refactoring or reviewing any test, in any language; the nunit and vitest skills add the framework specifics.
 ---
 
-# Marush testing
+# Testing
 
-`conventions:code-design`, `conventions:dotnet` and `conventions:typescript` apply to test code as to any other code. This skill adds how tests are shaped here.
+`conventions:code-design` applies to test code as to any other code. This skill adds how tests are shaped. Framework specifics are in the `nunit` and `vitest` skills.
+
+## Test levels
+
+- **Unit**: one class or function, with collaborators replaced. Exhaustive rule matrices (every boundary, both sides of it, invalid, empty and null input) belong here.
+- **Integration**: the real pipeline and container in process, through an in-memory test host (ASP.NET Core TestHost / `WebApplicationFactory`), with out-of-process edges (mail, external HTTP, the clock) replaced and no real database. It proves routing, DI, authorization, validation registration, serialization, error translation and orchestration, for representative happy paths and every error contract a client reacts to. It proves nothing about SQL translation, constraints, collation or transactions: say so wherever a rule depends on them.
+- **System (end to end)**: the deployed app driven like a user, one happy path per user-facing flow plus at most one or two business-critical negative cases. Every test creates its own records with unique keys and removes them, even after a failure; shared seed data is read-only.
+- Write the lowest level that can prove the behavior.
 
 ## Shape of a test
 
-- **Arrange, Act, Assert**, in that order and once each. One behavior per test.
-- **Exactly one assertion per test.** Several `Assert.That` / `expect` calls in a test are an antipattern, and a multiple-assert scope doesn't make them one. Gather everything the behavior affects into one outcome object, build the expected outcome, and compare the two once (`UsingPropertiesComparer()` in NUnit, `toEqual` in Vitest).
-- **A few to several lines.** A test that needs more is hiding setup. Remove the duplication in this order:
-  1. a **private method** in the fixture (or spec file) when only that file needs it;
-  2. a **builder** in the test project's shared folder when several fixtures build the same thing. Builders exist for **inputs** (`OnlineBooking`, `CalendarEntryBody`, `CustomerCardBody` in `Hosting/`) and for **expected outcomes**. A builder starts from valid defaults derived from the input and exposes only what a test changes (`StoredBooking.ExpectedFor(booking) with { Language = "en" }`).
-- **No logic in a test**: no loops or branches choosing what to assert. Use parameterized rows instead (`[TestCaseSource]`, `it.each`).
+- **Arrange, Act, Assert**, separated by blank lines, never by `// Arrange` comments. One behavior per test; Act is one statement.
+- **Exactly one assertion.** Several assertions, or a multiple-assert scope, are an antipattern. Gather everything the behavior affects into one outcome object, build the expected outcome, and compare the two once as whole objects.
+- **A few to several lines.** A longer test hides setup: apply the duplication ladder.
+- **No logic choosing the expectation or the act**: no `if`, ternary, `switch` or `??`. Different cases are rows of one parameterized test carrying their expected value.
+- **Deterministic**: no wall-clock sleeps or polling without a bounded timeout, no uncontrolled randomness where the value affects the outcome, explicit culture when formatting or parsing, a fixed clock instead of "today" where the code under test allows it.
+- **Parallel-safe**: a test owns its data (unique keys, its own dates or slots) and never counts state other tests can change. When tests clash in parallel, fix the tests or the shared resource, never serialize the run.
 
 ## Names
 
-- **Contextual and short**: say what the behavior does, in as few words as stay clear. Prefer the `Should…` form: `ShouldRejectWeekendDays`, `ShouldKeepTheStoredName`, `ShouldThrowIfInvalidData`.
-- **Don't repeat the context.** A method in `ReturningClientFixture` doesn't say "ReturningClient", and one in a booking fixture doesn't say "Booking".
-- **No ticket or rule ids, and no underscores** in test names. They add no domain meaning. The link from a business rule to its tests lives only in `analysis/marush/BASELINE.md`.
-- Vitest: `describe` names the unit, and `it` reads as the rest of the sentence (`it('rejects weekend days')`). No rule ids there either.
-- **Vitest rows use `it.each` with named input objects**, never repeated `it` blocks or positional arrays: `it.each([{ time: '13:40', slot: 10 }, { time: '23:00', slot: 44 }])('maps $time to slot $slot', ({ time, slot }) => ...)`. The expectation is one `toEqual` on an object when the behavior has several observable parts.
+- Say what the behavior does in **4-5 words** (6-7 at most), in the language's naming style, without `Should`, `Test` or `When_` prefixes and without underscores: `RejectWeekendDays`, `KeepStoredName`, `ThrowForInvalidData`.
+- **Don't repeat the context**: a test in a fixture or `describe` about bookings doesn't say "Booking".
+- **No ticket or rule ids**: they carry no domain meaning; link rules to tests in documentation instead.
 
-## NUnit (`Site/Gmf.Marush.Care.Api.Tests`)
+## Duplication ladder
 
-- **One fixture per file, named `<Subject>Fixture`** (`ReturningClientFixture.cs`). Public classes are discovered without `[TestFixture]`, so don't add it. Every test method still needs `[Test]` or `[TestCaseSource]`: NUnit has no name-based discovery.
-- **Constraint model only**: `Assert.That(actual, Is.EqualTo(expected))`, never the classic asserts.
-- **Compare objects as a whole**: the one assertion is `Assert.That(outcome, Is.EqualTo(expected).UsingPropertiesComparer())`.
-  - **Outcome records:** the outcome is a named record in `Hosting/` built from what the act produced (status code, stored rows, sent emails, published events), for example `BookingOutcome`, `StoredBooking.From(dto)`.
-  - **Expected values:** the expected value is the same record, from its expected-outcome builder.
-  - **No anonymous projections**, and no `Assert.EnterMultipleScope` / `Assert.Multiple`.
-- **Parameterized tests use a `*Data` record and a `*Source` class**, never inline `[TestCase]` rows:
-  - **`<Concept>Data`** is a record holding one row's values (`StartTimeData(TimeOnly Start, HttpStatusCode Expected)`).
-  - **`<Concept>Source`** has one `static IEnumerable<TestCaseData> Cases`, filling `[TestCaseSource(typeof(StartTimeSource), nameof(StartTimeSource.Cases))]`.
-  - **The test method** takes the `Data` record.
-  - **Location:** both live beside the fixture, one type per file.
-- **One API host per fixture**: a `private readonly MarushApiFactory _factory = new();` field, disposed in `[OneTimeTearDown]`. Tests in a fixture share its in-memory database, so each test creates its own data (builders give a unique email; calendar tests use dates no other test in the fixture uses).
-- `TestContext.CurrentContext.CancellationToken` is passed to every awaited I/O call.
+Remove duplication in this order, and always search before adding a step:
 
-## The API test host
+1. **Parameterize** tests whose bodies differ only in values into one test with named rows.
+2. **A private method** in the test file, only after searching the other test files: a method with the same signature or behavior elsewhere is promoted to step 3 instead of copied.
+3. **A shared builder or helper** in the test project, for inputs (request bodies, entities) and for expected outcomes. A builder starts from valid defaults and exposes only what a test changes.
+4. **A code book** for a recurring named value or object (see Test data).
+5. **A source** for a case set too long to read inline or shared between tests.
 
-- Environment `Test`: captcha is skipped (it runs only in Production), the Node SSR process is not started, and email is captured by a recording decorator over `EmailClientStub`. Configuration lives in `appsettings.Test.json`, with fake values only.
-- **EF Core InMemory, not SQL Server.** It has no collation, no `decimal(10,2)` or max-length enforcement, no SQL cascades for untracked rows, and LINQ runs in memory. A rule that depends on any of these can't be proven here: say so in `BASELINE.md`.
-- Swagger loads `<entry assembly>.xml`. Under VSTest that is `testhost`, so the csproj copies the documentation file to `testhost.xml` after each build.
-- A test that pins behavior reviewed as Wrong in `analysis/marush/RULE_REVIEWS.json` says so in one comment line. It changes deliberately in the phase that fixes the rule.
+## Test data
 
-## Frontend (`Site/Gmf.Marush.Care.App`)
+- **Builders** produce valid objects by default; a test states only the values that matter to it. Build invalid input directly.
+- **Code books**: one static class per domain concept (`Page`, `Language`, `SalonHours`) whose members are named for their meaning (`ClientNotified`, `Serbian`, `Noon`), never for the test that first needed them. Members are constants or expression-bodied, returning a fresh object on every access: never cache a mutable object in a static field. Promotion: inline while one test needs it, a test-file member when that file reuses it, a code book once a second file needs it.
+- **Sources** hold data only, no assertion logic, and are computed without depending on setup that runs later.
+- Unique values (emails, names) come from one builder, so parallel tests never collide.
 
-- **Unit specs**: `*.spec.ts` beside the code, run by Vitest through `@angular/build:unit-test` (`npm run test`). Shared setup is in `tests/unit/` (`test-providers.ts`, `localize-setup.ts`). Use a fixed clock (`vi.useFakeTimers({ toFake: ['Date'] })`) instead of computing expectations from today.
-- **SSR snapshot check**: TypeScript in `tests/ssr/`, run by Node's own runner (Node strips types natively; imports use the `.ts` extension, and only erasable syntax is allowed). `npm run test:ssr` verifies the built app against `tests/ssr/baseline.json`. `npm run test:ssr:record` re-records it, and only after an intended change.
-- Every test is TypeScript. Never add `.js` or `.mjs` test files: the root `.gitignore` drops `*.js`, and JavaScript has no type check.
+## Files and folders
+
+- Test files mirror what they test and group by feature.
+- **Group a folder into subfolders by function once it grows** past a screenful of files: tests, their sources, and in shared test code its host, actors, readers, requests, outcomes and code books. Namespaces or import paths follow the folders.
+
+## Comments
+
+Keep comments rare. Needing many means the test or helper is unclear, too complex or doing too much: rename, extract or simplify instead. What stays is a documentation comment on the type or member (XML `<summary>` / `<remarks>`, JSDoc), never a loose line comment.
 
 ## Proving a test can fail
 
-A characterization test that never failed proves nothing. When adding one, break the code it pins once (a single-character change), watch it go red, and revert the change.
+A test that never failed proves nothing. When adding or reshaping one, break the code or the expected value it pins once (a single-character change), watch it go red, and revert.
