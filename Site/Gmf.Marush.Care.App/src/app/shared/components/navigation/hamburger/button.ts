@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, model, OnInit, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, OnInit, output, input, linkedSignal } from '@angular/core';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
 
 @Component({
@@ -9,7 +9,8 @@ import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-even
     styleUrl: './button.scss'
 })
 export class HamburgerButton implements OnInit {
-    readonly collapsed = model<boolean>(false);
+    readonly collapsedInput = input<boolean>(false, {alias: 'collapsed'});
+    readonly collapsed = linkedSignal(this.collapsedInput);
     readonly collapsedChange = output<boolean>();
 
     private readonly buttonShrinked = $localize`:@@content.menu.open:Otvori meni`;

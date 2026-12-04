@@ -3,7 +3,10 @@ import { environment } from '@env';
 import express from 'express';
 
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+const angularApp = new AngularNodeAppEngine({
+  // TODO: This is a security-sensitive option. Remove if not needed. For more information, see https://angular.dev/best-practices/security#configuring-trusted-proxy-headers
+  trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],
+});
 
 // Serve static files from /assets for SSR (will not be shown otherwise).
 app.use('/assets', express.static('dist/browser/assets', {
