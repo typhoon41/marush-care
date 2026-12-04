@@ -36,16 +36,18 @@
     "rxjs": "~7.8.1",
     "tslib": "^2.6.2"
   },
-  "warnings": ["DO NOT UPDATE AIR DATEPICKER to 3.6.0, it shows Russian language when English is set"],
+  "warnings": [
+    "DO NOT UPDATE AIR DATEPICKER to 3.6.0, it shows Russian language when English is set"
+  ],
   "devDependencies": {
     "@angular/build": "^20.3.43",
     "@angular/cli": "^20.3.43",
     "@angular/compiler-cli": "^20.3.35",
     "@types/express": "^5.0.3",
-    "@types/node": "22.13.8",
+    "@types/node": "26.6.11",
     "@typhoon41/eslint-config-angular": "1.1.1",
-    "@typhoon41/scss-solutions": "0.2.1",
-    "@typhoon41/stylelint-config": "1.1.2",
+    "@typhoon41/scss-solutions": "0.2.4",
+    "@typhoon41/stylelint-config": "1.2.0",
     "copyfiles": "2.4.1",
     "jsdom": "31.0.1",
     "json-sort-cli": "4.0.10",

@@ -9,7 +9,7 @@ Everything runs from the .NET Aspire host (`Gmf.Marush.Care.Host`): a SQL Server
 ## Prerequisites
 
 * .NET 10 SDK, with Visual Studio or VS Code
-* Node.js 22.20.0 (with npm)
+* Node.js 26 LTS (with npm)
 * Docker Desktop, running before you start the host
 * Aspire CLI 17 (PowerShell): `irm https://aspire.dev/install.ps1 | iex`. Aspire 17 runs its orchestrator and dashboard from the CLI's bundle, so the host doesn't build without it. Restart Visual Studio and terminals afterwards so they pick up the new `PATH` (`aspire --version` should print 17.x). A CLI installed as a .NET tool isn't detected, because the build looks for `aspire.exe` on `PATH`.
 * `dotnet tool install --global dotnet-ef`, only if you author migrations

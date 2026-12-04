@@ -16,7 +16,7 @@ jobs:
       ApplicationStagingPath: $(Build.ArtifactStagingDirectory)/App
       MigrationsStagingPath: $(Build.ArtifactStagingDirectory)/Migrations
       DotNetVersion: 10.0.x
-      NodeVersion: 22.20.0
+      NodeVersion: 26.x
       # Only main produces deployable artifacts; pull request builds stop after the quality gates.
       ShouldPublish: $[eq(variables['Build.SourceBranch'], 'refs/heads/main')]
    displayName: 'Build'
