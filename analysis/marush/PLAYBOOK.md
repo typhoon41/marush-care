@@ -1,0 +1,39 @@
+# Uplift playbook: marush
+
+The proven recipe from the Phase 2 pilot (2026-12-04, branch `modernize/phase-2-node26-styles`). It is written for someone who hasn't read the conversation that produced it. Later phases (Angular 21, the Angular 22 cut) extend it with what they discover.
+
+## Environment facts
+
+- **Repository, not a copy.** Each phase is a branch off `main` in the real repository (`modernize/phase-<n>-<topic>`), reviewed as a draft PR. The owner chose this over a `modernized/` copy. Commits follow Conventional Commits and end with an `AB#50` footer (project `work-items` skill).
+- **Node.** Local development and the Phase 1 baseline already run on Node 26.13.1. CI pins `NodeVersion` in `Deployment/Templates/build.yaml` (`26.x` since this phase). Production SSR runs whatever `node` is on the IIS host's PATH (`NodeJsRunnerService`). Node 26 is on the test host (owner, 2026-12-04); production still has to be confirmed before Phase 4.
+- **Packages.** The app pins every dependency exactly in `Site/Gmf.Marush.Care.App/package.json`, so install with `npm install --save-exact <pkg>@<version>`. npm 11 prints `install-scripts` warnings (esbuild, lmdb, msgpackr-extract); they are expected and change nothing.
+- **Lint in CI is `npm run lint:ci`** (eslint, then `stylelint "src/**/*.scss"`), never the auto-fixing `npm run lint`. The one eslint warning (the TODO in `field.ts`) is known.
+- **The pipeline runs only on `main`.** A pull request gets no CI run, so the CI and test-deploy exit criteria are ticked after the merge (read the run over the anonymous REST API, see the project memory).
+- **No `node_modules` sharing.** If `ng` disappears from `node_modules/@angular/cli/bin` (seen once), `npm ci` from the unchanged lock file restores it.
+
+## Recipe for one front-end dependency unit
+
+1. **Record before you change.** Run `npm run build` on the unchanged branch and copy `dist/browser` aside. That output is the oracle for "the bump changes nothing the visitor gets".
+2. **Bump exactly:** `npm install --save-exact <pkg>@<version>`, then check `git diff package.json` shows only the intended lines.
+3. **Run `npm run lint:ci`** and fix only what the bump broke. For stylelint 18 (`@typhoon41/stylelint-config` 1.2.0), stylistic rules live under `@stylistic/scss/*`. A disable comment for `@stylistic/max-line-length` must become `@stylistic/scss/max-line-length` (`_input.scss:1`, `_fonts.scss:1`).
+4. **Prove the output.** Run `npm run build` again and `diff -rq <saved>/browser dist/browser`. An empty diff means the visitor-facing bundle is byte-identical. File names carry content hashes, so a changed hash is the first sign of a difference.
+5. **Run the Phase 1 suite:** `npx ng test --watch=false` (136), `npm run test:ssr` after the build (216 cases in one node:test test), and from the repository root `dotnet build MarushCare.Ci.slnf -c Release --no-incremental` then `dotnet test Site/Gmf.Marush.Care.Api.Tests -c Release --no-build` (87). Compare the counts with `BASELINE.md`.
+6. **Optional, to tell new findings from old:** `npx stylelint "src/**/*.scss" --report-needless-disables`, and the same with the previous config installed in a scratch folder (`--config <scratch>/old.json --config-basedir <scratch>`). Only the difference was caused by the bump.
+7. **Commit one logical change per commit**, then tick the brief's criteria with a `Note:` and record any new delta in `DELTA_CATALOG.md`.
+
+## Errors met and their fixes
+
+| Error | Cause | Fix |
+|---|---|---|
+| 5 × `Expected line length to be no more than 110 characters @stylistic/scss/max-line-length` | stylelint 18 renamed the rule, so the file-level disable no longer applied | Rename the disable to `@stylistic/scss/max-line-length` (DELTA-012) |
+| `Needless disable for "selector-max-pseudo-class"` (only with `--report-needless-disables`) | 1.2.0 no longer reports that rule for `table-pagination.scss` | Left in place; DELTA-018 |
+
+## What this pilot proved
+
+- `@typhoon41/stylelint-config` 1.1.2 → 1.2.0 and `@typhoon41/scss-solutions` 0.2.1 → 0.2.4: `lint:ci` passes, and the production browser output (246 files, sr/en/ru) is byte-identical. The breakpoint rules are `body:before{content:"mobile"}` plus 930px → `tablet` and 1300px → `desktop`.
+- Node 26 with `@types/node` 26.6.11: the build, lint, the 136 unit specs, the SSR check and the 87 API tests reproduce `BASELINE.md`. This is a target-only proof: the Phase 1 baseline itself was recorded on Node 26.13.1 locally, while CI ran it on Node 22.20.0.
+
+## Open gaps
+
+- The CI run and the test deploy on Node 26 happen after the merge; the brief's exit criterion stays open until then.
+- Four needless stylelint disable comments (DELTA-018) are left for a lint clean-up.

@@ -124,14 +124,18 @@ Scale: S
 Risk: Medium. (1) The IIS hosts' Node version is not under pipeline control (DELTA-002): install Node 26 on test first, then on production, and record `node -v` in the deploy log. (2) stylelint 18 renames rules and silently drops smacss ordering (DELTA-012): rename the 5 disable directives; property order is a decision in §7.
 Entry criteria:
 - [ ] Phase 1 exit criteria all ticked
-- [ ] Pilot unit named: `@typhoon41/stylelint-config` 1.2.0 + `@typhoon41/scss-solutions` 0.2.4
-- [ ] Node 26 is installed on the test IIS host (confirmed by `node -v` on the host)
+- [x] Pilot unit named: `@typhoon41/stylelint-config` 1.2.0 + `@typhoon41/scss-solutions` 0.2.4
+- [x] Node 26 is installed on the test IIS host (confirmed by `node -v` on the host)
+  Note: confirmed by the owner on 2026-12-04.
 Exit criteria:
-- [ ] `NodeVersion: 26.x` in `Deployment/Templates/build.yaml`; `@types/node` on 26.x; CLAUDE.md's Node requirement updated
+- [x] `NodeVersion: 26.x` in `Deployment/Templates/build.yaml`; `@types/node` on 26.x; CLAUDE.md's Node requirement updated
   Note: CLAUDE.md was renamed to AGENTS.md at the owner's request (2026-11-30); this criterion now applies to AGENTS.md.
-- [ ] `npm run lint:ci` passes with stylelint-config 1.2.0; the compiled breakpoint CSS (`body::before` content mobile/tablet/desktop) is byte-identical to the baseline
+- [x] `npm run lint:ci` passes with stylelint-config 1.2.0; the compiled breakpoint CSS (`body::before` content mobile/tablet/desktop) is byte-identical to the baseline
+  Note: the whole production browser output (246 files, every locale) is byte-identical, not only the breakpoint rules.
 - [ ] The Phase 1 suite and the SSR smoke pass on Node 26 against the test environment
-- [ ] The pilot playbook for the uplift is written, and this brief is regenerated if the pilot changed any assumption
+  Note: passing locally on Node 26.13.1 (87 API, 136 unit, the 216-case SSR check). Tick after the first pipeline run and test deploy of this change.
+- [x] The pilot playbook for the uplift is written, and this brief is regenerated if the pilot changed any assumption
+  Note: `PLAYBOOK.md`. The pilot changed no assumption: it found only DELTA-018 (one needless disable comment), so the brief is not regenerated.
 
 #### Phase 3 — Angular 21
 Command: /code-modernization:modernize-uplift
