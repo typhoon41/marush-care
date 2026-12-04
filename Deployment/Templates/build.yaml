@@ -89,7 +89,7 @@ jobs:
         inputs:
           command: 'test'
           projects: 'Site/Gmf.Marush.Care.Api.Tests/Gmf.Marush.Care.Api.Tests.csproj'
-          arguments: --configuration Release --no-build $(BuildParameters)
+          arguments: --configuration Release --no-build
 
       - task: DotNetCoreCLI@2
         displayName: 'Packing artifacts'
