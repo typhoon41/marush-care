@@ -108,13 +108,15 @@ Modules: Site/Gmf.Marush.Care.App/src/server.ts, Site/Gmf.Marush.Care.Api/Contro
 Scale: M
 Risk: Medium. (1) Tests may pin behavior through the wrong seam: put the SSR smoke at the HTTP level, independent of the Angular version, and test the API contracts through the controllers. (2) No database fixtures exist: use the Aspire SQL container with seeded data. The captcha is skipped outside Production.
 Entry criteria:
-- [ ] `security_remediation.patch` (without SEC-001) applied, built and deployed to the test environment; `npm audit --omit=dev` shows no critical or high runtime advisory
+- [x] `security_remediation.patch` (without SEC-001) applied, built and deployed to the test environment; `npm audit --omit=dev` shows no critical or high runtime advisory
+  Note: merged as #28 and deployed to test by the owner before Phase 1 started.
 - [x] The RULE-030 / SEC-001 conflict is decided (§7) and `RULE_REVIEWS.json` updated
-- [ ] First slice named: the SSR smoke for the `sr` locale home route (`/sr/početna`)
+- [x] First slice named: the SSR smoke for the `sr` locale home route (`/sr/početna`)
 Exit criteria:
 - [x] `analysis/marush/BASELINE.md` records, for every route in sr/en/ru: the status, `<html lang>`, title and meta, and the first localized heading. Each is recorded with the production Host and with the localhost Host, against Angular 20.3.
 - [x] Each Behavior Contract rule in §5 has at least one characterization or contract test that passes on the current code
-- [ ] The test suite runs in CI (`Deployment/Templates/build.yaml`) and fails the build on a regression
+- [x] The test suite runs in CI (`Deployment/Templates/build.yaml`) and fails the build on a regression
+  Note: green on main in run 442 (0.9.41, `8e70e16`) after the CI fixes #35 and #36: unit tests, the SSR check and the 87 API tests.
   Note: steps added (commit `80c7764`); tick after the first pipeline run on this change. RULE-030 Production path and RULE-056 SQL cascade are not testable here (see `BASELINE.md`).
 
 #### Phase 2 — Pilot: Node 26 runtime and in-house style packages
@@ -123,7 +125,7 @@ Modules: Site/Gmf.Marush.Care.App/src/styles, Deployment/Templates/build.yaml, S
 Scale: S
 Risk: Medium. (1) The IIS hosts' Node version is not under pipeline control (DELTA-002): install Node 26 on test first, then on production, and record `node -v` in the deploy log. (2) stylelint 18 renames rules and silently drops smacss ordering (DELTA-012): rename the 5 disable directives; property order is a decision in §7.
 Entry criteria:
-- [ ] Phase 1 exit criteria all ticked
+- [x] Phase 1 exit criteria all ticked
 - [x] Pilot unit named: `@typhoon41/stylelint-config` 1.2.0 + `@typhoon41/scss-solutions` 0.2.4
 - [x] Node 26 is installed on the test IIS host (confirmed by `node -v` on the host)
   Note: confirmed by the owner on 2026-12-04.
@@ -132,8 +134,8 @@ Exit criteria:
   Note: CLAUDE.md was renamed to AGENTS.md at the owner's request (2026-11-30); this criterion now applies to AGENTS.md.
 - [x] `npm run lint:ci` passes with stylelint-config 1.2.0; the compiled breakpoint CSS (`body::before` content mobile/tablet/desktop) is byte-identical to the baseline
   Note: the whole production browser output (246 files, every locale) is byte-identical, not only the breakpoint rules.
-- [ ] The Phase 1 suite and the SSR smoke pass on Node 26 against the test environment
-  Note: passing locally on Node 26.13.1 (87 API, 136 unit, the 216-case SSR check). Tick after the first pipeline run and test deploy of this change.
+- [x] The Phase 1 suite and the SSR smoke pass on Node 26 against the test environment
+  Note: passing locally on Node 26.13.1, and in run 442 on Node 26.x: the suite in the build stage, then Deploy to Test and its smoke test.
 - [x] The pilot playbook for the uplift is written, and this brief is regenerated if the pilot changed any assumption
   Note: `PLAYBOOK.md`. The pilot changed no assumption: it found only DELTA-018 (one needless disable comment), so the brief is not regenerated.
 
@@ -143,12 +145,14 @@ Modules: dom:D1, dom:D2, dom:D3, dom:D4, dom:D5, dom:D6
 Scale: M
 Risk: Low to medium. (1) The control-flow migration touches 19 components (DELTA-009): it is mechanical, so review the diff and delete the blank lines. (2) TS stays 5.9 (`@angular/build` 21 peers `<6.0`): do not bump TS early.
 Entry criteria:
-- [ ] Phase 2 exit criteria all ticked
-- [ ] First slice named: `ng update @angular/core@21 @angular/cli@21` on a branch, with `@angular/ssr`/`build` matched
+- [x] Phase 2 exit criteria all ticked
+- [x] First slice named: `ng update @angular/core@21 @angular/cli@21` on a branch, with `@angular/ssr`/`build` matched
 Exit criteria:
-- [ ] All `@angular/*` packages are on 21.2.x and TypeScript is still ~5.9
+- [x] All `@angular/*` packages are on 21.2.x and TypeScript is still ~5.9
+  Note: framework 21.2.27, build/cli/ssr 21.2.32, vitest 4.1.12 (DELTA-019).
 - [ ] `npm run build -- --configuration=production` and `npm run lint:ci` pass in CI
-- [ ] The Phase 1 suite and the SSR smoke match `BASELINE.md` with zero differences
+- [x] The Phase 1 suite and the SSR smoke match `BASELINE.md` with zero differences
+  Note: locally on Node 26.13.1: 136/136 unit, the 216-case SSR check, 87/87 API, `lint:ci` 0 errors.
 - [ ] Deployed to the test environment and spot-checked in a browser (booking form, admin calendar, client list)
 
 #### Phase 4 — Coordinated cut: Angular 22, TypeScript 6, SSR config, in-house lint 1.2.0
