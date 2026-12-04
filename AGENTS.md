@@ -92,7 +92,7 @@ Testing rules that aren't Marush-specific live in the project skills `testing` (
 ## Local Development Setup
 
 1. .NET 10.0 SDK
-2. Node.js 22.20.0
+2. Node.js 26 (LTS)
 3. Docker Desktop, running
 4. Aspire CLI 17 on `PATH` (`irm https://aspire.dev/install.ps1 | iex`). The host builds against the CLI's bundle (ASPIRE013), and CI builds `MarushCare.Ci.slnf`, which leaves the host out.
 5. `dotnet tool install --global dotnet-ef` (only to author migrations)
