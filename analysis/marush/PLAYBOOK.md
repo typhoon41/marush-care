@@ -21,6 +21,15 @@ The proven recipe from the Phase 2 pilot (2026-12-04, branch `modernize/phase-2-
 6. **Optional, to tell new findings from old:** `npx stylelint "src/**/*.scss" --report-needless-disables`, and the same with the previous config installed in a scratch folder (`--config <scratch>/old.json --config-basedir <scratch>`). Only the difference was caused by the bump.
 7. **Commit one logical change per commit**, then tick the brief's criteria with a `Note:` and record any new delta in `DELTA_CATALOG.md`.
 
+## Recipe for an Angular major (Phase 3, Angular 20 → 21)
+
+1. Branch from `main` with a clean tree and `npm ci`. `ng update` refuses a dirty tree.
+2. `NG_CLI_ANALYTICS=false npx ng update @angular/core@<n> @angular/cli@<n>` from the app folder. It installs a temporary CLI, rewrites `package.json`, reinstalls and runs the migrations. It takes over 10 minutes here, so run it in the background. It also bumps peers it knows (Vitest 3 → 4 for Angular 21).
+3. Commit its output untouched (`build(deps): upgrade angular to <n> with ng update`), so the review sees exactly what the tool did.
+4. Clean up only what the migration left in the files it touched. For v21 that is the blank first line where `CommonModule` was removed (19 files). Six other files already started with a blank line; leave them.
+5. Run `npm run lint:ci`, `npx ng test --watch=false`, `npm run build -- --configuration=production`, `npm run test:ssr` and the API tests. They must match `BASELINE.md` exactly.
+6. The optional migrations `ng update` lists (`use-application-builder`, `router-current-navigation`) aren't needed: the app already uses the application builder and never calls `getCurrentNavigation`.
+
 ## Errors met and their fixes
 
 | Error | Cause | Fix |

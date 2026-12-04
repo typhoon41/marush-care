@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, effect, ElementRef, input, model, output, viewChild
 } from '@angular/core';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
@@ -6,7 +5,7 @@ import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-even
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-expansion-panel',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './expansion-panel.html',
   styleUrl: './expansion-panel.scss',
   host: { class: 'row' }

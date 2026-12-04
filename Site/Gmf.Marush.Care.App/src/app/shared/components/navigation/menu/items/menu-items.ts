@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { isAction, OptionalKeyboardEvent } from '@shared/functions/keyboard-event';
@@ -9,7 +8,7 @@ import { Authentication } from '@shared/services/authentication';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-menu-items',
-  imports: [CommonModule, RouterModule, RouteTranslator],
+  imports: [RouterModule, RouteTranslator],
   templateUrl: './menu-items.html',
   styleUrl: './menu-items.scss',
   host: {

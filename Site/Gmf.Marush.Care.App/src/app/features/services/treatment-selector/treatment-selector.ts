@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, effect, ElementRef,
   inject, Injector, input, runInInjectionContext, signal, viewChild, viewChildren } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
@@ -11,7 +10,7 @@ import { RouteTranslator } from '@shared/pipes/routing-translator';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-services-treatment-selector',
-  imports: [CommonModule, RouterModule, ExpansionPanel],
+  imports: [RouterModule, ExpansionPanel],
   templateUrl: './treatment-selector.html',
   styleUrl: './treatment-selector.scss'
 })

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLinkActive, RouterModule } from '@angular/router';
 import { environment } from '@env';
@@ -14,8 +13,7 @@ import { MenuItems } from './items/menu-items';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-menu',
-  imports: [CommonModule, RouterModule, LanguageSelector,
-    HamburgerButton, MobileMenu, MenuItems, RouteTranslator],
+  imports: [RouterModule, LanguageSelector, HamburgerButton, MobileMenu, MenuItems, RouteTranslator],
   templateUrl: './menu.html',
   styleUrl: './menu.scss'
 })

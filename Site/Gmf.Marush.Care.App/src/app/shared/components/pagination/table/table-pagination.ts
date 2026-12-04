@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { PaginationButtons } from './buttons';
 import { PaginatedResponse, TableMetadata } from './table-metadata';
@@ -6,7 +5,7 @@ import { PaginatedResponse, TableMetadata } from './table-metadata';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-table-pagination',
-    imports: [CommonModule, PaginationButtons],
+    imports: [PaginationButtons],
     templateUrl: './table-pagination.html',
     styleUrl: './table-pagination.scss'
 })

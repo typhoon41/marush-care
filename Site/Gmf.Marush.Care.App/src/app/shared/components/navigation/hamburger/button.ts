@@ -1,11 +1,10 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, model, OnInit, output } from '@angular/core';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-hamburger-button',
-    imports: [CommonModule],
+    imports: [],
     templateUrl: './button.html',
     styleUrl: './button.scss'
 })
