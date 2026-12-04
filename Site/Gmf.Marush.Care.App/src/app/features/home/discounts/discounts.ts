@@ -1,4 +1,3 @@
-
 import { afterNextRender, ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
 import { Subscription, interval } from 'rxjs';
 import { currentDiscounts } from '../page-metadata.model';

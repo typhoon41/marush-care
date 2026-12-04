@@ -1,4 +1,3 @@
-
 import { Component, ChangeDetectionStrategy, input } from '@angular/core';
 import { PaginationButtons } from './buttons';
 import { PaginatedResponse, TableMetadata } from './table-metadata';

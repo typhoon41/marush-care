@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { environment } from '@env';

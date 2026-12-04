@@ -1,5 +1,4 @@
 
-
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { BasePage } from '@shared/components/page/base/base-page';
 import marushDetails from '@shared/models/marush-details';

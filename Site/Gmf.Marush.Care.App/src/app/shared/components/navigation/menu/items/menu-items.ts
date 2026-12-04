@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { isAction, OptionalKeyboardEvent } from '@shared/functions/keyboard-event';

@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, input, output, viewChildren } from '@angular/core';
 import { ExpansionPanel } from '@shared/components/expansion-panel/expansion-panel';
 import { CheckBox } from '@shared/components/forms/checkbox/checkbox';

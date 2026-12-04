@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
 import { environment } from '@env';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';

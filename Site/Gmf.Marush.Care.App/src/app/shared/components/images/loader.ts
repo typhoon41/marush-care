@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
 
 @Component({
