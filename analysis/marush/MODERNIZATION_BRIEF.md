@@ -60,7 +60,7 @@ C4Container
 | `@typhoon41/eslint-config-angular` 1.1.1, `stylelint-config` 1.1.2, `scss-solutions` 0.2.1 | 1.2.0, 1.2.0, 0.2.4 | DELTA-011, -012, -013 |
 | No test harness | SSR smoke characterization plus API contract tests; optional Vitest `@angular/build:unit-test` | DELTA-014 |
 | .NET 10 API, Services, Domain, Infrastructure, `Packages/Gmf.*` (D7–D10) | Unchanged on .NET 10. Only the security fixes (SEC-001, SEC-002) and the five known-bug fixes touch it. | DELTA-017: no version bump |
-| Azure Pipelines, web.config, Aspire host (D11) | `NodeVersion` 26 pin; CLAUDE.md Node note updated | DELTA-001 |
+| Azure Pipelines, web.config, Aspire host (D11) | `NodeVersion` 26 pin; AGENTS.md Node note updated | DELTA-001 |
 
 ### Target versions
 
@@ -112,9 +112,10 @@ Entry criteria:
 - [x] The RULE-030 / SEC-001 conflict is decided (§7) and `RULE_REVIEWS.json` updated
 - [ ] First slice named: the SSR smoke for the `sr` locale home route (`/sr/početna`)
 Exit criteria:
-- [ ] `analysis/marush/BASELINE.md` records, for every route in sr/en/ru: the status, `<html lang>`, title and meta, and the first localized heading. Each is recorded with the production Host and with the localhost Host, against Angular 20.3.
-- [ ] Each Behavior Contract rule in §5 has at least one characterization or contract test that passes on the current code
+- [x] `analysis/marush/BASELINE.md` records, for every route in sr/en/ru: the status, `<html lang>`, title and meta, and the first localized heading. Each is recorded with the production Host and with the localhost Host, against Angular 20.3.
+- [x] Each Behavior Contract rule in §5 has at least one characterization or contract test that passes on the current code
 - [ ] The test suite runs in CI (`Deployment/Templates/build.yaml`) and fails the build on a regression
+  Note: steps added (commit `80c7764`); tick after the first pipeline run on this change. RULE-030 Production path and RULE-056 SQL cascade are not testable here (see `BASELINE.md`).
 
 #### Phase 2 — Pilot: Node 26 runtime and in-house style packages
 Command: /code-modernization:modernize-uplift
@@ -127,6 +128,7 @@ Entry criteria:
 - [ ] Node 26 is installed on the test IIS host (confirmed by `node -v` on the host)
 Exit criteria:
 - [ ] `NodeVersion: 26.x` in `Deployment/Templates/build.yaml`; `@types/node` on 26.x; CLAUDE.md's Node requirement updated
+  Note: CLAUDE.md was renamed to AGENTS.md at the owner's request (2026-11-30); this criterion now applies to AGENTS.md.
 - [ ] `npm run lint:ci` passes with stylelint-config 1.2.0; the compiled breakpoint CSS (`body::before` content mobile/tablet/desktop) is byte-identical to the baseline
 - [ ] The Phase 1 suite and the SSR smoke pass on Node 26 against the test environment
 - [ ] The pilot playbook for the uplift is written, and this brief is regenerated if the pilot changed any assumption
@@ -149,7 +151,7 @@ Exit criteria:
 Command: /code-modernization:modernize-uplift
 Modules: dom:D1, dom:D2, dom:D3, dom:D4, dom:D5, dom:D6
 Scale: L
-Risk: High. (1) A wrong host allowlist turns every page into a 400 (DELTA-005): verify which Host ARR forwards before the cut, keep `security.allowedHosts` in `angular.json`, and gate the test deploy on the SSR smoke. (2) Two behavior-silent migrations (DELTA-007 single vs double change events; DELTA-008 null vs undefined) plus 107 new lint errors (DELTA-011): review each migrated file, cover type-selector and the hamburger button with characterization tests in Phase 1, and treat lint fixes as no-behavior-change refactors.
+Risk: High. (1) A wrong host allowlist turns every page into a 400 (DELTA-005): verify which Host ARR forwards before the cut, keep `security.allowedHosts` in `angular.json`, and gate the test deploy on the SSR smoke. (2) Two behavior-silent migrations (DELTA-007: per-action events stay at one, but the hamburger button's initial `false` emission that `menu.html` relies on may disappear; DELTA-008 null vs undefined) plus 107 new lint errors (DELTA-011): review each migrated file, cover type-selector and the hamburger button with characterization tests in Phase 1, and treat lint fixes as no-behavior-change refactors.
 Entry criteria:
 - [ ] Phase 3 exit criteria all ticked
 - [ ] Node 26 is installed on the production IIS host
@@ -275,7 +277,7 @@ The SSR outputs in `BASELINE.md` are also part of the contract: status, lang, ti
 - [x] **In-house lint 1.2.0:** fix all 107 violations; no config tuning.
 - [x] **stylelint-config 1.2.0 drops smacss property ordering:** acceptable.
 - [x] **Test harness scope:** SSR smoke + API contract tests + Vitest unit tests through `@angular/build:unit-test`. Remove the stale esproj `JavaScriptTestFramework=Jest`.
-- [x] **v22 migration output:** accept it, including the change event firing once instead of twice (DELTA-007, an accepted difference). Clean the generated code up to project conventions in the Phase 4 cut.
+- [x] **v22 migration output:** accept it, including DELTA-007. The Phase 1 specs showed one event per action today, not two; the initial hamburger emission must be kept or `menu.html` adjusted.. Clean the generated code up to project conventions in the Phase 4 cut.
 - [x] **RULE-006:** store true UTC instants everywhere, converted with an explicit Europe/Belgrade zone. Migrate the existing entry rows with a reversible EF migration, after a database backup.
 - [x] **RULE-019:** the last online start is 20:00 on the server, matching the form.
 - [x] **RULE-021:** anchor the server phone regex to `^(?:06\d{7,8}|\+\d{10,13})$`.

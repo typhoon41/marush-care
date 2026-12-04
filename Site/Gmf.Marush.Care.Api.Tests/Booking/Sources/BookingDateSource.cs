@@ -1,0 +1,36 @@
+﻿using System.Net;
+
+namespace Gmf.Marush.Care.Api.Tests.Booking.Sources;
+
+/// <summary>Days are relative to the server clock; the display name stays stable while the dates move with it.</summary>
+public static class BookingDateSource
+{
+    public static IEnumerable<TestCaseData> Cases =>
+    [
+        Row(new BookingDateData(Day: "today", Date: BookingWindow.Today, Expected: AnswerFor(BookingWindow.Today))),
+        Row(new BookingDateData(Day: "same day next month", Date: BookingWindow.LastDay, Expected: AnswerFor(BookingWindow.LastDay))),
+        Row(new BookingDateData(Day: "first weekday after the window", Date: FirstWeekdayAfter(BookingWindow.LastDay), Expected: HttpStatusCode.BadRequest)),
+        Row(new BookingDateData(Day: "yesterday", Date: BookingWindow.Today.AddDays(-1), Expected: HttpStatusCode.BadRequest)),
+        Row(new BookingDateData(Day: "next Saturday", Date: BookingWindow.Next(DayOfWeek.Saturday), Expected: HttpStatusCode.BadRequest)),
+        Row(new BookingDateData(Day: "next Sunday", Date: BookingWindow.Next(DayOfWeek.Sunday), Expected: HttpStatusCode.BadRequest)),
+        Row(new BookingDateData(Day: "first weekday", Date: BookingWindow.Weekday(1), Expected: HttpStatusCode.OK))
+    ];
+
+    private static TestCaseData Row(BookingDateData data) => new TestCaseData(data).SetArgDisplayNames(data.Day);
+
+    private static HttpStatusCode AnswerFor(DateOnly date) =>
+        date >= BookingWindow.Today && date <= BookingWindow.LastDay && BookingWindow.IsWeekday(date)
+            ? HttpStatusCode.OK
+            : HttpStatusCode.BadRequest;
+
+    private static DateOnly FirstWeekdayAfter(DateOnly date)
+    {
+        var next = date.AddDays(1);
+        while (!BookingWindow.IsWeekday(next))
+        {
+            next = next.AddDays(1);
+        }
+
+        return next;
+    }
+}

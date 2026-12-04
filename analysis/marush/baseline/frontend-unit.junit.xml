@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="136" failures="0" errors="0" time="3.0294422">
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-appointment-page.spec.js" timestamp="2026-12-02T19:13:51.227Z" hostname="MAHINA" tests="5" failures="0" errors="0" skipped="0" time="0.5545186">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-appointment-page.spec.js" name="AppointmentPage booking total &gt; totals +0 for &apos;nothing&apos;" time="0.3168653">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-appointment-page.spec.js" name="AppointmentPage booking total &gt; totals 10000 for &apos;Klasičan higijenski tretman (3,500) a…&apos;" time="0.0691972">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-appointment-page.spec.js" name="AppointmentPage booking total &gt; totals 13000 for &apos;Dermapen ticked twice, which is not b…&apos;" time="0.0622213">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-appointment-page.spec.js" name="AppointmentPage booking total &gt; drops the price of an unticked treatment" time="0.0559354">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-appointment-page.spec.js" name="AppointmentPage booking total &gt; drops the price of a removed treatment" time="0.0475004">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-button.spec.js" timestamp="2026-12-02T19:13:51.232Z" hostname="MAHINA" tests="6" failures="0" errors="0" skipped="0" time="0.295545">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-button.spec.js" name="HamburgerButton &gt; exposes one collapsedChange output, the explicit one shadowing the model change output" time="0.0066606">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-button.spec.js" name="HamburgerButton &gt; fires both the model and the explicit output on one click" time="0.1458887">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-button.spec.js" name="HamburgerButton &gt; offers &quot;&apos;Otvori meni&apos;&quot; after +0 clicks, telling the parent once per change" time="0.0390105">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-button.spec.js" name="HamburgerButton &gt; offers &quot;&apos;Zatvori meni&apos;&quot; after 1 clicks, telling the parent once per change" time="0.0213655">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-button.spec.js" name="HamburgerButton &gt; offers &quot;&apos;Otvori meni&apos;&quot; after 2 clicks, telling the parent once per change" time="0.0607046">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-button.spec.js" name="HamburgerButton &gt; opens on Enter, preventing its default, and ignores other keys" time="0.018839">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" timestamp="2026-12-02T19:13:51.235Z" hostname="MAHINA" tests="17" failures="0" errors="0" skipped="0" time="0.0969575">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; moves &apos;Sunday 2026-11-29&apos; back to Monday &apos;2026-11-23&apos;" time="0.0057657">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; moves &apos;Monday 2026-11-23&apos; back to Monday &apos;2026-11-23&apos;" time="0.0009849">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; moves &apos;Tuesday 2026-11-24&apos; back to Monday &apos;2026-11-23&apos;" time="0.0007894">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; moves &apos;Saturday 2026-11-28 23:59&apos; back to Monday &apos;2026-11-23&apos;" time="0.0007635">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; moves &apos;Tuesday 2026-12-01&apos; back to Monday &apos;2026-11-30&apos;" time="0.0009287">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; moves &apos;Friday 2027-01-01&apos; back to Monday &apos;2026-12-28&apos;" time="0.000733">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; formats an ISO date in the Serbian form without zero padding" time="0.0016992">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; reads the Serbian &apos;5.3.2026.&apos; as &apos;2026-03-05&apos;" time="0.0008227">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; reads the Serbian &apos;25.12.2026&apos; as &apos;2026-12-25&apos;" time="0.0006517">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; builds from a local Date and back to local midnight" time="0.002285">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; adds 1 day to &apos;2026-11-30&apos;, giving &apos;2026-12-01&apos;" time="0.0008954">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; adds -1 day to &apos;2026-03-01&apos;, giving &apos;2026-02-28&apos;" time="0.0005894">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; adds 1 day to &apos;2028-02-28&apos;, giving &apos;2028-02-29&apos;" time="0.0005972">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; compares 2026-11-27 with &apos;one second after its midnight&apos; as before: true" time="0.0007311">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; compares 2026-11-27 with &apos;its own midnight&apos; as before: false" time="0.0005693">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; compares 2026-11-27 with &apos;the evening before&apos; as before: false" time="0.0006359">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-date.spec.js" name="CalendarDate &gt; formats with the sr-Latn-RS locale" time="0.0738201">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" timestamp="2026-12-02T19:13:51.241Z" hostname="MAHINA" tests="28" failures="0" errors="0" skipped="0" time="0.0264312">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; counts 44 quarter-hour slots between 11:00 and 22:00" time="0.0062616">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; starts slot +0 at &apos;11:00&apos;" time="0.0013922">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; starts slot 10 at &apos;13:30&apos;" time="0.0007319">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; starts slot 43 at &apos;21:45&apos;" time="0.0008335">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; starts slot 44 at &apos;22:00&apos;" time="0.0009232">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; starts slot -1 at &apos;10:45&apos;" time="0.0006727">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; maps &apos;11:00&apos; to slot +0, flooring to the quarter hour" time="0.0008744">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; maps &apos;13:40&apos; to slot 10, flooring to the quarter hour" time="0.0007004">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; maps &apos;22:00&apos; to slot 44, flooring to the quarter hour" time="0.0008067">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; maps &apos;23:00&apos; to slot 48, flooring to the quarter hour" time="0.0006696">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; maps &apos;10:00&apos; to slot -4, flooring to the quarter hour" time="0.000517">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; maps &apos;&apos; to slot NaN, flooring to the quarter hour" time="0.0003324">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; clamps slot 48 to 44" time="0.0004813">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; clamps slot -4 to +0" time="0.0003648">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; clamps slot 10 to 10" time="0.0003583">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; clamps slot NaN to NaN" time="0.0004126">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; describes slot +0 with its label and hour end" time="0.0006612">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; describes slot 1 with its label and hour end" time="0.0005173">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; describes slot 3 with its label and hour end" time="0.0005046">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; describes slot 43 with its label and hour end" time="0.0005263">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; labels only the 11 full hours" time="0.0005132">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; offers 44 &apos;starts&apos; from &apos;11:00&apos; to &apos;21:45&apos;" time="0.0007051">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; offers 44 &apos;ends&apos; from &apos;11:15&apos; to &apos;22:00&apos;" time="0.0004884">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; finds the grid option for &apos;22:00&apos; only on an exact quarter-hour boundary" time="0.0006952">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; finds the grid option for &apos;11:00&apos; only on an exact quarter-hour boundary" time="0.0004752">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; finds the grid option for &apos;22:15&apos; only on an exact quarter-hour boundary" time="0.0004916">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; finds the grid option for &apos;14:10&apos; only on an exact quarter-hour boundary" time="0.0003847">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-calendar-time-slots.spec.js" name="CalendarTimeSlots &gt; finds the grid option for undefined only on an exact quarter-hour boundary" time="0.0002788">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-date-picker.spec.js" timestamp="2026-12-02T19:13:51.249Z" hostname="MAHINA" tests="6" failures="0" errors="0" skipped="0" time="1.0444318">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-date-picker.spec.js" name="DatePicker &gt; enables only weekdays from today to the end of the current month view" time="0.3499045">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-date-picker.spec.js" name="DatePicker &gt; stops at the same day next month" time="0.1632541">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-date-picker.spec.js" name="DatePicker &gt; clamps the last day to the end of a shorter next month (Jan 31 to Feb 28)" time="0.1176404">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-date-picker.spec.js" name="DatePicker &gt; writes the clicked day to the control in the Serbian format" time="0.2195956">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-date-picker.spec.js" name="DatePicker &gt; ignores a click on a disabled Saturday" time="0.1237829">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-date-picker.spec.js" name="DatePicker &gt; lifts every limit when a start date is given (admin use)" time="0.0668892">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-formatter.spec.js" timestamp="2026-12-02T19:13:51.252Z" hostname="MAHINA" tests="6" failures="0" errors="0" skipped="0" time="0.0384358">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-formatter.spec.js" name="formatMoney &gt; shows 12500 as &apos;12.500&apos;: &quot;.&quot; groups, whole dinars, sr-RS" time="0.0326831">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-formatter.spec.js" name="formatMoney &gt; shows 1500 as &apos;1.500&apos;: &quot;.&quot; groups, whole dinars, sr-RS" time="0.0008062">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-formatter.spec.js" name="formatMoney &gt; shows 999 as &apos;999&apos;: &quot;.&quot; groups, whole dinars, sr-RS" time="0.0004485">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-formatter.spec.js" name="formatMoney &gt; shows 1234567.6 as &apos;1.234.568&apos;: &quot;.&quot; groups, whole dinars, sr-RS" time="0.0005185">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-formatter.spec.js" name="formatMoney &gt; shows +0 as &apos;0&apos;: &quot;.&quot; groups, whole dinars, sr-RS" time="0.0006046">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-formatter.spec.js" name="formatMoney &gt; shows -1500 as &apos;-1.500&apos;: &quot;.&quot; groups, whole dinars, sr-RS" time="0.0007711">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" timestamp="2026-12-02T19:13:51.254Z" hostname="MAHINA" tests="10" failures="0" errors="0" skipped="0" time="0.2157906">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; starts at 6000 for a treatment total of 6000" time="0.1093647">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; starts at null for a treatment total of +0" time="0.0138805">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; stays empty right after the admin clears the field" time="0.0095284">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; holds 18500 after the total changes to 18500 when money is &apos;untouched&apos;" time="0.0136966">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; holds null after the total changes to +0 when money is &apos;untouched&apos;" time="0.0140083">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; holds 11000 after the total changes to 18500 when money is &apos;typed&apos;" time="0.0096832">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; holds 20000 after the total changes to 20000 when money is &apos;typed and cleared&apos;" time="0.0091431">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; shows 9000 after the total changes to 18500 for an entry with &apos;an amount differing from the total&apos;" time="0.011187">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; shows 18500 after the total changes to 18500 for an entry with &apos;an amount equal to the total&apos;" time="0.0092928">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money-synchronization.spec.js" name="MoneySynchronization &gt; shows 6000 after the total changes to 6000 for an entry with &apos;no amount&apos;" time="0.0127131">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" timestamp="2026-12-02T19:13:51.257Z" hostname="MAHINA" tests="10" failures="0" errors="0" skipped="0" time="0.0130025">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows 12500 as &apos;12.500&apos;" time="0.0051139">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows 3500 as &apos;3.500&apos;" time="0.0008563">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows 1234567 as &apos;1.234.567&apos;" time="0.0006673">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows 999 as &apos;999&apos;" time="0.0005815">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows &apos;12500&apos; as &apos;12.500&apos;" time="0.0006294">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows +0 as &apos;&apos;" time="0.0005287">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows &apos;&apos; as &apos;&apos;" time="0.0005773">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows 1234.5 as &apos;1.234.5&apos;" time="0.0002997">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows -12500 as &apos;-12.500&apos;" time="0.0004525">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-money.spec.js" name="Money pipe &gt; shows &apos;3.500 - 4.000&apos; as &apos;3.500 - 4.000&apos;" time="0.0004398">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" timestamp="2026-12-02T19:13:51.260Z" hostname="MAHINA" tests="16" failures="0" errors="0" skipped="0" time="0.0243373">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; accepts &apos;064123456&apos;: &apos;06 followed by 7 digits&apos;" time="0.008245">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; accepts &apos;0641234567&apos;: &apos;06 followed by 8 digits&apos;" time="0.0012404">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; accepts &apos;+1234567890&apos;: &apos;+ followed by 10 digits&apos;" time="0.0010244">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; accepts &apos;+381641234567&apos;: &apos;+ followed by 12 digits&apos;" time="0.0010746">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; accepts &apos;+1234567890123&apos;: &apos;+ followed by 13 digits&apos;" time="0.001212">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; accepts &apos;&apos;: &apos;empty, left to the required validator&apos;" time="0.0008755">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;06412345&apos;: &apos;06 with 6 digits&apos;" time="0.0008448">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;06412345678&apos;: &apos;06 with 9 digits&apos;" time="0.0007002">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;0123&apos;: &apos;not starting with 06&apos;" time="0.0009233">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;0111234567&apos;: &apos;not starting with 06&apos;" time="0.0009822">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;+123456789&apos;: &apos;+ with 9 digits&apos;" time="0.0008476">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;+12345678901234&apos;: &apos;+ with 14 digits&apos;" time="0.0005859">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;0641234567abc&apos;: &apos;trailing text, anchored at the end&apos;" time="0.0005808">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;abc+38164123456&apos;: &apos;leading text, anchored at the start&apos;" time="0.000539">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;064 123 4567&apos;: &apos;spaces&apos;" time="0.0005747">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-request.spec.js" name="Booking phone pattern &gt; rejects &apos;+381 64 1234567&apos;: &apos;spaces&apos;" time="0.0005317">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" timestamp="2026-12-02T19:13:51.265Z" hostname="MAHINA" tests="11" failures="0" errors="0" skipped="0" time="0.0250491">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; &apos;18:00&apos;-&apos;22:00&apos; &apos;fits slots 28..44 with a 16-slot span…&apos;" time="0.0093101">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; &apos;17:45&apos;-&apos;22:00&apos; &apos;exceeds the 16-slot maximum&apos;" time="0.0014633">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; &apos;18:00&apos;-&apos;22:15&apos; &apos;is not flagged because the end clamps…&apos;" time="0.0025568">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; &apos;14:10&apos;-&apos;15:10&apos; &apos;is not flagged although it is off the…&apos;" time="0.0013113">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; &apos;12:00&apos;-&apos;12:00&apos; &apos;is a zero-length order violation draw…&apos;" time="0.0011552">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; &apos;13:00&apos;-&apos;12:00&apos; &apos;is a reversed order violation drawn o…&apos;" time="0.0008673">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; &apos;09:00&apos;-&apos;23:30&apos; &apos;clamps to the grid edges outside open…&apos;" time="0.0008656">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; treats a missing time as incomplete, with NaN slots and no violation" time="0.0011131">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; builds 12:00-13:00 from slot indexes 4 and 8" time="0.0012082">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; compares with 12:00-&apos;13:00&apos; by start and end time as equal: true" time="0.0008805">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-time-interval.spec.js" name="TimeInterval &gt; compares with 12:00-&apos;13:15&apos; by start and end time as equal: false" time="0.0005913">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" timestamp="2026-12-02T19:13:51.268Z" hostname="MAHINA" tests="9" failures="0" errors="0" skipped="0" time="0.1678614">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; counts a treatment missing from the catalog as price 0 and duration 0" time="0.0749779">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; totals 12500 for &apos;PRX T33 piling and Dermapen&apos;" time="0.0115156">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; totals 10000 for &apos;Klasičan higijenski tretman and Derma…&apos;" time="0.0263085">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; totals +0 for &apos;nothing&apos;" time="0.0067382">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; ignores selecting the same name twice" time="0.0081423">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; recomputes the total after a removal" time="0.0079912">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; replaces the selection and its total on a reset" time="0.0067278">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; clears the search query after each selection" time="0.0066921">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-treatment-selection.spec.js" name="TreatmentSelection &gt; leaves already selected treatments out of the search results" time="0.0100675">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" timestamp="2026-12-02T19:13:51.271Z" hostname="MAHINA" tests="7" failures="0" errors="0" skipped="0" time="0.4779739">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" name="TypeSelector &gt; renders the four service groups in catalog order" time="0.259831">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" name="TypeSelector &gt; exposes one selectedServiceChange output, the explicit one shadowing the model change output" time="0.0021001">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" name="TypeSelector &gt; fires both the model and the explicit output on one click" time="0.039291">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" name="TypeSelector &gt; selects &quot;&apos;&apos;&quot; after +0 clicks on the first group, telling the parent once per change" time="0.0283309">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" name="TypeSelector &gt; selects &quot;&apos;face&apos;&quot; after 1 clicks on the first group, telling the parent once per change" time="0.0526325">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" name="TypeSelector &gt; selects &quot;&apos;&apos;&quot; after 2 clicks on the first group, telling the parent once per change" time="0.0498336">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-type-selector.spec.js" name="TypeSelector &gt; selects on Enter or Space and ignores other keys" time="0.0429831">
+        </testcase>
+    </testsuite>
+    <testsuite name="dist/test-out/20261202T191302227Z-dabb45e0/spec-working-week.spec.js" timestamp="2026-12-02T19:13:51.274Z" hostname="MAHINA" tests="5" failures="0" errors="0" skipped="0" time="0.0491075">
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-working-week.spec.js" name="WorkingWeek &gt; starts the week containing Sunday 2026-11-29 on Monday 2026-11-23 and ends it on Saturday" time="0.0066028">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-working-week.spec.js" name="WorkingWeek &gt; lists six working days, Monday to Saturday, out of seven" time="0.0018544">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-working-week.spec.js" name="WorkingWeek &gt; moves seven days for the previous and next week" time="0.0013717">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-working-week.spec.js" name="WorkingWeek &gt; labels the week &apos;of Wednesday 2026-11-25&apos; as &apos;23. nov – 28. nov&apos; in sr-Latn-RS short dates" time="0.0347922">
+        </testcase>
+        <testcase classname="dist/test-out/20261202T191302227Z-dabb45e0/spec-working-week.spec.js" name="WorkingWeek &gt; labels the week &apos;crossing into 2027&apos; as &apos;28. dec – 2. jan&apos; in sr-Latn-RS short dates" time="0.0015962">
+        </testcase>
+    </testsuite>
+</testsuites>

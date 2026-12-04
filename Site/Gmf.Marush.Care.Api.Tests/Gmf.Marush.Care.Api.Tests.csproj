@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <!-- SwaggerExtensions loads "<entry assembly>.xml" outside Production; under test the entry assembly is this one. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="NUnit" />
+        <PackageReference Include="NUnit3TestAdapter" />
+        <PackageReference Include="NUnit.Analyzers">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="NUnit.Framework" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Gmf.Marush.Care.Api\Gmf.Marush.Care.Api.csproj" />
+    </ItemGroup>
+    <!-- Under VSTest the entry assembly is testhost, so SwaggerExtensions looks for testhost.xml. -->
+    <Target Name="CopyDocumentationForTestHost" AfterTargets="Build">
+        <Copy SourceFiles="$(OutDir)$(AssemblyName).xml" DestinationFiles="$(OutDir)testhost.xml" SkipUnchangedFiles="true" />
+    </Target>
+    <ItemGroup>
+        <Content Include="appsettings.Test.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+</Project>

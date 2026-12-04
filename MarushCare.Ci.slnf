@@ -6,6 +6,7 @@
       "Packages\\Gmf.Mail.Common\\Gmf.Mail.Common.csproj",
       "Packages\\Gmf.Net.Core.Common\\Gmf.Net.Core.Common.csproj",
       "Site\\Gmf.Marush.Care.Api\\Gmf.Marush.Care.Api.csproj",
+      "Site\\Gmf.Marush.Care.Api.Tests\\Gmf.Marush.Care.Api.Tests.csproj",
       "Site\\Gmf.Marush.Care.App\\Gmf.Marush.Care.App.esproj",
       "Site\\Gmf.Marush.Care.Domain\\Gmf.Marush.Care.Domain.csproj",
       "Site\\Gmf.Marush.Care.Infrastructure\\Gmf.Marush.Care.Infrastructure.csproj",

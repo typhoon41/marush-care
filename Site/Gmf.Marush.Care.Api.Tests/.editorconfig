@@ -1,0 +1,5 @@
+root = false
+
+[*.{cs,csx,vb,vbx}]
+# NUnit discovers only public test fixtures.
+dotnet_diagnostic.CA1515.severity = none # CA1515: Consider making public types internal

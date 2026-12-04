@@ -1,0 +1,84 @@
+import { type IncomingMessage, type OutgoingHttpHeaders, request } from 'node:http';
+import type { PageFacts } from './page-facts.ts';
+import type { RouteRequest } from './route-request.ts';
+
+// One request to the running server and the SEO-relevant facts of its answer.
+export class PageSnapshot {
+    static readonly requestTimeout = 30000;
+
+    static readonly capture = (port: number, { host, path, acceptLanguage }: RouteRequest): Promise<PageFacts> =>
+        new Promise((resolve, reject) => {
+            const headers: OutgoingHttpHeaders = { host };
+            if (acceptLanguage) {
+                headers['accept-language'] = acceptLanguage;
+            }
+            const call = request({ host: '127.0.0.1', port, path: encodeURI(path), headers, timeout: PageSnapshot.requestTimeout },
+                response => {
+                    const chunks: Buffer[] = [];
+                    response.on('data', (chunk: Buffer) => chunks.push(chunk));
+                    response.on('end', () => resolve(PageSnapshot.of(response, Buffer.concat(chunks).toString('utf8'))));
+                    response.on('error', reject);
+                });
+            call.on('timeout', () => call.destroy(new Error(`${host} ${path} timed out`)));
+            call.on('error', reject);
+            call.end();
+        });
+
+    private static readonly of = (response: IncomingMessage, body: string): PageFacts => {
+        const contentType = response.headers['content-type'] ?? null;
+        const html = /html/u.test(contentType ?? '');
+        return {
+            status: response.statusCode,
+            location: PageSnapshot.decodedLocation(response.headers.location),
+            contentType,
+            lang: html ? PageSnapshot.attribute(/<html\b[^>]*>/u, 'lang', body) : null,
+            title: html ? PageSnapshot.text(/<title[^>]*>([\s\S]*?)<\/title>/u, body) : null,
+            description: html ? PageSnapshot.tagAttribute('meta', { name: 'description' }, 'content', body) : null,
+            canonical: html ? PageSnapshot.tagAttribute('link', { rel: 'canonical' }, 'href', body) : null,
+            h1: html ? PageSnapshot.text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u, body) : null,
+            serverContext: html ? PageSnapshot.attribute(/<[a-z-]+\b[^>]*\bng-server-context="[^"]*"[^>]*>/u, 'ng-server-context', body) : null,
+            serverRendered: body.includes('ng-server-context="ssr"')
+        };
+    };
+
+    private static readonly decodedLocation = (location: string | undefined): string | null => {
+        if (!location) {
+            return null;
+        }
+        try {
+            return decodeURI(location);
+        } catch {
+            // A Location the server did not percent-encode validly is recorded as sent.
+            return location;
+        }
+    };
+
+    private static readonly attribute = (tagPattern: RegExp, name: string, body: string): string | null => {
+        const tag = body.match(tagPattern)?.[0];
+        return tag ? PageSnapshot.attributesOf(tag)[name] ?? null : null;
+    };
+
+    private static readonly tagAttribute = (tagName: string, required: Record<string, string>, name: string, body: string): string | null => {
+        for (const [tag] of body.matchAll(new RegExp(`<${tagName}\\b[^>]*>`, 'gu'))) {
+            const attributes = PageSnapshot.attributesOf(tag);
+            if (Object.entries(required).every(([key, value]) => attributes[key] === value)) {
+                return attributes[name] ?? null;
+            }
+        }
+        return null;
+    };
+
+    private static readonly attributesOf = (tag: string): Record<string, string | undefined> => Object.fromEntries(
+        [...tag.matchAll(/([\w:-]+)="([^"]*)"/gu)].map(([, key, value]) => [key, PageSnapshot.decoded(value)]));
+
+    private static readonly text = (pattern: RegExp, body: string): string | null => {
+        const match = body.match(pattern);
+        return match ? PageSnapshot.decoded(match[1].replace(/<[^>]+>/gu, ' ')).replace(/\s+/gu, ' ').trim() : null;
+    };
+
+    private static readonly decoded = (value: string): string => value
+        .replace(/&#(\d+);/gu, (_, code: string) => String.fromCodePoint(Number(code)))
+        .replace(/&#x([\da-f]+);/giu, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+        .replace(/&quot;/gu, '"').replace(/&#39;/gu, '\'').replace(/&lt;/gu, '<').replace(/&gt;/gu, '>')
+        .replace(/&nbsp;/gu, ' ').replace(/&amp;/gu, '&');
+}
