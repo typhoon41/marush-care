@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef,
   Injector, inject, input, model, viewChild, viewChildren
@@ -11,7 +11,7 @@ import { IComboBoxItem } from './item';
 @Component({
   selector: 'marush-combobox',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './combobox.html',
   styleUrl: './combobox.scss'
 })

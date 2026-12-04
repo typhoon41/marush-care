@@ -1,11 +1,11 @@
-import { CommonModule } from '@angular/common';
+
 import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-dialog',
-    imports: [CommonModule],
+    imports: [],
     templateUrl: './dialog.html',
     styleUrl: './dialog.scss',
     host: { class: 'marush-dialog stretch' }

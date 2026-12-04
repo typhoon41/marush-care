@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
@@ -8,7 +8,7 @@ import { RouteTranslator } from '@shared/pipes/routing-translator';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-footer',
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   templateUrl: './footer.html',
   styleUrl: './footer.scss'
 })

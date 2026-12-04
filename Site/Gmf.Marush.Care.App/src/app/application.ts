@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, DestroyRef, Renderer2, afterNextRender, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterOutlet } from '@angular/router';
@@ -13,7 +13,7 @@ import { ScreenSize } from '@shared/services/screen-size';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-root',
-  imports: [CommonModule, RouterOutlet, Menu, Footer],
+  imports: [RouterOutlet, Menu, Footer],
   templateUrl: './application.html',
   styleUrl: './application.scss'
 })

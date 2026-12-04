@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, model, output } from '@angular/core';
 import { environment } from '@env';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
@@ -8,7 +8,7 @@ import { SelectedService } from '@shared/models/services/treatments/types';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-services-type-selector',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './type-selector.html',
   styleUrl: './type-selector.scss'
 })

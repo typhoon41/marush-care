@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
 import { IComboBoxItem } from '@shared/components/forms/combobox/item';
 import { isAction, OptionalKeyboardEvent } from '@shared/functions/keyboard-event';
@@ -8,7 +8,7 @@ import { ComboBox } from '../../forms/combobox/combobox';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-language-selector',
-  imports: [CommonModule, ComboBox],
+  imports: [ComboBox],
   templateUrl: './selector.html',
   styleUrl: './selector.scss'
 })

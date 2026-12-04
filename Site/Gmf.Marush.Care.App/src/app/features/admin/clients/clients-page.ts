@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
@@ -12,7 +12,7 @@ import { Clients } from './clients';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-clients-page',
-    imports: [TablePagination, Autocomplete, ReactiveFormsModule, CommonModule],
+    imports: [TablePagination, Autocomplete, ReactiveFormsModule],
     templateUrl: './clients-page.html',
     styleUrl: './clients-page.scss',
     host: { class: 'clients-page' }

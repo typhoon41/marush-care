@@ -1,10 +1,10 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, input, linkedSignal } from '@angular/core';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-image-loader',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './loader.html',
   styleUrl: './loader.scss'
 })

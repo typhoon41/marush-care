@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { afterNextRender, ChangeDetectionStrategy, Component, OnDestroy, signal } from '@angular/core';
 import { Subscription, interval } from 'rxjs';
 import { currentDiscounts } from '../page-metadata.model';
@@ -6,7 +6,7 @@ import { currentDiscounts } from '../page-metadata.model';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-home-discounts',
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './discounts.html',
   styleUrl: './discounts.scss'
 })

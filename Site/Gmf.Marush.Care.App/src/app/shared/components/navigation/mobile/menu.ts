@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { environment } from '@env';
@@ -9,7 +9,7 @@ import { MenuItems } from '../menu/items/menu-items';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-mobile-menu',
-  imports: [CommonModule, RouterModule, LanguageSelector, MenuItems],
+  imports: [RouterModule, LanguageSelector, MenuItems],
   templateUrl: './menu.html',
   styleUrl: './menu.scss'
 })

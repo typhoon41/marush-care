@@ -1,5 +1,5 @@
 
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { BasePage } from '@shared/components/page/base/base-page';
 import marushDetails from '@shared/models/marush-details';
@@ -11,7 +11,7 @@ import { TypeSelector } from './type-selector/type-selector';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-services-page',
-  imports: [CommonModule, TypeSelector, TreatmentSelector],
+  imports: [TypeSelector, TreatmentSelector],
   templateUrl: './services-page.html',
   styleUrl: './services-page.scss',
   host: { class: 'row center-content vertical-stack' }
