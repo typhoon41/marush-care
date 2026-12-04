@@ -35,11 +35,9 @@ dotnet test          # NUnit API contract tests (Site/Gmf.Marush.Care.Api.Tests,
 dotnet ef migrations add <Name> \
   --project Site/Gmf.Marush.Care.Infrastructure \
   --startup-project Gmf.Marush.Care.Host
-
-dotnet ef database update \
-  --project Site/Gmf.Marush.Care.Infrastructure \
-  --startup-project Gmf.Marush.Care.Host
 ```
+
+The local database is migrated by the API on startup. A manual `dotnet ef database update` needs `--connection` (see `Site/Gmf.Marush.Care.Infrastructure/MigrationCommands.md`).
 
 ## Architecture
 
@@ -95,12 +93,14 @@ Testing rules that aren't Marush-specific live in the project skills `testing` (
 
 1. .NET 10.0 SDK
 2. Node.js 22.20.0
-3. Docker Desktop (SQL Server container via Aspire)
-4. `dotnet tool install --global dotnet-ef`
-5. Configure user secrets on `Gmf.Marush.Care.Api` (JWT key, SMTP credentials, DB connection string)
+3. Docker Desktop, running
+4. Aspire CLI 17 on `PATH` (`irm https://aspire.dev/install.ps1 | iex`). The host builds against the CLI's bundle (ASPIRE013), and CI builds `MarushCare.Ci.slnf`, which leaves the host out.
+5. `dotnet tool install --global dotnet-ef` (only to author migrations)
 
-Run the Aspire host (`Gmf.Marush.Care.Host`) to start all services together. The Angular frontend has `WithExplicitStart()`: trigger it manually from the Aspire dashboard.
+Run the Aspire host (`Gmf.Marush.Care.Host`) to start everything, in this order, each waiting for the previous to be healthy: a persistent SQL Server container (`127.0.0.1,14330`, data volume), the API (added with `AddDotnetProject`, https profile, `/health` check), and the Angular app (http://localhost:4200, `npm install` first). No user secrets are needed. Aspire generates the sa password and JWT key into the host's user secrets, and the other dev settings live in the API's `appsettings.Development.json` (emails go to `.eml` files in `C:/Temp/Marush/Emails`).
+
+In Development the API migrates on startup (`DevelopmentDatabaseMigrator`), and EF Core seeding (`Infrastructure/Data/Seeding/`) fills an empty database. Log in with `admin@marushcare.local` / `Marush!2026`. See `README.md` for the seeded data and how to reset it.
 
 ## CI/CD
 
-Azure Pipelines (`Deployment/azure-pipelines.yml`): build (lint, unit, SSR and API contract tests) → test environment deploy → **manual approval gate** → production deploy.
+Azure Pipelines (`Deployment/azure-pipelines.yml`): build (lint, unit, SSR and API contract tests) → test environment deploy → **manual approval gate** → production deploy. The build uses `MarushCare.Ci.slnf`, which holds every project but the Aspire host, the API tests included.
