@@ -1,5 +1,5 @@
 import { HttpClient, HttpContext, HttpStatusCode, httpResource } from '@angular/common/http';
-import { inject, Injectable, Signal } from '@angular/core';
+import { inject, Service, Signal } from '@angular/core';
 import { environment } from '@env';
 import { callerHandledStatuses } from '@shared/interceptors/caller-handled-statuses';
 import { Authentication } from '@shared/services/authentication';
@@ -9,7 +9,7 @@ import { CalendarNoteRequest } from './calendar-note-request';
 import { CalendarWeek } from './calendar-week';
 import { CalendarWeekParser } from './calendar-week-parser';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class Calendar {
     private static readonly endpoint = `${environment.apiUrl}calendar`;
     private readonly authentication = inject(Authentication);

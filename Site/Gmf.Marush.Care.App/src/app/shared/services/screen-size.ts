@@ -1,12 +1,10 @@
-import { Injectable, OnDestroy, computed, signal } from '@angular/core';
+import { Service, OnDestroy, computed, signal } from '@angular/core';
 import { Subscription, fromEvent } from 'rxjs';
 import { DesktopSize } from '../models/screen-sizes/desktop';
 import { ScreenSizeFactory } from '../models/screen-sizes/factory';
 import { Size } from '../models/screen-sizes/size';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class ScreenSize implements OnDestroy {
     readonly lastKnownSize = signal<Size | undefined>(undefined);
     readonly isMobile = computed(() => this.lastKnownSize()?.supportsMenu === true);

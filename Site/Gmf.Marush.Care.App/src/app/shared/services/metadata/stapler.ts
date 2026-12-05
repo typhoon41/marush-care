@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { inject, Injectable, LOCALE_ID } from '@angular/core';
+import { inject, Service, LOCALE_ID } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { PageMetadata } from '@shared/components/page/base/page-metadata';
 import Language from '@shared/models/language';
@@ -7,9 +7,7 @@ import { CanonicalUrl } from './canonical-url';
 import { OpenGraph } from './open-graph';
 import { StructuredData } from './structured-data';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class Stapler {
     private readonly locale = inject(LOCALE_ID);
     private readonly document = inject(DOCUMENT);

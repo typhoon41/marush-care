@@ -1,12 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Service, inject } from '@angular/core';
 import { environment } from '@env';
 import { AppointmentRequest } from '@features/appointment/request';
 import { lastValueFrom } from 'rxjs';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class Appointment {
     private readonly http = inject(HttpClient);
 

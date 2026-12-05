@@ -1,11 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { environment } from '@env';
 
 declare const grecaptcha: GoogleRecaptchaV3Enterprise;
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class Captcha {
     readonly setup = (script: HTMLScriptElement) => {
         if (environment.captchaKey === '') {
