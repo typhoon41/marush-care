@@ -15,8 +15,9 @@
 }
 
 <marush-dialog bodyClass="stretch gallery-dialog-body" footerClass="gallery-dialog-footer">
-    <marush-image-loader class="stretch center-content" slot="body"
-        [url]="$safeNavigationMigration(selectedImage()?.path)!" [givenClass]="$safeNavigationMigration(selectedImage()?.orientation)!" />
+    @if (selectedImage(); as image) {
+        <marush-image-loader class="stretch center-content" slot="body" [url]="image.path" [givenClass]="image.orientation" />
+    }
     <button type="button" slot="actions" class="slide-action main-action" aria-label="Prethodni sadržaj"
         i18n-aria-label="@@content.previous" (click)="previous()"><span role="img"
             class="arrow-icon left"></span></button>
