@@ -37,7 +37,7 @@ export class Application {
         setupGoogleAnalytics(this.renderer);
       }
 
-      new Language().setup();
+      new Language(this.document).setup();
       this.screenSize.startTrackingResizeOf(this.document);
     });
   }

@@ -17,7 +17,7 @@ export class Stapler {
     readonly attach = (metadata: PageMetadata) => {
         this.setBasic(metadata);
 
-        const language = new Language();
+        const language = new Language(this.document);
         const predefinedLanguage = language.supportedLanguages.filter(supportedLanguage =>
             supportedLanguage.value === this.locale)[0];
         const otherLanguages = language.supportedLanguages.filter(supportedLanguage =>

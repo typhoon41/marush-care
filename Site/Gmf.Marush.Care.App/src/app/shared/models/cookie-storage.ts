@@ -1,8 +1,5 @@
-import { DOCUMENT, inject, Service } from '@angular/core';
-
-@Service()
 export class CookieStorage {
-    private readonly document = inject(DOCUMENT);
+    constructor(private readonly document: Document) { }
 
     readonly save = (key: string, value: string) => {
         const date = new Date();
