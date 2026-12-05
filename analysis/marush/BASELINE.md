@@ -73,6 +73,12 @@ This table is the only place that links a business rule to its tests. Test names
 
 **DELTA-007 pins:** `type-selector.spec.ts` and `hamburger/button.spec.ts`. One event per action reaches the parent today, plus the hamburger's initial `false` on creation.
 
+## Differences after Angular 22 (Phase 4, to be accepted by the approver)
+
+- **Unit specs 136 → 132.** Four specs pinned the duplicate `xChange` output of `TypeSelector` and `HamburgerButton` ("exposes one … output", "fires both the model and the explicit output"). The cleanup binds both through `model()` alone, so that output no longer exists. The parent-facing specs stay and pass.
+- **The hamburger no longer sends its initial `false`.** `received` after 0 clicks is `[]` instead of `[false]`. `menu.ts` already starts `showMobileMenu` at `false`, so the visitor sees no change (checked in a browser at 390 px).
+- **SSR: `description` on the 9 request-sent pages is `""` instead of `null`.** Angular 22 writes the empty meta description as `content=""`, Angular 20 as a bare `content` (production, 2026-12-05); both are the empty string. The snapshot now reads a bare attribute as `""`, so the old output would record the same value.
+
 ## Known limits of this baseline
 
 - **EF Core InMemory, not SQL Server** (owner's choice; SQLite cannot translate the `DateTimeOffset` comparisons). There is no collation, no `decimal(10,2)` or max-length enforcement, LINQ runs in memory, and there are no SQL cascades for rows not being tracked. Matching and search that depend on collation (RULE-032, RULE-036 case) are pinned only for exact-case input.

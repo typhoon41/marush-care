@@ -4,7 +4,7 @@ Guidance for coding agents and contributors working in this repository.
 
 ## Project Overview
 
-**Marush: Space of Care** is a beauty salon management web app at [marushcare.com](https://marushcare.com). It is full-stack: an ASP.NET Core 10 API backend and an Angular 21 frontend, orchestrated locally with .NET Aspire.
+**Marush: Space of Care** is a beauty salon management web app at [marushcare.com](https://marushcare.com). It is full-stack: an ASP.NET Core 10 API backend and an Angular 22 frontend, orchestrated locally with .NET Aspire.
 
 ## Commands
 
@@ -48,7 +48,7 @@ Gmf.Marush.Care.Host/           # .NET Aspire host — wires SQL Server, API, an
 Site/
   Gmf.Marush.Care.Api/          # ASP.NET Core REST API (controllers, validators, models, email templates)
   Gmf.Marush.Care.Api.Tests/    # NUnit API contract tests (WebApplicationFactory, EF InMemory)
-  Gmf.Marush.Care.App/          # Angular 21 frontend (src/app/, unit specs beside the code, tests/ssr/)
+  Gmf.Marush.Care.App/          # Angular 22 frontend (src/app/, unit specs beside the code, tests/ssr/)
   Gmf.Marush.Care.Domain/       # Entities, value objects, enumerations, repository/service contracts
   Gmf.Marush.Care.Infrastructure/  # EF Core DbContext, repositories, notification service, Autofac modules
   Gmf.Marush.Care.Services/     # Business logic (UserService, appointment and calendar services)
