@@ -1,4 +1,4 @@
-using Gmf.Marush.Care.Domain.Contracts.Repositories;
+﻿using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
@@ -51,6 +51,9 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
                                || (!taken.HasEntry && taken.IsVisibleRequest
                                    && taken.ScheduledFor < slot.RequestedEnd && taken.End > slot.RequestedStart));
     }
+
+    public async Task<bool> IsNonWorkingDay(DateOnly day) =>
+        await _notes.AnyAsync(note => note.Date == day && note.NoteType == CalendarNoteType.NonWorkingDay.Value);
 
     public async Task<CalendarEntry?> GetEntryById(Guid id)
     {

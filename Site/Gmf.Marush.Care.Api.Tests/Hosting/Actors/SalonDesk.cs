@@ -70,6 +70,16 @@ public sealed class SalonDesk : IDisposable
         return response.StatusCode;
     }
 
+    /// <summary>Marks a day non-working, as the calendar's day header does; anything but 204 breaks the arrangement.</summary>
+    public async Task CloseDay(DateOnly day)
+    {
+        using var response = await Staff.Post(ApiRoute.CalendarNote, CalendarNoteBody.NonWorkingDay(day));
+        if (response.StatusCode != HttpStatusCode.NoContent)
+        {
+            throw new InvalidOperationException($"The non-working day note was answered with {response.StatusCode}.");
+        }
+    }
+
     public async Task<HttpStatusCode> Delete(Guid entryId)
     {
         using var response = await Staff.Delete(ApiRoute.CalendarEntryById(entryId));
