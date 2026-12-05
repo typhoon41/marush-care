@@ -16,8 +16,8 @@ npm run test -- --include=src/app/shared/pipes/money.spec.ts
 ```
 
 - `tests/unit/test-providers.ts` gives every TestBed the app's zoneless change detection and the `sr` locale.
-- `tests/unit/localize-setup.ts` loads `$localize`; the builder compiles without localization, so messages resolve to
-  their Serbian source text.
+- The test target's `polyfills` (`angular.json`) loads `@angular/localize/init`; the builder compiles without
+  localization, so messages resolve to their Serbian source text.
 - The builder leaves its bundles in `dist/test-out`. ESLint ignores `dist/**`, so `npm run lint:ci` never lints them.
 
 To add a case, follow the project `testing` skill (`.claude/skills/testing/SKILL.md`):
