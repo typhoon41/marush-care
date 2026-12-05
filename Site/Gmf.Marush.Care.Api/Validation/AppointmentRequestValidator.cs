@@ -28,11 +28,7 @@ public class AppointmentRequestValidator : AbstractValidator<AppointmentRequest>
         _ = RuleFor(request => request.Time)
             .NotNull()
             .WithMessage(Labels.ValidationRequired)
-            .Must((request, time) =>
-            {
-                int[] allowedMinutes = [0, 15, 30, 45];
-                return time.Hour is >= 12 and < 21 && allowedMinutes.Contains(time.Minute);
-            })
+            .Must(OnlineBookingHours.Offers)
             .WithMessage(Labels.ValidationInterval);
         _ = RuleFor(appointment => appointment.Email)
             .NotNull()
