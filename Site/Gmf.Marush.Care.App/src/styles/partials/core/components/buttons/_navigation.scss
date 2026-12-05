@@ -2,7 +2,6 @@
 @use 'scss-solutions/src/modules/position/absolute';
 @use 'variables';
 
-/* stylelint-disable-next-line csstools/use-nesting */
 .line-button .line {
 	display: block;
 	@include absolute.unset-position(unset, unset, unset, 0);
