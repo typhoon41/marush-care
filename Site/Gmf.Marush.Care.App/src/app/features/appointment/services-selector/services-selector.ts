@@ -18,7 +18,7 @@ export class ServicesSelector {
     private readonly panels = viewChildren<ExpansionPanel>('panels');
 
     protected readonly collapseOpenedPanel = (indexToSkip: number) => {
-        this.panels().filter(panel => panel.index() !== indexToSkip && panel.collapsed)
+        this.panels().filter(panel => panel.index() !== indexToSkip && panel.collapsed())
             .forEach(panel => {
                 panel.collapsed.set(false);
             });
