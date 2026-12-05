@@ -1,5 +1,5 @@
 /* eslint-disable @stylistic/max-len */
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Renderer2, Signal, signal, WritableSignal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, Renderer2, Signal, signal, WritableSignal } from '@angular/core';
 import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Appointment } from '@features/appointment/appointment';
@@ -30,6 +30,7 @@ export class AppointmentPage extends BasePage {
   private readonly renderer = inject(Renderer2);
   private readonly appointment = inject(Appointment);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly document = inject(DOCUMENT);
 
   protected readonly marushDetails = marushDetails;
   protected readonly form: FormGroup;
@@ -47,7 +48,7 @@ export class AppointmentPage extends BasePage {
 
     afterNextRender(() => {
       const script = this.renderer.createElement('script') as HTMLScriptElement;
-      this.renderer.appendChild(document.body, this.captcha.setup(script));
+      this.renderer.appendChild(this.document.body, this.captcha.setup(script));
     });
   }
 

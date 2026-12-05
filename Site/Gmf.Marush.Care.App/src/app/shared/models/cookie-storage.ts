@@ -1,7 +1,9 @@
-import { Service } from '@angular/core';
+import { DOCUMENT, inject, Service } from '@angular/core';
 
 @Service()
 export class CookieStorage {
+    private readonly document = inject(DOCUMENT);
+
     readonly save = (key: string, value: string) => {
         const date = new Date();
         // eslint-disable-next-line @typescript-eslint/no-magic-numbers
@@ -10,11 +12,11 @@ export class CookieStorage {
         const inOneYear = date.toUTCString();
         const domain = window.location.hostname;
 
-        document.cookie = `${key}=${value}; expires=${inOneYear}; SameSite=Strict; Secure; path=/; Domain=.${domain}`;
+        this.document.cookie = `${key}=${value}; expires=${inOneYear}; SameSite=Strict; Secure; path=/; Domain=.${domain}`;
     };
 
     readonly load = (key: string) => {
-        const cookieValue = document.cookie.match(`(^|;)\\s*${key}\\s*=\\s*([^;]+)`);
+        const cookieValue = this.document.cookie.match(`(^|;)\\s*${key}\\s*=\\s*([^;]+)`);
         return cookieValue ? cookieValue.pop() : undefined;
     };
 }
