@@ -1,5 +1,5 @@
 /* eslint-disable max-lines-per-function -- Characterization specs keep one describe per unit. */
-import { ChangeDetectionStrategy, Component, reflectComponentType, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HamburgerButton } from './button';
 
@@ -43,28 +43,10 @@ const stateOf = ({ host, button }: RenderedButton) => ({
 });
 
 describe('HamburgerButton', () => {
-    it('exposes one collapsedChange output, the explicit one shadowing the model change output', () => {
-        expect(reflectComponentType(HamburgerButton)?.outputs).toEqual([
-            { propName: 'collapsedChange', templateName: 'collapsedChange' }
-        ]);
-    });
-
-    it('fires both the model and the explicit output on one click', async() => {
-        const fixture = TestBed.createComponent(HamburgerButton);
-        const emitted = { fromModel: [] as boolean[], fromOutput: [] as boolean[] };
-        fixture.componentInstance.collapsed.subscribe(collapsed => emitted.fromModel.push(collapsed));
-        fixture.componentInstance.collapsedChange.subscribe(collapsed => emitted.fromOutput.push(collapsed));
-        await fixture.whenStable();
-
-        (fixture.nativeElement as HTMLElement).querySelector('button')?.click();
-
-        expect(emitted).toEqual({ fromModel: [true], fromOutput: [false, true] });
-    });
-
     it.each([
-        { clicks: 0, state: { received: [false], collapsed: false, crossed: false, label: 'Otvori meni' } },
-        { clicks: 1, state: { received: [false, true], collapsed: true, crossed: true, label: 'Zatvori meni' } },
-        { clicks: 2, state: { received: [false, true, false], collapsed: false, crossed: false, label: 'Otvori meni' } }
+        { clicks: 0, state: { received: [], collapsed: false, crossed: false, label: 'Otvori meni' } },
+        { clicks: 1, state: { received: [true], collapsed: true, crossed: true, label: 'Zatvori meni' } },
+        { clicks: 2, state: { received: [true, false], collapsed: false, crossed: false, label: 'Otvori meni' } }
     ])('offers "$state.label" after $clicks clicks, telling the parent once per change', async({ clicks, state }) => {
         const rendered = await renderButton();
 
@@ -81,6 +63,6 @@ describe('HamburgerButton', () => {
         button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', cancelable: true }));
         await fixture.whenStable();
 
-        expect({ received: host.received, prevented: enter.defaultPrevented }).toEqual({ received: [false, true], prevented: true });
+        expect({ received: host.received, prevented: enter.defaultPrevented }).toEqual({ received: [true], prevented: true });
     });
 });

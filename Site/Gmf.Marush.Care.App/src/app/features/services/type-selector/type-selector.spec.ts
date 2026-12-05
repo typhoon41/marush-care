@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
-import { ChangeDetectionStrategy, Component, reflectComponentType, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SelectedService } from '@shared/models/services/treatments/types';
 import { TypeSelector } from './type-selector';
@@ -49,25 +49,6 @@ describe('TypeSelector', () => {
         expect(services.map(service => service.querySelector('h2')?.textContent)).toEqual([
             'Tretmani Lica', 'Kombinacije Tretmana', 'Obrve i Trepavice', 'Tretmani tela'
         ]);
-    });
-
-    it('exposes one selectedServiceChange output, the explicit one shadowing the model change output', () => {
-        expect(reflectComponentType(TypeSelector)?.outputs).toEqual([
-            { propName: 'selectedServiceChange', templateName: 'selectedServiceChange' }
-        ]);
-    });
-
-    it('fires both the model and the explicit output on one click', async() => {
-        const fixture = TestBed.createComponent(TypeSelector);
-        fixture.componentRef.setInput('selectedService', '');
-        const emitted = { fromModel: [] as SelectedService[], fromOutput: [] as SelectedService[] };
-        fixture.componentInstance.selectedService.subscribe(service => emitted.fromModel.push(service));
-        fixture.componentInstance.selectedServiceChange.subscribe(service => emitted.fromOutput.push(service));
-        await fixture.whenStable();
-
-        (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.service-placeholder')?.click();
-
-        expect(emitted).toEqual({ fromModel: ['face'], fromOutput: ['face'] });
     });
 
     it.each([
