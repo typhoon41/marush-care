@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
+/* eslint-disable @typescript-eslint/no-magic-numbers -- Characterization specs pin literal legacy values in one describe per unit. */
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { SelectedService } from '@shared/models/services/treatments/types';

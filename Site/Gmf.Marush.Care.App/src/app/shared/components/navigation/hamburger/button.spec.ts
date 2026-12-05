@@ -1,4 +1,3 @@
-/* eslint-disable max-lines-per-function -- Characterization specs keep one describe per unit. */
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HamburgerButton } from './button';
