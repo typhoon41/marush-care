@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers -- Characterization specs pin literal legacy values. */
-import { provideHttpClient, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -36,7 +36,7 @@ const addIndexStructuredData = () => {
 
 const createPage = () => {
     addIndexStructuredData();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(withXhr())] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient()] });
     return TestBed.createComponent(AppointmentPage).componentInstance as unknown as AppointmentPageSelection;
 };
 
