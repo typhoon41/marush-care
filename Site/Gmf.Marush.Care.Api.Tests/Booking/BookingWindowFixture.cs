@@ -32,9 +32,8 @@ public sealed class BookingWindowFixture
         status.ShouldEqual(time.Expected);
     }
 
-    /// <remarks>The phone check is reviewed as wrong (Phase 5 anchors the regex); "0641234567abc" passing is the half-anchored regex today.</remarks>
     [TestCaseSource(typeof(PhoneSource), nameof(PhoneSource.Cases))]
-    public async Task AcceptHalfAnchoredPhoneUpTo16Characters(PhoneData phone)
+    public async Task AcceptOnlyWholeMobileOrInternationalPhone(PhoneData phone)
     {
         var status = await _site.Book(OnlineBooking.OnWeekday(2, SalonHours.Noon) with { Phone = phone.Phone });
 
