@@ -5,7 +5,7 @@ import { ExpansionPanel } from '@shared/components/expansion-panel/expansion-pan
 import supportedTreatments from '@shared/models/services/treatments/supported-treatments';
 import { TreatmentDefinition } from '@shared/models/services/treatments/treatment-definition';
 import { SelectedService } from '@shared/models/services/treatments/types';
-import { RouteTranslator } from '@shared/pipes/routing-translator';
+import { RoutingDefinition } from '@shared/routes/routes';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -17,7 +17,7 @@ import { RouteTranslator } from '@shared/pipes/routing-translator';
 export class TreatmentSelector {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
-  private readonly routeTranslator = inject(RouteTranslator);
+  private readonly routing = new RoutingDefinition();
 
   readonly selectedService = input.required<SelectedService>();
   protected readonly treatments = signal<TreatmentDefinition[]>([]);
@@ -36,7 +36,7 @@ export class TreatmentSelector {
   }
 
   protected readonly redirectToAppointment = async() => {
-    await this.router.navigate([this.routeTranslator.transform('appointment')]);
+    await this.router.navigate([this.routing.translateRoute('appointment')]);
   };
 
   protected readonly collapseOpenedPanel = (indexToSkip: number) => {

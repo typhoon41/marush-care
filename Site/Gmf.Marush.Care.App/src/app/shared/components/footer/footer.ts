@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
 import marushDetails from '@shared/models/marush-details';
-import { RouteTranslator } from '@shared/pipes/routing-translator';
+import { RoutingDefinition } from '@shared/routes/routes';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -13,13 +13,13 @@ import { RouteTranslator } from '@shared/pipes/routing-translator';
 })
 export class Footer {
   private readonly router = inject(Router);
-  private readonly routeTranslator = inject(RouteTranslator);
+  private readonly routing = new RoutingDefinition();
 
   protected readonly marushDetails = marushDetails;
 
   protected readonly redirectToContact = async(event?: OptionalKeyboardEvent) => {
     if (isAction(event)) {
-      await this.router.navigate([this.routeTranslator.transform('contact')]);
+      await this.router.navigate([this.routing.translateRoute('contact')]);
     }
   };
 }
