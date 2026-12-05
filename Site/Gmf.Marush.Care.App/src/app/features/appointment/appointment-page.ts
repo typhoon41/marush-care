@@ -24,19 +24,19 @@ import { AppointmentSummary } from './summary/summary';
   host: { class: 'row appointment-container' }
 })
 export class AppointmentPage extends BasePage {
-  protected readonly marushDetails = marushDetails;
-  protected readonly form: FormGroup;
-  protected readonly globalError = signal('');
-  protected readonly disclaimer = `* ${$localize`:@@appointment.disclaimer:U slučaju otkazivanja, molimo Vas da nas na vreme (najkasnije 24h pre zakazanog termina) obavestite porukom ili pozivom na broj`} `;
-  protected readonly checkedServices: WritableSignal<FormArray<FormControl<TreatmentDefinition>>>;
-  protected readonly totalCost: Signal<number>;
-
   private readonly router = inject(Router);
   private readonly routeTranslator = inject(RouteTranslator);
   private readonly captcha = inject(Captcha);
   private readonly renderer = inject(Renderer2);
   private readonly appointment = inject(Appointment);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+
+  protected readonly marushDetails = marushDetails;
+  protected readonly form: FormGroup;
+  protected readonly globalError = signal('');
+  protected readonly disclaimer = `* ${$localize`:@@appointment.disclaimer:U slučaju otkazivanja, molimo Vas da nas na vreme (najkasnije 24h pre zakazanog termina) obavestite porukom ili pozivom na broj`} `;
+  protected readonly checkedServices: WritableSignal<FormArray<FormControl<TreatmentDefinition>>>;
+  protected readonly totalCost: Signal<number>;
 
   constructor() {
     super(new AppointmentPageMetadata());

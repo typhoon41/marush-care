@@ -15,14 +15,15 @@ import { Captcha } from '@shared/services/captcha';
   styleUrl: './login-page.scss'
 })
 export class LoginPage {
-  protected readonly form: FormGroup;
-  protected readonly globalError = signal('');
   private readonly captcha = inject(Captcha);
   private readonly authentication = inject(Authentication);
   private readonly router = inject(Router);
   private readonly renderer = inject(Renderer2);
   private readonly title = inject(Title);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+
+  protected readonly form: FormGroup;
+  protected readonly globalError = signal('');
 
   constructor() {
     const userFieldLength = 64;

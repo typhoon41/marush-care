@@ -19,13 +19,14 @@ import { Client, createAppointmentGroup, createEmailControl, createPhoneControl,
     styleUrl: './clients-edit-page.scss'
 })
 export class ClientsEditPage {
-    readonly id = input<string | undefined>();
     private readonly formBuilder = inject(NonNullableFormBuilder);
     private readonly router = inject(Router);
     private readonly renderer = inject(Renderer2);
     private readonly captcha = inject(Captcha);
     private readonly title = inject(Title);
     private readonly clients = inject(Clients);
+
+    readonly id = input<string | undefined>();
     protected readonly form = signal<FormGroup | undefined>(undefined);
     protected readonly globalError = signal('');
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers

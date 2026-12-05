@@ -15,13 +15,14 @@ import { RouteTranslator } from '@shared/pipes/routing-translator';
   styleUrl: './treatment-selector.scss'
 })
 export class TreatmentSelector {
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly routeTranslator = inject(RouteTranslator);
+
   readonly selectedService = input.required<SelectedService>();
   protected readonly treatments = signal<TreatmentDefinition[]>([]);
   private readonly panels = viewChildren<ExpansionPanel>('panels');
   private readonly treatmentsContainer = viewChild<ElementRef>('treatmentsContainer');
-  private readonly router = inject(Router);
-  private readonly injector = inject(Injector);
-  private readonly routeTranslator = inject(RouteTranslator);
 
   constructor() {
     afterNextRender(() => {

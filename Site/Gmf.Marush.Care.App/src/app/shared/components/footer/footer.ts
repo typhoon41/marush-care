@@ -12,10 +12,10 @@ import { RouteTranslator } from '@shared/pipes/routing-translator';
   styleUrl: './footer.scss'
 })
 export class Footer {
-  protected readonly marushDetails = marushDetails;
-
   private readonly router = inject(Router);
   private readonly routeTranslator = inject(RouteTranslator);
+
+  protected readonly marushDetails = marushDetails;
 
   protected readonly redirectToContact = async(event?: OptionalKeyboardEvent) => {
     if (isAction(event)) {

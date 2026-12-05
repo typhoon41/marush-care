@@ -9,6 +9,10 @@ import { fromEvent, lastValueFrom } from 'rxjs';
 
 @Service()
 export class Authentication {
+    private readonly location = inject(Location);
+    private readonly injector = inject(Injector);
+    private readonly http = inject(HttpClient);
+
     // eslint-disable-next-line @angular-eslint/prefer-signals
     private storage!: Signal<Event | undefined>;
     // eslint-disable-next-line @angular-eslint/prefer-signals
@@ -17,10 +21,6 @@ export class Authentication {
     readonly getToken = () => localStorage.getItem('token');
     private readonly store = (token: string) => localStorage.setItem('token', token);
     private readonly removeToken = () => localStorage.removeItem('token');
-
-    private readonly location = inject(Location);
-    private readonly injector = inject(Injector);
-    private readonly http = inject(HttpClient);
 
     constructor() {
         afterNextRender(() => {

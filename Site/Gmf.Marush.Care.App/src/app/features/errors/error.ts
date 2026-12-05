@@ -12,6 +12,9 @@ import { ActivatedRoute } from '@angular/router';
     host: { class: 'center-content vertical-stack' }
 })
 export class ErrorPage {
+    private readonly title = inject(Title);
+    private readonly route = inject(ActivatedRoute);
+
     protected readonly errors = [{
         route: $localize`:@@routes.error.not-found:stranica-nije-pronađena`,
         title: $localize`:@@routes.error.not-found.title:Marush: Space of Care - stranica nije pronađena`,
@@ -33,9 +36,6 @@ export class ErrorPage {
     }];
 
     protected readonly currentError: { route: string; title: string; message: string; image: string };
-
-    private readonly title = inject(Title);
-    private readonly route = inject(ActivatedRoute);
 
     constructor() {
         const errorType = this.route.snapshot.paramMap.get('errorType');

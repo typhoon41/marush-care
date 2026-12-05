@@ -15,6 +15,9 @@ import { IComboBoxItem } from './item';
   styleUrl: './combobox.scss'
 })
 export class ComboBox {
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
   readonly formGroup = input<FormGroup>(new FormGroup({}));
   readonly items = input.required<IComboBoxItem[]>();
   readonly selectedItem = model<IComboBoxItem | undefined>();
@@ -27,8 +30,7 @@ export class ComboBox {
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   readonly onValueChanged = input<(item: IComboBoxItem) => void>(() => { });
 
-  protected readonly dropdown = new ComboBoxDropdown(
-    inject(ElementRef<HTMLElement>).nativeElement, this.options, inject(Injector));
+  protected readonly dropdown = new ComboBoxDropdown(this.element.nativeElement, this.options, this.injector);
 
   constructor() {
     inject(DestroyRef).onDestroy(this.dropdown.release);

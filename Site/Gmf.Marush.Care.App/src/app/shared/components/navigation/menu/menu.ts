@@ -18,10 +18,11 @@ import { MenuItems } from './items/menu-items';
   styleUrl: './menu.scss'
 })
 export class Menu {
-  protected readonly environment = environment;
-  protected readonly marushDetails = marushDetails;
   protected readonly screenSize = inject(ScreenSize);
   protected readonly authentication = inject(Authentication);
+
+  protected readonly environment = environment;
+  protected readonly marushDetails = marushDetails;
   protected readonly showMobileMenu = signal(false);
   protected readonly logoHovered = signal(false);
   protected readonly adminLogoHovered = signal(false);
