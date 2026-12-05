@@ -17,12 +17,13 @@ import { Clients } from './clients';
     host: { class: 'clients-page' }
 })
 export class ClientsPage {
-    protected readonly form: FormGroup;
-    private readonly defaultFieldLength = 100;
     private readonly clients = inject(Clients);
     private readonly router = inject(Router);
     private readonly title = inject(Title);
     private readonly formBuilder = inject(FormBuilder);
+
+    protected readonly form: FormGroup;
+    private readonly defaultFieldLength = 100;
     private readonly retrievedClients = this.clients.getAll();
 
     constructor() {

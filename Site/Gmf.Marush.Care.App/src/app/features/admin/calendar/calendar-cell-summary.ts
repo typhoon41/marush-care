@@ -1,4 +1,3 @@
-import { Signal, computed } from '@angular/core';
 import { CalendarEntry } from './calendar-entry';
 import { formatMoney } from './money-formatter';
 import { PublicAppointment } from './public-appointment';
@@ -8,25 +7,42 @@ type BookedPeriod = Pick<CalendarEntry, 'startTime' | 'endTime' | 'clientName' |
 
 /** What a grid cell shows for a booked period, whether an admin entry or an online request. */
 export class CalendarCellSummary {
-    static readonly ofEntry = (entry: CalendarEntry): CalendarCellSummary =>
-        new CalendarCellSummary(entry, entry.notes ?? '');
+    private static readonly entryClass = 'entry-cell clickable stretch';
+
+    /** An entry that started as an online request keeps saying so, on its stripe and in its tooltip. */
+    static readonly ofEntry = (entry: CalendarEntry): CalendarCellSummary => {
+        if (entry.bookedOnline) {
+            return new CalendarCellSummary(entry, entry.notes ?? '', `${CalendarCellSummary.entryClass} booked-online`, 'Onlajn zakazano');
+        }
+
+        return new CalendarCellSummary(entry, entry.notes ?? '', CalendarCellSummary.entryClass, '');
+    };
 
     static readonly ofRequest = (request: PublicAppointment): CalendarCellSummary =>
-        new CalendarCellSummary(request, request.description ?? '');
+        new CalendarCellSummary(request, request.description ?? '', 'public-appointment-cell clickable stretch', 'Onlajn zahtev');
 
-    private readonly interval: TimeInterval;
+    readonly timeRange: string;
+    readonly positionClasses: string;
+    readonly clientName: string;
+    readonly hasClientName: boolean;
+    readonly treatmentTitles: string[];
+    readonly tooltip: string;
+    readonly hasMoney: boolean;
+    readonly money: string;
+    readonly hasNotes: boolean;
 
-    readonly timeRange: Signal<string> = computed(() => this.interval.range());
-    readonly positionClasses: Signal<string> = computed(() => `grid-entry-placeholder ${this.interval.positionClasses()}`);
-    readonly clientName: Signal<string> = computed(() => this.booked.clientName);
-    readonly hasClientName: Signal<boolean> = computed(() => this.clientName().length > 0);
-    readonly treatmentTitles: Signal<string[]> = computed(() => this.booked.treatmentTitles);
-    readonly tooltip: Signal<string> = computed(() => [this.clientName(), ...this.treatmentTitles()].join('\n'));
-    readonly hasMoney: Signal<boolean> = computed(() => this.booked.money !== undefined && this.booked.money !== null);
-    readonly money: Signal<string> = computed(() => `${formatMoney(this.booked.money ?? 0)} RSD`);
-    readonly hasNotes: Signal<boolean> = computed(() => this.notes.length > 0);
+    private constructor(booked: BookedPeriod, readonly notes: string, readonly cellClass: string, onlineLabel: string) {
+        const interval = TimeInterval.of(booked);
+        const details = [booked.clientName, ...booked.treatmentTitles].join('\n');
 
-    private constructor(private readonly booked: BookedPeriod, readonly notes: string) {
-        this.interval = TimeInterval.of(booked);
+        this.timeRange = interval.range;
+        this.positionClasses = `grid-entry-placeholder ${interval.positionClasses}`;
+        this.clientName = booked.clientName;
+        this.hasClientName = booked.clientName.length > 0;
+        this.treatmentTitles = booked.treatmentTitles;
+        this.tooltip = onlineLabel ? `${onlineLabel}: ${details}` : details;
+        this.hasMoney = booked.money !== undefined && booked.money !== null;
+        this.money = `${formatMoney(booked.money ?? 0)} RSD`;
+        this.hasNotes = notes.length > 0;
     }
 }

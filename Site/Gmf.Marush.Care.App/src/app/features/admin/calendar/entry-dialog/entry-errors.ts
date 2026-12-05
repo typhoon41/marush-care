@@ -12,8 +12,8 @@ export class EntryErrors {
         formValues: Signal<Partial<EntryFormValue>>) {
         const interval = computed(() => TimeInterval.of(formValues()));
 
-        this.timeOrder = computed(() => interval().hasOrderViolation());
-        this.timeDuration = computed(() => interval().hasDurationViolation());
+        this.timeOrder = computed(() => interval().hasOrderViolation);
+        this.timeDuration = computed(() => interval().hasDurationViolation);
         this.client = computed(() =>
             (saveAttempted() || clientInteracted()) && EntryFormValue.lacksClient(formValues()));
     }

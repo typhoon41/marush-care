@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, inject, input, output, viewChild } from '@angular/core';
 import { CalendarEntry } from '../calendar-entry';
 import { CalendarNote } from '../calendar-note';
 import { CalendarNoteType } from '../calendar-note-type';
@@ -19,6 +19,8 @@ import { SlotDrag } from './slot-drag';
     styleUrls: ['./calendar-grid.scss', './calendar-grid-day-track.scss']
 })
 export class CalendarGrid {
+    private readonly document = inject(DOCUMENT);
+
     readonly days = input.required<DayInfo[]>();
     readonly entries = input<CalendarEntry[]>([]);
     readonly publicAppointments = input<PublicAppointment[]>([]);
@@ -68,7 +70,7 @@ export class CalendarGrid {
             return;
         }
 
-        const element = document.elementFromPoint(event.clientX, event.clientY);
+        const element = this.document.elementFromPoint(event.clientX, event.clientY);
         const slotIndex = element?.getAttribute('data-slot');
         if (slotIndex !== null && slotIndex !== undefined) {
             this.drag.moveTo(parseInt(slotIndex, 10));

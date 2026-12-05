@@ -23,10 +23,11 @@ import { WorkingWeek } from './working-week';
     host: { class: 'calendar-page' }
 })
 export class CalendarPage {
+    private readonly title = inject(Title);
+
     private readonly calendarService = inject(Calendar);
     private readonly entryDialog = viewChild.required(CalendarEntryDialog);
     private readonly notesDialog = viewChild.required(CalendarNotesDialog);
-    private readonly title = inject(Title);
 
     protected readonly week = signal(WorkingWeek.containing(new Date()));
     protected readonly weekStart = computed(() => this.week().start.iso);

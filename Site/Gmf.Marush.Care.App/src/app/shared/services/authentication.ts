@@ -1,16 +1,18 @@
 import { Location } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { afterNextRender, effect, inject, Injectable, Injector, runInInjectionContext, Signal, signal, WritableSignal } from '@angular/core';
+import { afterNextRender, effect, inject, Service, Injector, runInInjectionContext, Signal, signal, WritableSignal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { environment } from '@env';
 import { LoginRequest } from '@shared/models/authentication/login-request';
 import { RoutingDefinition } from '@shared/routes/routes';
 import { fromEvent, lastValueFrom } from 'rxjs';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class Authentication {
+    private readonly location = inject(Location);
+    private readonly injector = inject(Injector);
+    private readonly http = inject(HttpClient);
+
     // eslint-disable-next-line @angular-eslint/prefer-signals
     private storage!: Signal<Event | undefined>;
     // eslint-disable-next-line @angular-eslint/prefer-signals
@@ -19,10 +21,6 @@ export class Authentication {
     readonly getToken = () => localStorage.getItem('token');
     private readonly store = (token: string) => localStorage.setItem('token', token);
     private readonly removeToken = () => localStorage.removeItem('token');
-
-    private readonly location = inject(Location);
-    private readonly injector = inject(Injector);
-    private readonly http = inject(HttpClient);
 
     constructor() {
         afterNextRender(() => {

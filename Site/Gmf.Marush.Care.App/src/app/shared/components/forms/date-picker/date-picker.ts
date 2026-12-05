@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, effect, inject, input, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { isCancel } from '@shared/functions/keyboard-event';
 import Language from '@shared/models/language';
@@ -13,6 +13,8 @@ import { Field } from '../field';
     styleUrl: './date-picker.scss'
 })
 export class DatePicker extends Field {
+    private readonly document = inject(DOCUMENT);
+
     readonly form = input.required<FormGroup>();
     readonly control = input<FormControl | undefined>(undefined);
     readonly name = input.required<string | number>();
@@ -59,7 +61,7 @@ export class DatePicker extends Field {
         const nextMonth = new Date(today.getFullYear(), nextMonthIndex, Math.min(today.getDate(), daysInNextMonth));
         const initiallySelectedDate = this.selectedDate();
         return {
-            locale: new Language().predefined().datePickerLocale,
+            locale: new Language(this.document).predefined().datePickerLocale,
             container: this.date()?.nativeElement.closest('dialog') ?? undefined,
             autoClose: true,
             showOtherMonths: false,

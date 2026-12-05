@@ -5,15 +5,15 @@ import { TimeInterval } from './time-interval';
 const placementOf = (interval: TimeInterval) => ({
     start: interval.startTime,
     end: interval.endTime,
-    range: interval.range(),
-    complete: interval.isComplete(),
-    startSlot: interval.startSlot(),
-    endSlot: interval.endSlot(),
-    span: interval.slotSpan(),
-    renderedSpan: interval.renderedSpan(),
-    classes: interval.positionClasses(),
-    orderViolation: interval.hasOrderViolation(),
-    durationViolation: interval.hasDurationViolation()
+    range: interval.range,
+    complete: interval.isComplete,
+    startSlot: interval.startSlot,
+    endSlot: interval.endSlot,
+    span: interval.slotSpan,
+    renderedSpan: interval.renderedSpan,
+    classes: interval.positionClasses,
+    orderViolation: interval.hasOrderViolation,
+    durationViolation: interval.hasDurationViolation
 });
 
 describe('TimeInterval', () => {
@@ -37,7 +37,7 @@ describe('TimeInterval', () => {
     });
 
     it('builds 12:00-13:00 from slot indexes 4 and 8', () => {
-        expect(TimeInterval.fromSlots(4, 8).range()).toBe('12:00-13:00');
+        expect(TimeInterval.fromSlots(4, 8).range).toBe('12:00-13:00');
     });
 
     it.each([

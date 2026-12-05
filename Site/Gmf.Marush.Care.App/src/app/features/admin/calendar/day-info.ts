@@ -1,21 +1,19 @@
-import { Signal, computed } from '@angular/core';
 import { CalendarDate } from './calendar-date';
 import { CalendarEntry } from './calendar-entry';
 
-const pastEarningsLabel = 'Zarada';
-const expectedEarningsLabel = 'Očekivana zarada';
-
 /** One day column of the week grid, with everything the header needs to render. */
 export class DayInfo {
+    private static readonly pastEarningsLabel = 'Zarada';
+    private static readonly expectedEarningsLabel = 'Očekivana zarada';
+
     readonly isoDate: string;
     readonly dayName: string;
     readonly fullDayName: string;
     readonly dayDate: string;
     readonly dailyTotal: number;
     readonly isPast: boolean;
-
-    readonly hasEarnings: Signal<boolean> = computed(() => this.dailyTotal > 0);
-    readonly earningsLabel: Signal<string> = computed(() => this.isPast ? pastEarningsLabel : expectedEarningsLabel);
+    readonly hasEarnings: boolean;
+    readonly earningsLabel: string;
 
     constructor(date: CalendarDate, entries: CalendarEntry[]) {
         this.isoDate = date.iso;
@@ -29,6 +27,8 @@ export class DayInfo {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         this.isPast = date.isBefore(today);
+        this.hasEarnings = this.dailyTotal > 0;
+        this.earningsLabel = this.isPast ? DayInfo.pastEarningsLabel : DayInfo.expectedEarningsLabel;
     }
 
     readonly nameFor = (isDesktop: boolean): string => {

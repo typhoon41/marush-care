@@ -5,7 +5,7 @@ import { ExpansionPanel } from '@shared/components/expansion-panel/expansion-pan
 import supportedTreatments from '@shared/models/services/treatments/supported-treatments';
 import { TreatmentDefinition } from '@shared/models/services/treatments/treatment-definition';
 import { SelectedService } from '@shared/models/services/treatments/types';
-import { RouteTranslator } from '@shared/pipes/routing-translator';
+import { RoutingDefinition } from '@shared/routes/routes';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -15,13 +15,14 @@ import { RouteTranslator } from '@shared/pipes/routing-translator';
   styleUrl: './treatment-selector.scss'
 })
 export class TreatmentSelector {
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly routing = new RoutingDefinition();
+
   readonly selectedService = input.required<SelectedService>();
   protected readonly treatments = signal<TreatmentDefinition[]>([]);
   private readonly panels = viewChildren<ExpansionPanel>('panels');
   private readonly treatmentsContainer = viewChild<ElementRef>('treatmentsContainer');
-  private readonly router = inject(Router);
-  private readonly injector = inject(Injector);
-  private readonly routeTranslator = inject(RouteTranslator);
 
   constructor() {
     afterNextRender(() => {
@@ -35,11 +36,11 @@ export class TreatmentSelector {
   }
 
   protected readonly redirectToAppointment = async() => {
-    await this.router.navigate([this.routeTranslator.transform('appointment')]);
+    await this.router.navigate([this.routing.translateRoute('appointment')]);
   };
 
   protected readonly collapseOpenedPanel = (indexToSkip: number) => {
-    this.panels().filter(panel => panel.index() !== indexToSkip && panel.collapsed)
+    this.panels().filter(panel => panel.index() !== indexToSkip && panel.collapsed())
       .forEach(panel => {
         panel.collapsed.set(false);
       });

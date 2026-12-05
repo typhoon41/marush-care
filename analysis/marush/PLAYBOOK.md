@@ -30,12 +30,25 @@ The proven recipe from the Phase 2 pilot (2026-12-04, branch `modernize/phase-2-
 5. Run `npm run lint:ci`, `npx ng test --watch=false`, `npm run build -- --configuration=production`, `npm run test:ssr` and the API tests. They must match `BASELINE.md` exactly.
 6. The optional migrations `ng update` lists (`use-application-builder`, `router-current-navigation`) aren't needed: the app already uses the application builder and never calls `getCurrentNavigation`.
 
+## Recipe for the coordinated cut (Phase 4, Angular 21 → 22, TypeScript 6, lint 1.2.0)
+
+1. `ng update @angular/core@22 @angular/cli@22` as in Phase 3 and commit its output untouched (`build(deps)!`).
+2. By hand: remove `baseUrl` and prefix `paths` with `./`; remove `withFetch` and `withIncrementalHydration`; drop the `trustProxyHeaders` block and its TODO (§7).
+3. Undo the migration's workarounds instead of keeping them: `model()` alone for two-way bindings (no `*Input` + `linkedSignal`), an `@if (x(); as y)` alias instead of `$safeNavigationMigration(...)!`, and no `extendedDiagnostics` suppressions.
+4. Install `@typhoon41/eslint-config-angular` 1.2.0 and count the errors per rule (`npx eslint -f json`). `--fix` handles `prefer-service-decorator` and `template/prefer-template-literal`, but check that no `@Pipe` got `@Service()` (DELTA-022).
+5. Fix the rest by rule, one commit each, and type-check after each (`npx tsc -p tsconfig.app.json --noEmit`). `inject-at-top` is mechanical for single-line fields; an `inject()` inside a constructor argument becomes a field. For `no-global-document`, check that the class is created by DI: a class made with `new` takes the document as a constructor argument instead (DELTA-025). `reactive-context-must-read-signal` on an immutable value object means plain `readonly` values.
+6. Run the unit tests after every rule. Angular compiler errors (NG1006) and injection-context errors (NG0203) show up only there, not in `tsc`.
+7. Build, run `test:ssr` and explain every difference before re-recording. Re-record only when the cause is proven to be serialization (DELTA-024).
+8. Check the changed screens in a browser (API with the https profile plus `ng serve`; routes have no locale prefix in dev). Stop both servers afterwards.
+
 ## Errors met and their fixes
 
 | Error | Cause | Fix |
 |---|---|---|
 | 5 × `Expected line length to be no more than 110 characters @stylistic/scss/max-line-length` | stylelint 18 renamed the rule, so the file-level disable no longer applied | Rename the disable to `@stylistic/scss/max-line-length` (DELTA-012) |
-| `Needless disable for "selector-max-pseudo-class"` (only with `--report-needless-disables`) | 1.2.0 no longer reports that rule for `table-pagination.scss` | Left in place; DELTA-018 |
+| `Needless disable for "selector-max-pseudo-class"` (only with `--report-needless-disables`) | 1.2.0 no longer reports that rule for `table-pagination.scss` | Removed in Phase 4 with the three older ones; DELTA-018 |
+| `NG1006: Cannot apply more than one Angular decorator on an @Service class` | `eslint --fix` put `@Service()` on two pipes | DELTA-022 |
+| `NG0203: The InjectionToken DocumentToken token injection failed` (date-picker specs) | `inject(DOCUMENT)` in a class created with `new` | DELTA-025 |
 
 ## What this pilot proved
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, Renderer2, afterNextRender, inject } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, DOCUMENT, inject, Renderer2 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterOutlet } from '@angular/router';
 import { environment } from '@env';
@@ -17,6 +17,8 @@ import { ScreenSize } from '@shared/services/screen-size';
   styleUrl: './application.scss'
 })
 export class Application {
+  private readonly document = inject(DOCUMENT);
+
   protected readonly loader = inject(GlobalLoader);
   private readonly destroyRef = inject(DestroyRef);
   private readonly router = inject(Router);
@@ -35,8 +37,8 @@ export class Application {
         setupGoogleAnalytics(this.renderer);
       }
 
-      new Language().setup();
-      this.screenSize.startTrackingResizeOf(document);
+      new Language(this.document).setup();
+      this.screenSize.startTrackingResizeOf(this.document);
     });
   }
 }

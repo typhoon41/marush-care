@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, input, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, inject, input, viewChild } from '@angular/core';
 import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-event';
 
 @Component({
@@ -10,6 +10,8 @@ import { OptionalKeyboardEvent, isAction } from '@shared/functions/keyboard-even
     host: { class: 'marush-dialog stretch' }
 })
 export class Dialog {
+    private readonly document = inject(DOCUMENT);
+
     private readonly dialog = viewChild<ElementRef>('dialog');
     readonly title = input<string>();
     readonly bodyClass = input<string>('');
@@ -18,14 +20,14 @@ export class Dialog {
     constructor() {
         afterNextRender(() => {
             this.dialog()?.nativeElement.addEventListener('close', () => {
-                document.body.classList.remove('dialog-open');
+                this.document.body.classList.remove('dialog-open');
             });
         });
     }
 
     readonly open = () => {
         this.dialog()?.nativeElement.showModal();
-        document.body.classList.add('dialog-open');
+        this.document.body.classList.add('dialog-open');
     };
 
     readonly dismiss = () => {

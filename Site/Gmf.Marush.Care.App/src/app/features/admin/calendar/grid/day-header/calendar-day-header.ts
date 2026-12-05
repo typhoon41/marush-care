@@ -13,14 +13,14 @@ import { formatMoney } from '../../money-formatter';
     styleUrls: ['../calendar-grid-header.scss', '../calendar-grid-day-actions.scss']
 })
 export class CalendarDayHeader {
+    private readonly screenSize = inject(ScreenSize);
+
     readonly day = input.required<DayInfo>();
     readonly dailyNote = input<CalendarNote | undefined>(undefined);
     readonly nonWorkingDay = input<CalendarNote | undefined>(undefined);
 
     readonly noteClick = output<string>();
     readonly nonWorkingDayToggle = output<CalendarNote | undefined>();
-
-    private readonly screenSize = inject(ScreenSize);
 
     protected readonly isNonWorkingDay = computed(() => this.nonWorkingDay() !== undefined);
     protected readonly isWorkingDay = computed(() => !this.isNonWorkingDay());
@@ -29,5 +29,5 @@ export class CalendarDayHeader {
     protected readonly displayName = computed(() => this.day().nameFor(this.screenSize.isDesktop()));
     protected readonly earnings = computed(() => `${formatMoney(this.day().dailyTotal)} RSD`);
     protected readonly earningsCaption = computed(() =>
-        this.screenSize.isMobile() ? this.earnings() : `${this.day().earningsLabel()}: ${this.earnings()}`);
+        this.screenSize.isMobile() ? this.earnings() : `${this.day().earningsLabel}: ${this.earnings()}`);
 }

@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, Injectable, Signal, signal } from '@angular/core';
+import { inject, Service, Signal, signal } from '@angular/core';
 import { environment } from '@env';
 import { IComboBoxItem } from '@shared/components/forms/combobox/item';
 import { PaginatedRequest } from '@shared/components/pagination/paginated-request';
@@ -8,9 +8,7 @@ import { Authentication } from '@shared/services/authentication';
 import { lastValueFrom } from 'rxjs';
 import { Client } from './edit/request';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class Clients {
     private readonly authentication = inject(Authentication);
     private readonly http = inject(HttpClient);

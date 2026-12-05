@@ -150,10 +150,12 @@ Entry criteria:
 Exit criteria:
 - [x] All `@angular/*` packages are on 21.2.x and TypeScript is still ~5.9
   Note: framework 21.2.27, build/cli/ssr 21.2.32, vitest 4.1.12 (DELTA-019).
-- [ ] `npm run build -- --configuration=production` and `npm run lint:ci` pass in CI
+- [x] `npm run build -- --configuration=production` and `npm run lint:ci` pass in CI
+  Note: run 443 (0.9.42, `9498d55`): the build stage and Deploy to Test with its smoke test are green.
 - [x] The Phase 1 suite and the SSR smoke match `BASELINE.md` with zero differences
   Note: locally on Node 26.13.1: 136/136 unit, the 216-case SSR check, 87/87 API, `lint:ci` 0 errors.
 - [ ] Deployed to the test environment and spot-checked in a browser (booking form, admin calendar, client list)
+  Note: deployed to test by run 443; the owner's spot-check is still to be confirmed.
 
 #### Phase 4 — Coordinated cut: Angular 22, TypeScript 6, SSR config, in-house lint 1.2.0
 Command: /code-modernization:modernize-uplift
@@ -162,13 +164,19 @@ Scale: L
 Risk: High. (1) A wrong host allowlist turns every page into a 400 (DELTA-005): verify which Host ARR forwards before the cut, keep `security.allowedHosts` in `angular.json`, and gate the test deploy on the SSR smoke. (2) Two behavior-silent migrations (DELTA-007: per-action events stay at one, but the hamburger button's initial `false` emission that `menu.html` relies on may disappear; DELTA-008 null vs undefined) plus 107 new lint errors (DELTA-011): review each migrated file, cover type-selector and the hamburger button with characterization tests in Phase 1, and treat lint fixes as no-behavior-change refactors.
 Entry criteria:
 - [ ] Phase 3 exit criteria all ticked
-- [ ] Node 26 is installed on the production IIS host
-- [ ] The §7 decisions on ARR Host and `trustProxyHeaders`, lint fix vs tune, and migration-output clean-up are made
+- [x] Node 26 is installed on the production IIS host
+  Note: recorded in §7 (Node 26 LTS on test and production, installed by the owner).
+- [x] The §7 decisions on ARR Host and `trustProxyHeaders`, lint fix vs tune, and migration-output clean-up are made
+  Note: §7, 2026-11-27; the owner restated "fix all the lint errors and clean up everything" on 2026-12-05.
 Exit criteria:
-- [ ] `@angular/*` on 22.3.x, TypeScript ~6.0.3, `baseUrl` removed from `tsconfig.json` with `./`-relative `paths`, and `withFetch`/`withIncrementalHydration` removed
-- [ ] `@typhoon41/eslint-config-angular` 1.2.0 installed and `npm run lint:ci` passes with 0 errors
-- [ ] Production build passes; `npm audit --omit=dev` has no critical or high advisory
+- [x] `@angular/*` on 22.3.x, TypeScript ~6.0.3, `baseUrl` removed from `tsconfig.json` with `./`-relative `paths`, and `withFetch`/`withIncrementalHydration` removed
+  Note: framework 22.3.2, build/cli/ssr 22.3.0, TypeScript 6.0.3.
+- [x] `@typhoon41/eslint-config-angular` 1.2.0 installed and `npm run lint:ci` passes with 0 errors
+  Note: 94 errors fixed in code, no config tuning; stylelint also passes `--report-needless-disables`.
+- [x] Production build passes; `npm audit --omit=dev` has no critical or high advisory
+  Note: the build prints no warning; `npm audit --omit=dev` finds 0 vulnerabilities.
 - [ ] The Phase 1 suite and the SSR smoke match `BASELINE.md`, except differences listed and accepted in `analysis/marush/` by the approver
+  Note: 87/87 API, 132/132 unit, SSR 216/216. The three differences are listed in `BASELINE.md` under "Differences after Angular 22"; tick once the approver accepts them.
 - [ ] Deployed to test and approved through the pipeline's manual gate, then to production. Angular 20 is no longer deployed anywhere.
 
 #### Phase 5 — Known-bug fixes (intended differences)

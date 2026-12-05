@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, inject, Renderer2, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, inject, Renderer2, signal } from '@angular/core';
 import { FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -15,14 +15,16 @@ import { Captcha } from '@shared/services/captcha';
   styleUrl: './login-page.scss'
 })
 export class LoginPage {
-  protected readonly form: FormGroup;
-  protected readonly globalError = signal('');
   private readonly captcha = inject(Captcha);
   private readonly authentication = inject(Authentication);
   private readonly router = inject(Router);
   private readonly renderer = inject(Renderer2);
   private readonly title = inject(Title);
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly document = inject(DOCUMENT);
+
+  protected readonly form: FormGroup;
+  protected readonly globalError = signal('');
 
   constructor() {
     const userFieldLength = 64;
@@ -35,7 +37,7 @@ export class LoginPage {
 
     afterNextRender(() => {
       const script = this.renderer.createElement('script') as HTMLScriptElement;
-      this.renderer.appendChild(document.body, this.captcha.setup(script));
+      this.renderer.appendChild(this.document.body, this.captcha.setup(script));
     });
   }
 

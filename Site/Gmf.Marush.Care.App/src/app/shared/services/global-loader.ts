@@ -1,9 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Service, signal } from '@angular/core';
 import { EventType } from '@angular/router';
 
-@Injectable({
-    providedIn: 'root'
-})
+@Service()
 export class GlobalLoader {
     readonly isLoading = signal(true);
 

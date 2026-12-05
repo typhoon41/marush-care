@@ -27,6 +27,10 @@ const existingEntryTitle = 'Termin';
     styleUrl: './calendar-entry-dialog.scss'
 })
 export class CalendarEntryDialog {
+    private readonly calendarService = inject(Calendar);
+    private readonly formBuilder = inject(NonNullableFormBuilder);
+    private readonly clients = inject(Clients);
+
     readonly saved = output<void>();
     readonly deleted = output<void>();
 
@@ -34,14 +38,12 @@ export class CalendarEntryDialog {
     readonly conflicted = output<void>();
 
     private readonly dialog = viewChild.required(Dialog);
-    private readonly calendarService = inject(Calendar);
 
     protected readonly editingEntry = signal<CalendarEntry | null>(null);
     protected readonly isEditing = computed(() => this.editingEntry() !== null);
     protected readonly title = computed(() => this.isEditing() ? existingEntryTitle : newEntryTitle);
     protected readonly operation = new DialogOperation(this.dialog);
-    protected readonly entryForm = new EntryDialogForm(
-        inject(NonNullableFormBuilder), inject(Clients), this.editingEntry);
+    protected readonly entryForm = new EntryDialogForm(this.formBuilder, this.clients, this.editingEntry);
 
     protected readonly overlapRejected = computed(() => this.operation.failureStatus() === HttpStatusCode.Conflict);
 

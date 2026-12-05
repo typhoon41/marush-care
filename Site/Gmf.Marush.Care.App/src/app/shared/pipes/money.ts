@@ -1,10 +1,7 @@
-import { Injectable, Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
   name: 'money'
-})
-@Injectable({
-    providedIn: 'root'
 })
 export class Money implements PipeTransform {
   transform = (value: number | string) => {

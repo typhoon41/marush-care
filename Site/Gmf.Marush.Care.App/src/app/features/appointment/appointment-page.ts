@@ -1,12 +1,11 @@
 /* eslint-disable @stylistic/max-len */
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Renderer2, Signal, signal, WritableSignal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, Renderer2, Signal, signal, WritableSignal } from '@angular/core';
 import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Appointment } from '@features/appointment/appointment';
 import { BasePage } from '@shared/components/page/base/base-page';
 import marushDetails from '@shared/models/marush-details';
 import { TreatmentDefinition } from '@shared/models/services/treatments/treatment-definition';
-import { RouteTranslator } from '@shared/pipes/routing-translator';
 import { Captcha } from '@shared/services/captcha';
 import { CustomerDetails } from './customer-details/customer-details';
 import { AppointmentPageMetadata } from './page-metadata';
@@ -14,6 +13,7 @@ import { requestFormWith } from './request';
 import { RequestUser } from './request-sent/user';
 import { ServicesSelector } from './services-selector/services-selector';
 import { AppointmentSummary } from './summary/summary';
+import { RoutingDefinition } from '@shared/routes/routes';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,19 +24,20 @@ import { AppointmentSummary } from './summary/summary';
   host: { class: 'row appointment-container' }
 })
 export class AppointmentPage extends BasePage {
+  private readonly router = inject(Router);
+  private readonly captcha = inject(Captcha);
+  private readonly renderer = inject(Renderer2);
+  private readonly appointment = inject(Appointment);
+  private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly document = inject(DOCUMENT);
+  private readonly routing = new RoutingDefinition();
+
   protected readonly marushDetails = marushDetails;
   protected readonly form: FormGroup;
   protected readonly globalError = signal('');
   protected readonly disclaimer = `* ${$localize`:@@appointment.disclaimer:U slučaju otkazivanja, molimo Vas da nas na vreme (najkasnije 24h pre zakazanog termina) obavestite porukom ili pozivom na broj`} `;
   protected readonly checkedServices: WritableSignal<FormArray<FormControl<TreatmentDefinition>>>;
   protected readonly totalCost: Signal<number>;
-
-  private readonly router = inject(Router);
-  private readonly routeTranslator = inject(RouteTranslator);
-  private readonly captcha = inject(Captcha);
-  private readonly renderer = inject(Renderer2);
-  private readonly appointment = inject(Appointment);
-  private readonly formBuilder = inject(NonNullableFormBuilder);
 
   constructor() {
     super(new AppointmentPageMetadata());
@@ -47,7 +48,7 @@ export class AppointmentPage extends BasePage {
 
     afterNextRender(() => {
       const script = this.renderer.createElement('script') as HTMLScriptElement;
-      this.renderer.appendChild(document.body, this.captcha.setup(script));
+      this.renderer.appendChild(this.document.body, this.captcha.setup(script));
     });
   }
 
@@ -84,7 +85,7 @@ export class AppointmentPage extends BasePage {
 
     try {
       await this.captcha.executeProtectedAction('APPOINTMENT', (token, action) => this.appointment.makeRequest(this.form.value, token, action));
-      await this.router.navigate([this.routeTranslator.transform('request-sent')], { state: RequestUser.from(this.form) });
+      await this.router.navigate([this.routing.translateRoute('request-sent')], { state: RequestUser.from(this.form) });
     } catch {
       this.globalError.set($localize`:@@error.local.description:Došlo je do greške prilikom slanja zahteva. Molimo Vas, osvežite stranicu i pokušajte ponovo. Administratori sistema su obavešteni o problemu.`);
     }

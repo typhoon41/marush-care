@@ -32,7 +32,7 @@ Integration tests through an in-memory API host. Fixtures sit in feature folders
 
 ## Front end (`Site/Gmf.Marush.Care.App`)
 
-- **Unit specs** sit beside the code and run through `@angular/build:unit-test` (`npm run test`). Shared setup is in `tests/unit/` (`test-providers.ts`, `localize-setup.ts`). Long row lists are in `sources/` beside the spec.
+- **Unit specs** sit beside the code and run through `@angular/build:unit-test` (`npm run test`). Shared setup is `tests/unit/test-providers.ts`; `$localize` comes from the test target's `polyfills` in `angular.json`. Long row lists are in `sources/` beside the spec.
 - **SSR snapshot check**: TypeScript in `tests/ssr/`, run by Node's own runner (Node strips types natively; imports use the `.ts` extension, and only erasable syntax is allowed). `npm run test:ssr` verifies the built app against `tests/ssr/baseline.json`; `npm run test:ssr:record` re-records it, and only after an intended change.
 
 ## Rules and baseline

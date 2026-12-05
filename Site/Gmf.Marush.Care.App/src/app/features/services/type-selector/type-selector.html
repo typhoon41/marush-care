@@ -4,7 +4,7 @@
   <div role="button" tabindex="0" class="service-placeholder clickable"
     [class.active]="selectedService() === service.key" [ariaLabel]="service.title" (click)="selectService(service.key)"
     (keydown)="selectService(service.key, $event)">
-    <img [class]="'image ' + service.image" [src]="servicesImageFor(service.image)" [alt]="service.imageDescription" />
+    <img [class]="`image ${service.image}`" [src]="servicesImageFor(service.image)" [alt]="service.imageDescription" />
     <h2 class="title">{{service.title}}</h2>
   </div>
   }

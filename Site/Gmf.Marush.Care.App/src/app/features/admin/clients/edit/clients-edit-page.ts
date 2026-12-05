@@ -1,5 +1,5 @@
 
-import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject, input, Renderer2, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, effect, inject, input, Renderer2, signal } from '@angular/core';
 import { FormArray, FormControl, FormGroup, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -19,13 +19,15 @@ import { Client, createAppointmentGroup, createEmailControl, createPhoneControl,
     styleUrl: './clients-edit-page.scss'
 })
 export class ClientsEditPage {
-    readonly id = input<string | undefined>();
     private readonly formBuilder = inject(NonNullableFormBuilder);
     private readonly router = inject(Router);
     private readonly renderer = inject(Renderer2);
     private readonly captcha = inject(Captcha);
     private readonly title = inject(Title);
     private readonly clients = inject(Clients);
+    private readonly document = inject(DOCUMENT);
+
+    readonly id = input<string | undefined>();
     protected readonly form = signal<FormGroup | undefined>(undefined);
     protected readonly globalError = signal('');
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers
@@ -51,7 +53,7 @@ export class ClientsEditPage {
 
         afterNextRender(() => {
             const script = this.renderer.createElement('script') as HTMLScriptElement;
-            this.renderer.appendChild(document.body, this.captcha.setup(script));
+            this.renderer.appendChild(this.document.body, this.captcha.setup(script));
         });
 
         this.title.setTitle('Marush: Space of Care - izmena klijenta');

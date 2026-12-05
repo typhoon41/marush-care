@@ -36,7 +36,7 @@ $footer-height: 75px;
 		background-color: variables.$backdrop;
 	}
 
-	/* stylelint-disable-next-line selector-max-attribute,selector-no-qualifying-type */
+	/* stylelint-disable-next-line selector-max-attribute */
 	&[open] {
 		display: flex;
 		flex-direction: column;

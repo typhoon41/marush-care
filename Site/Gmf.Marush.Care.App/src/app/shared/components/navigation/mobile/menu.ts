@@ -13,10 +13,11 @@ import { MenuItems } from '../menu/items/menu-items';
   styleUrl: './menu.scss'
 })
 export class MobileMenu {
+  protected readonly authentication = inject(Authentication);
+
   readonly collapsed = input<boolean>(true);
   readonly hideMobileMenu = output();
   protected readonly environment = environment;
-  protected readonly authentication = inject(Authentication);
 
   protected readonly hideMenu = () => this.hideMobileMenu.emit();
 }

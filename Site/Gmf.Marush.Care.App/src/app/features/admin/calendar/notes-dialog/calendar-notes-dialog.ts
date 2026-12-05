@@ -16,11 +16,12 @@ import { CalendarNoteType } from '../calendar-note-type';
     styleUrl: './calendar-notes-dialog.scss'
 })
 export class CalendarNotesDialog {
+    private readonly calendarService = inject(Calendar);
+    private readonly formBuilder = inject(NonNullableFormBuilder);
+
     readonly saved = output<void>();
 
     private readonly dialog = viewChild.required(Dialog);
-    private readonly calendarService = inject(Calendar);
-    private readonly formBuilder = inject(NonNullableFormBuilder);
 
     protected readonly noteType = signal<CalendarNoteType>('Daily');
     protected readonly noteDate = signal('');

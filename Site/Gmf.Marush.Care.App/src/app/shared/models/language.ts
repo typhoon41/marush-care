@@ -17,7 +17,9 @@ export interface ILanguage {
 export default class Language {
     private readonly initial = 'sr';
     private readonly languageKey = 'language';
-    private readonly storage = new CookieStorage();
+    private readonly storage = new CookieStorage(this.document);
+
+    constructor(private readonly document: Document) { }
 
     private readonly unwrap = (translationLocale: { default: AirDatepickerLocale }): AirDatepickerLocale =>
         translationLocale?.default ?? translationLocale;

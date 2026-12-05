@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, input, signal } from '@angular/core';
 import { IComboBoxItem } from '@shared/components/forms/combobox/item';
 import { isAction, OptionalKeyboardEvent } from '@shared/functions/keyboard-event';
 import Language, { ILanguage } from '@shared/models/language';
@@ -12,11 +12,13 @@ import { ComboBox } from '../../forms/combobox/combobox';
   styleUrl: './selector.scss'
 })
 export class LanguageSelector {
+  private readonly document = inject(DOCUMENT);
+
   readonly horizontal = input<boolean>(false);
   readonly visible = input<boolean>(true);
   // eslint-disable-next-line @typescript-eslint/no-magic-numbers
   protected readonly index = computed(() => this.visible() ? 0 : -1);
-  protected readonly language = new Language();
+  protected readonly language = new Language(this.document);
   protected readonly supportedLanguages: IComboBoxItem[];
 
   private readonly toItem = (language: ILanguage) => ({
