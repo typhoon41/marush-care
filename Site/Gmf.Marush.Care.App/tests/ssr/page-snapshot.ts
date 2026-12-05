@@ -68,8 +68,10 @@ export class PageSnapshot {
         return null;
     };
 
+    /** A bare attribute (`content`) is the empty string, as `content=""` is; servers differ in which form they write. */
     private static readonly attributesOf = (tag: string): Record<string, string | undefined> => Object.fromEntries(
-        [...tag.matchAll(/([\w:-]+)="([^"]*)"/gu)].map(([, key, value]) => [key, PageSnapshot.decoded(value)]));
+        [...tag.replace(/^<[\w-]+/u, '').matchAll(/([\w:-]+)(?:="([^"]*)")?/gu)]
+            .map(([, key, value]) => [key, PageSnapshot.decoded(value ?? '')]));
 
     private static readonly text = (pattern: RegExp, body: string): string | null => {
         const match = body.match(pattern);
