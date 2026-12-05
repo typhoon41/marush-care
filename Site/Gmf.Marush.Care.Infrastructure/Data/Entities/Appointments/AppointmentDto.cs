@@ -28,11 +28,10 @@ public record AppointmentDto : EntityDto
 
     public DateTimeOffset End() => ExpectedEndTime ?? ScheduledFor.Add(DefaultDuration);
 
-    // An online request is read back through the server's time zone, the way it was stored.
     public CalendarAppointment MapToCalendarAppointment()
     {
-        var start = ScheduledFor.ToLocalTime().DateTime;
-        var end = End().ToLocalTime().DateTime;
+        var start = SalonTimeZone.WallClock(ScheduledFor);
+        var end = SalonTimeZone.WallClock(End());
         return new CalendarAppointment(Id, DateOnly.FromDateTime(start), TimeOnly.FromDateTime(start), TimeOnly.FromDateTime(end),
             $"{Customer.Name} {Customer.Surname}".Trim(), Phone, Email ?? string.Empty, Status.Name, Description,
             Money, TreatmentNames());
@@ -79,8 +78,8 @@ public record AppointmentDto : EntityDto
         Language = "sr",
         Phone = entity.Phones.First().PhoneNumber ?? string.Empty,
         Email = entity.Emails.FirstOrDefault()?.Email ?? string.Empty,
-        ScheduledFor = new DateTimeOffset(appointment.Date, TimeOnly.MinValue, TimeSpan.Zero),
-        ExpectedEndTime = new DateTimeOffset(appointment.Date, TimeOnly.MaxValue, TimeSpan.Zero),
+        ScheduledFor = SalonTimeZone.Instant(appointment.Date, TimeOnly.MinValue),
+        ExpectedEndTime = SalonTimeZone.Instant(appointment.Date, TimeOnly.MaxValue),
         Description = appointment.Description,
         Customer = entity,
         Status = status,

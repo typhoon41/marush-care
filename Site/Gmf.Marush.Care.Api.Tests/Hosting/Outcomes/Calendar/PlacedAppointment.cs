@@ -25,10 +25,7 @@ public sealed record PlacedAppointment(
 
     public static PlacedAppointment Nothing(HttpStatusCode status) => new(status, null, null, null, null, null, null, null, 0);
 
-    /// <summary>An entry stores the salon's wall-clock time with a zero offset (reviewed as wrong; Phase 5 unifies the time storage).</summary>
+    /// <summary>An entry stores the UTC instant of the salon's wall-clock time.</summary>
     public static PlacedAppointment OnCalendar(Guid appointmentStatus, Guid customerId, string phone, DateOnly day, TimeOnly start, TimeOnly end) =>
-        new(HttpStatusCode.Created, appointmentStatus, customerId, "sr", false, phone, WallClock(day, start), WallClock(day, end), 1);
-
-    private static string WallClock(DateOnly day, TimeOnly time) =>
-        new DateTimeOffset(day, time, TimeSpan.Zero).ToString("O", CultureInfo.InvariantCulture);
+        new(HttpStatusCode.Created, appointmentStatus, customerId, "sr", false, phone, BelgradeTime.Instant(day, start), BelgradeTime.Instant(day, end), 1);
 }

@@ -20,14 +20,13 @@ public record AppointmentRequest
     internal Customer Customer => new(Guid.Empty, Name, Surname, Email, Phone);
     internal TreatmentSelection Selection => new([.. SerbianTreatments], Sum);
     internal string FullName => $"{Name} {Surname}";
-    internal string FormattedAppointmentStart => LocalTime.ToString("g", CultureInfo.CurrentCulture);
-    internal string SerbianAppointmentStart => LocalTime.ToString("g", new CultureInfo("sr"));
-    private DateTimeOffset LocalTime => Period().StartDate.ToLocalTime();
+    internal string FormattedAppointmentStart => WallClockStart.ToString("g", CultureInfo.CurrentCulture);
+    internal string SerbianAppointmentStart => WallClockStart.ToString("g", new CultureInfo("sr"));
+    private DateTime WallClockStart => Date.ToDateTime(Time);
 
     internal Period Period()
     {
-        // A request must always come from Belgrade time zone.
-        var dateTime = Date.ToDateTime(Time, DateTimeKind.Local);
-        return new Period(dateTime, dateTime.AddMinutes(Duration));
+        var start = SalonTimeZone.Instant(Date, Time);
+        return new Period(start, start.AddMinutes(Duration));
     }
 }

@@ -31,8 +31,6 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
 
     // Occupied by anything the calendar draws: an entry, or an online request that has no entry yet.
     // Back-to-back periods do not count, and neither does the appointment the caller is saving.
-    // An entry and a request store their times differently, so each is compared against the form of
-    // the slot that matches it.
     public async Task<bool> IsOccupied(CalendarBooking booking)
     {
         var slot = CalendarSlot.Of(booking.Period);
@@ -47,9 +45,8 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
                 HasEntry = _entries.Any(entry => entry.AppointmentId == appointment.Id),
                 IsVisibleRequest = StatusesVisibleInCalendar.Contains(appointment.Status.Id)
             })
-            .AnyAsync(taken => (taken.HasEntry && taken.ScheduledFor < slot.End && taken.End > slot.Start)
-                               || (!taken.HasEntry && taken.IsVisibleRequest
-                                   && taken.ScheduledFor < slot.RequestedEnd && taken.End > slot.RequestedStart));
+            .AnyAsync(taken => (taken.HasEntry || taken.IsVisibleRequest)
+                               && taken.ScheduledFor < slot.End && taken.End > slot.Start);
     }
 
     public async Task<bool> IsNonWorkingDay(DateOnly day) =>

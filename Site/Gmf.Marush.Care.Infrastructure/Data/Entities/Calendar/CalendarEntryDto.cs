@@ -1,4 +1,4 @@
-using Gmf.DDD.Common.Persistance;
+﻿using Gmf.DDD.Common.Persistance;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 
@@ -12,9 +12,9 @@ public record CalendarEntryDto : EntityDto
         Id,
         AppointmentId,
         Appointment.CustomerId,
-        DateOnly.FromDateTime(Appointment.ScheduledFor.DateTime),
-        TimeOnly.FromDateTime(Appointment.ScheduledFor.DateTime),
-        TimeOnly.FromDateTime(Appointment.End().DateTime),
+        SalonTimeZone.DayOf(Appointment.ScheduledFor),
+        TimeOnly.FromDateTime(SalonTimeZone.WallClock(Appointment.ScheduledFor)),
+        TimeOnly.FromDateTime(SalonTimeZone.WallClock(Appointment.End())),
         string.IsNullOrWhiteSpace(Appointment.Description) ? null : Appointment.Description,
         Appointment.Money,
         Appointment.TreatmentNames(),

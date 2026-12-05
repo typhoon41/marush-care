@@ -43,7 +43,7 @@ public record CustomerDto : EntityDto
         var properties = Properties;
         var appointments = Appointments
             .Where(appointment => appointment.MapToStatus().IsExecuted())
-            .Select(appointmentDto => new CustomerAppointment(DateOnly.FromDateTime(appointmentDto.ScheduledFor.DateTime), appointmentDto.Description))
+            .Select(appointmentDto => new CustomerAppointment(SalonTimeZone.DayOf(appointmentDto.ScheduledFor), appointmentDto.Description))
             .OrderByDescending(appointments => appointments.Date)
             .ToList();
         return new CustomerDetails(Id, Name, Surname, Phones.Select(phone => phone.PhoneNumber).OrderBy(phone => phone),

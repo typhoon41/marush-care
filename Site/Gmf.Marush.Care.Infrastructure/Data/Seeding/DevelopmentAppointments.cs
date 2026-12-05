@@ -39,8 +39,8 @@ public class DevelopmentAppointments(IReadOnlyList<CustomerDto> customers, DateO
     {
         var appointment = AppointmentFor(visit, status);
         var slot = CalendarSlot.Of(visit.PeriodIn(monday));
-        appointment.ScheduledFor = slot.RequestedStart;
-        appointment.ExpectedEndTime = slot.RequestedEnd;
+        appointment.ScheduledFor = slot.Start;
+        appointment.ExpectedEndTime = slot.End;
         appointment.BookedOnline = true;
         return appointment;
     }

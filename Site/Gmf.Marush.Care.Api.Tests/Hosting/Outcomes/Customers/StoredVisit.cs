@@ -13,12 +13,10 @@ public sealed record StoredVisit(Guid Status, string? Description, string Start,
             appointment.ExpectedEndTime?.ToString("O", CultureInfo.InvariantCulture), appointment.Language);
     }
 
-    /// <summary>History visits added on the card span the whole day at a zero offset, in Serbian.</summary>
+    /// <summary>History visits added on the card span the whole Belgrade day, in Serbian.</summary>
     public static StoredVisit WholeDay(Guid status, string description, DateOnly day) =>
-        new(status, description, Round(day, TimeOnly.MinValue), Round(day, TimeOnly.MaxValue), "sr");
+        new(status, description, BelgradeTime.Instant(day, TimeOnly.MinValue), BelgradeTime.Instant(day, TimeOnly.MaxValue), "sr");
 
     public static StoredVisit OnCalendar(Guid status, string description, DateOnly day, TimeOnly start, TimeOnly end) =>
-        new(status, description, Round(day, start), Round(day, end), "sr");
-
-    private static string Round(DateOnly day, TimeOnly time) => new DateTimeOffset(day, time, TimeSpan.Zero).ToString("O", CultureInfo.InvariantCulture);
+        new(status, description, BelgradeTime.Instant(day, start), BelgradeTime.Instant(day, end), "sr");
 }
