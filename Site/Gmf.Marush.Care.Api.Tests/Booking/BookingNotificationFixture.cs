@@ -3,20 +3,19 @@ using Gmf.Mail.Common.Models;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
-/// <summary>
-/// The two emails of an online request (AppointmentNotificationService.SendAppointmentNotificationTo). The email order
-/// and atomicity are reviewed as wrong in RULE_REVIEWS.json and change in Phase 5; these tests pin today's behavior.
-/// </summary>
+/// <summary>The two emails of an online request, sent by AppointmentRequestedHandler once the booking is committed.</summary>
 public sealed class BookingNotificationFixture
 {
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
     private readonly PublicSite _site;
+    private readonly BackgroundEvents _events;
 
     public BookingNotificationFixture()
     {
         _stored = new(_factory);
         _site = new(_factory);
+        _events = new(_factory);
     }
 
     [OneTimeTearDown]
@@ -34,14 +33,14 @@ public sealed class BookingNotificationFixture
     }
 
     [Test]
-    public async Task SaveNothingWhenCustomerEmailFailsAfterOwners()
+    public async Task KeepBookingWhenCustomerEmailFails()
     {
         var booking = UniquelyNamedBooking(3);
         _factory.Emails.MakeUnreachable(booking.Email);
 
         var emails = await Send(booking);
 
-        var expected = new BookingEmails(HttpStatusCode.InternalServerError, 0, [OwnerEmail()], [CustomerEmail(booking)]);
+        var expected = new BookingEmails(HttpStatusCode.OK, 1, [OwnerEmail()], [CustomerEmail(booking)]);
         emails.ShouldEqual(expected);
     }
 
@@ -56,6 +55,7 @@ public sealed class BookingNotificationFixture
     private async Task<BookingEmails> Send(OnlineBooking booking)
     {
         var status = await _site.Book(booking);
+        await _events.Drain();
         return new BookingEmails(status, (await _stored.ForEmail(booking.Email)).Count,
             Concerning(booking, _factory.Emails.Delivered), Concerning(booking, _factory.Emails.Failed));
     }
