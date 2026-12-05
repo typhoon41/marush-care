@@ -6,11 +6,11 @@ import { EntryFormValue } from './entry-form-value';
 export class EntryFormValidation {
     static readonly timeInterval = (group: AbstractControl): ValidationErrors | null => {
         const interval = TimeInterval.of(EntryFormValidation.valueOf(group));
-        if (interval.hasOrderViolation()) {
+        if (interval.hasOrderViolation) {
             return { timeIntervalOrder: true };
         }
 
-        if (interval.hasDurationViolation()) {
+        if (interval.hasDurationViolation) {
             return { timeIntervalDuration: true };
         }
 
