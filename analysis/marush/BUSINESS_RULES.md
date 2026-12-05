@@ -15,11 +15,11 @@
 | ID | Name | Category | Priority | Source | Confidence |
 |---|---|---|---|---|---|
 | RULE-001 | Online booking price is the sum of selected treatment prices | Calculation | P0 | `Site/Gmf.Marush.Care.App/src/app/features/appointment/appointment-page.ts:46-83` | High |
-| RULE-002 | Online booking end = start + summed duration, in server-local time | Calculation | P0 | `Site/Gmf.Marush.Care.Api/Models/AppointmentRequest.cs:15-32` | High |
+| RULE-002 | Online booking end = start + summed duration, in Belgrade time | Calculation | P0 | `Site/Gmf.Marush.Care.Api/Models/AppointmentRequest.cs:15-32` | High |
 | RULE-003 | Server accepts the browser's price and duration unchecked | Calculation | P0 | `Site/Gmf.Marush.Care.Api/Validation/AppointmentRequestValidator.cs:42-55` | High |
 | RULE-004 | Money is decimal(10,2), at most 99,999,999.99 RSD | Calculation | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Configurations/Appointments/AppointmentConfiguration.cs:12-31` | High |
 | RULE-005 | An appointment without an end time lasts 1 hour | Calculation | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Appointments/AppointmentDto.cs:10-39` | High |
-| RULE-006 | Calendar entries and online requests store time differently | Calculation | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Calendar/CalendarSlot.cs:10-22` | Medium |
+| RULE-006 | Every appointment time is the UTC instant of its Belgrade wall-clock time | Calculation | P0 | `Site/Gmf.Marush.Care.Domain/Models/SalonTimeZone.cs:7-17` | High |
 | RULE-007 | Calendar week = Monday + 6 working days (Mon–Sat) | Calculation | P1 | `Site/Gmf.Marush.Care.Domain/Models/CalendarWeek.cs:8-16` | High |
 | RULE-008 | A visit added on the client card covers the whole day | Calculation | P1 | `Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Appointments/AppointmentDto.cs:77-89` | Medium |
 | RULE-009 | Admin entry price follows the treatment total until edited | Calculation | P1 | `Site/Gmf.Marush.Care.App/src/app/features/admin/calendar/entry-dialog/money-synchronization.ts:7-24` | High |
@@ -32,11 +32,11 @@
 | RULE-016 | Salon phone display format | Calculation | P2 | `Site/Gmf.Marush.Care.Api/Models/StringExtensions.cs:5-9` | Medium |
 | RULE-017 | Online booking window: today to the same day next month, weekdays only | Validation | P0 | `Site/Gmf.Marush.Care.Api/Validation/AppointmentBookingWindow.cs:12-19` | High |
 | RULE-018 | Date picker mirrors the booking window | Validation | P2 | `Site/Gmf.Marush.Care.App/src/app/shared/components/forms/date-picker/date-picker.ts:54-86` | High |
-| RULE-019 | Online start time 12:00–20:45 on quarter hours (UI offers only to 20:00) | Validation | P0 | `Site/Gmf.Marush.Care.Api/Validation/AppointmentRequestValidator.cs:28-36` | Medium |
+| RULE-019 | Online start time 12:00–20:00 on quarter hours, as the form offers | Validation | P0 | `Site/Gmf.Marush.Care.Api/Validation/OnlineBookingHours.cs:4-12` | High |
 | RULE-020 | Booking name, surname and email are required and at most 100 characters | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/AppointmentRequestValidator.cs:14-18` | High |
-| RULE-021 | Phone must be a Serbian mobile or international number, max 16 characters | Validation | P0 | `Site/Gmf.Marush.Care.Domain/Models/Customer.cs:7` | High |
+| RULE-021 | Phone must be a whole Serbian mobile or international number, max 16 characters | Validation | P0 | `Site/Gmf.Marush.Care.Domain/Models/Customer.cs:7` | High |
 | RULE-022 | A booking lists at most 20 treatments of 1–200 characters each | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/AppointmentRequestValidator.cs:45-55` | High |
-| RULE-023 | Admin entry: 11:00–22:00, 15-minute grid, at most 4 hours | Validation | P0 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:13-34` | High |
+| RULE-023 | Admin entry: 11:00–22:00, 15-minute grid, at most 4 hours, never on a closed day | Validation | P0 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:13-34` | High |
 | RULE-024 | Admin entry needs a client or a source online request | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:35` | High |
 | RULE-025 | Admin entry money, notes and treatment limits | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:36-47` | High |
 | RULE-026 | Client record field requirements | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:29-73` | High |
@@ -59,7 +59,7 @@
 | RULE-043 | Events dispatched after commit, in the background, best effort | Policy | P1 | `Packages/Gmf.Net.Core.Common/Persistence/BaseDbContext.cs:21-51` | High |
 | RULE-044 | Appointment status set: Requested, Rejected, Approved, Performed | Lifecycle | P0 | `Site/Gmf.Marush.Care.Domain/Enumerations/AppointmentStatus.cs:4-12` | High |
 | RULE-045 | An online request starts as Requested and is flagged booked-online | Lifecycle | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Repositories/AppointmentRepository.cs:55-83` | High |
-| RULE-046 | A booking is saved only if both notification emails are sent | Lifecycle | P0 | `Site/Gmf.Marush.Care.Infrastructure/Services/AppointmentNotificationService.cs:21-33` | High |
+| RULE-046 | A booking is saved first; both notification emails follow the commit | Lifecycle | P0 | `Site/Gmf.Marush.Care.Api/Services/AppointmentRequestedHandler.cs:18-44` | High |
 | RULE-047 | Owner decision moves Requested to Approved or Rejected, once | Lifecycle | P0 | `Site/Gmf.Marush.Care.Domain/Models/AppointmentDecision.cs:4-11` | High |
 | RULE-048 | Decision email uses the client's stored language; a failed send undoes the decision | Lifecycle | P1 | `Site/Gmf.Marush.Care.Infrastructure/Services/AppointmentNotificationService.cs:35-59` | High |
 | RULE-049 | Admin entry without a request creates an Approved appointment | Lifecycle | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Repositories/CalendarEntryAppointments.cs:52-72` | High |
@@ -96,19 +96,18 @@
 **Suspected defect:** The server never recomputes the price (RULE-003).
 **Confidence:** High. The reduce (line 46) and the assignment (line 79) are explicit.
 
-### RULE-002: Online booking end = start + summed duration, in server-local time
+### RULE-002: Online booking end = start + summed duration, in Belgrade time
 **Category:** Calculation
 **Priority:** P0
 **Source:** `Site/Gmf.Marush.Care.Api/Models/AppointmentRequest.cs:15-32`
-**Plain English:** The browser adds up the selected treatment durations. The server reads the requested date and time as server-local time, sets the end to start plus that many minutes, and converts both to UTC for storage.
+**Plain English:** The browser adds up the selected treatment durations. The server reads the requested date and time as Belgrade time (RULE-006), sets the end to start plus that many minutes, and stores both as UTC instants.
 **Specification:**
   Given date 2026-12-01, time 14:30, and treatments of 60 + 60 minutes, on a server running Belgrade time (UTC+1 in December)
   When  the request is processed
   Then  the appointment runs 14:30–16:30 local and is stored as 13:30Z–15:30Z
-**Parameters:** The time zone is whatever the server host uses (`DateTimeKind.Local`).
+**Parameters:** Time zone Europe/Belgrade, named explicitly since Phase 5 (`SalonTimeZone`).
 **Edge cases handled:** A start later than the end throws (`Packages/Gmf.DDD.Common/Abstractions/Period.cs:6-9`).
-**Suspected defect:** Correct only if the host runs Europe/Belgrade time. Only a comment says so; on a UTC host every online booking would be shifted.
-**Confidence:** High. SME: is the production host guaranteed to run Europe/Belgrade time? The rewrite should name the zone explicitly.
+**Confidence:** High. The host's own zone no longer matters: Phase 5 names Europe/Belgrade explicitly (RULE-006).
 
 ### RULE-003: Server accepts the browser's price and duration unchecked
 **Category:** Calculation
@@ -155,20 +154,20 @@
 **Edge cases handled:** The same fallback is used in memory and in the database query (`CalendarRetrievalRepository.cs:39,46`).
 **Confidence:** High.
 
-### RULE-006: Calendar entries and online requests store time differently
+### RULE-006: Every appointment time is the UTC instant of its Belgrade wall-clock time
 **Category:** Calculation
 **Priority:** P0
-**Source:** `Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Calendar/CalendarSlot.cs:10-22`
-**Plain English:** An admin calendar entry stores the salon wall-clock time with offset zero (14:00 is stored as 14:00+00:00). An online request stores the real moment: server-local time converted to UTC. Each slot is built in both forms, so each kind of record is compared in its own form.
+**Source:** `Site/Gmf.Marush.Care.Domain/Models/SalonTimeZone.cs:7-17`
+**Plain English:** Admin entries, online requests and client-card visits all store the UTC instant of the salon's Belgrade wall-clock time, converted with the explicit Europe/Belgrade zone, whatever zone the server runs in. Every read converts back through the same zone, so the week query and the overlap check compare one form (`Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Calendar/CalendarSlot.cs:6-13`).
 **Specification:**
   Given an admin entry on 2026-12-01 14:00–15:00 (Belgrade, UTC+1)
   When  it is saved
-  Then  ScheduledFor = 2026-12-01T14:00+00:00
-  And   an online request for the same wall-clock time stores 2026-12-01T13:00Z
-**Parameters:** The server's local time zone.
-**Edge cases handled:** The overlap check compares each kind against its matching form.
-**Suspected defect:** The week query for online requests (`CalendarRetrievalRepository.cs:77`) compares UTC moments against a window built from offset-zero wall-clock times. Any reporting that mixes the two kinds is off by 1–2 hours.
-**Confidence:** Medium. SME/dev: should the rewrite store one form (UTC plus an explicit Europe/Belgrade zone) and migrate the entry rows?
+  Then  ScheduledFor = 2026-12-01T13:00Z
+  And   an online request for the same wall-clock time also stores 2026-12-01T13:00Z
+**Parameters:** Time zone Europe/Belgrade ("Central Europe Standard Time" in SQL Server).
+**Edge cases handled:** Summer time (UTC+2) and the change-over days. Client-card visits span the whole Belgrade day. Migration `20261205234034_StoreAppointmentTimesAsUtcInstants` converts the existing entry and card rows; its Down restores them. A SQL Server round trip was checked on winter, summer, change-over-day, card and untouched request rows.
+**Fixed in Phase 5** (2026-12-06, `modernize/phase-5-known-bugs`), as decided in the brief's §7. Before: entries stored the wall-clock time with a zero offset and requests the server-local instant.
+**Confidence:** High. Verified.
 
 ### RULE-007: Calendar week = Monday + 6 working days (Mon–Sat)
 **Category:** Calculation
@@ -337,19 +336,19 @@
 **Edge cases handled:** Month-end clamping. `onBeforeSelect` blocks only Sunday; Saturday is blocked only by how cells render.
 **Confidence:** High.
 
-### RULE-019: Online start time 12:00–20:45 on quarter hours (UI offers only to 20:00)
+### RULE-019: Online start time 12:00–20:00 on quarter hours, as the form offers
 **Category:** Validation
 **Priority:** P0
-**Source:** `Site/Gmf.Marush.Care.Api/Validation/AppointmentRequestValidator.cs:28-36`
-**Plain English:** The server accepts a start hour of 12–20 with minutes 00, 15, 30 or 45. The customer form offers only 12:00–20:00 (33 options, `customer-details.ts`). Nothing checks that start plus duration ends by closing time.
+**Source:** `Site/Gmf.Marush.Care.Api/Validation/OnlineBookingHours.cs:4-12`
+**Plain English:** The server accepts a start from 12:00 to 20:00 on minutes 00, 15, 30 or 45, the same 33 times the customer form offers (`customer-details.ts`). Nothing checks that start plus duration ends by closing time.
 **Specification:**
-  Given a request at 20:45
+  Given a request at 20:00
   When  it is validated
-  Then  it is accepted (the UI never offers it), while 21:00 and 12:10 are rejected
-**Parameters:** Hours 12–20. Minutes {0, 15, 30, 45}.
+  Then  it is accepted, while 20:15, 20:45, 21:00, 11:45 and 12:10 are rejected
+**Parameters:** First start 12:00, last start 20:00, step 15 minutes.
 **Edge cases handled:** Minutes off the grid are rejected.
-**Suspected defect:** The browser and server disagree on the last start (20:00 vs 20:45). A 20:45 start with a 3-hour treatment ends at 23:45, past the 22:00 admin grid.
-**Confidence:** Medium. SME: is the last online start 20:00 or 20:45, and must a booking end by a closing time?
+**Fixed in Phase 5** (2026-12-06, `modernize/phase-5-known-bugs`), as decided in the brief's §7. Before: the server accepted up to 20:45.
+**Confidence:** High. Verified.
 
 ### RULE-020: Booking name, surname and email are required and at most 100 characters
 **Category:** Validation
@@ -365,18 +364,18 @@
 **Suspected defect:** An empty or blank name passes validation. The `Customer` constructor then throws `ArgumentException`, giving a 500 instead of a 400. Only crafted calls reach this.
 **Confidence:** High.
 
-### RULE-021: Phone must be a Serbian mobile or international number, max 16 characters
+### RULE-021: Phone must be a whole Serbian mobile or international number, max 16 characters
 **Category:** Validation
 **Priority:** P0
 **Source:** `Site/Gmf.Marush.Care.Domain/Models/Customer.cs:7`
-**Plain English:** Phones are checked against `^(06\d{7,8})|(\+\d{10,13})$` on booking requests and on every client phone, with a maximum of 16 characters on bookings.
+**Plain English:** Phones are checked against `^(?:06\d{7,8}|\+\d{10,13})$` on booking requests and on every client phone, with a maximum of 16 characters on bookings. The pattern is anchored at both ends, like the browser's.
 **Specification:**
   Given phone "0641234567"
   When  it is validated
-  Then  it is accepted, as is "+381641234567"; "0123" is rejected
+  Then  it is accepted, as is "+381641234567"; "0123", "0641234567abc" and "abc+38164123456" are rejected
 **Parameters:** Local numbers are 06 plus 7–8 digits. International numbers are + plus 10–13 digits. Max length 16 (`PhonesConfiguration.PhoneLength`).
-**Edge cases handled:** None beyond the regex.
-**Suspected defect:** The regex is half-anchored: `^` binds only the first branch and `$` only the second. "0641234567abc" and "abc+38164123456" pass. The browser regex `^(?:06\d{7,8}|\+\d{10,13})$` is correct. Logged as SEC-015; the phone is HTML-encoded in email once the security patch is applied.
+**Edge cases handled:** Text before or after a valid number is rejected.
+**Fixed in Phase 5** (2026-12-06, `modernize/phase-5-known-bugs`), as decided in the brief's §7. Before: the regex was half-anchored, so trailing or leading text passed (SEC-015).
 **Confidence:** High. Verified.
 
 ### RULE-022: A booking lists at most 20 treatments of 1–200 characters each
@@ -396,22 +395,23 @@
 - Names are never checked against the catalog.
 **Confidence:** High. SME: must a booking include at least one treatment, and must names come from the catalog?
 
-### RULE-023: Admin entry: 11:00–22:00, 15-minute grid, at most 4 hours
+### RULE-023: Admin entry: 11:00–22:00, 15-minute grid, at most 4 hours, never on a closed day
 **Category:** Validation
 **Priority:** P0
 **Source:** `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:13-34`
-**Plain English:** An entry must satisfy all of these; the browser mirrors them with a 16-slot cap:
+**Plain English:** An entry must satisfy all of these; the browser mirrors the time rules with a 16-slot cap:
 - start ≥ 11:00, before 22:00, on a quarter hour;
 - end > 11:00 and ≤ 22:00, after the start;
-- length a multiple of 15 minutes and at most 4 hours.
+- length a multiple of 15 minutes and at most 4 hours;
+- a new entry, or an edit that moves one, is not on a Sunday or on a date with a NonWorkingDay note (`Site/Gmf.Marush.Care.Domain/Models/CalendarBooking.cs:24-40`, 409 `CalendarDayClosedException`).
 **Specification:**
-  Given an entry 18:00–22:00
+  Given an entry 18:00–22:00 on a Wednesday
   When  it is saved
-  Then  it is accepted; 17:45–22:00 (4h15), 18:00–22:15 and 14:10–15:10 are rejected ("Termin ne može trajati duže od 4 sata.", "Trajanje mora biti na 15 minuta.")
+  Then  it is accepted; 17:45–22:00 (4h15), 18:00–22:15 and 14:10–15:10 are rejected ("Termin ne može trajati duže od 4 sata.", "Trajanje mora biti na 15 minuta."), and a Sunday or a non-working day gets 409
 **Parameters:** CalendarStart 11:00, CalendarEnd 22:00, step 15 minutes, MaximumDurationInHours 4.
-**Edge cases handled:** A zero-length entry is rejected.
-**Suspected defect:** There is no weekday or closed-day restriction: admin entries are accepted on Sundays, past dates and non-working days.
-**Confidence:** High. Verified. SME: should admin entries be blocked on Sundays or on days marked non-working?
+**Edge cases handled:** A zero-length entry is rejected. Past dates stay allowed. An entry that is not moved stays editable after its day is marked non-working. The entry dialog's 409 message names both an overlap and a closed day.
+**Fixed in Phase 5** (2026-12-06, `modernize/phase-5-known-bugs`), as decided in the brief's §7. Before: entries were accepted on Sundays and non-working days.
+**Confidence:** High. Verified.
 
 ### RULE-024: Admin entry needs a client or a source online request
 **Category:** Validation
@@ -582,7 +582,7 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
   And   14:30–15:30 gets 409
   And   a Rejected online request at 14:00 does not block
 **Parameters:** Blocking request statuses are {Requested, Approved}. Default duration 1 hour.
-**Edge cases handled:** Back-to-back slots, the record's own appointment, the two time-storage forms (RULE-006).
+**Edge cases handled:** Back-to-back slots, the record's own appointment. Entries and requests store one time form (RULE-006).
 **Suspected defect:** Only admin calendar writes run this check. Public booking (`Site/Gmf.Marush.Care.Services/Domain/Appointment/Service.cs:12-23`) never checks occupancy, so two customers can request the same slot or a slot already filled. NonWorkingDay notes are ignored too.
 **Confidence:** High. Verified. SME: should public booking reject taken slots, or is the owner's manual approval the intended guard?
 
@@ -760,19 +760,19 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
 **Edge cases handled:** For a known client, the existing email and phone rows are reused (RULE-036).
 **Confidence:** High.
 
-### RULE-046: A booking is saved only if both notification emails are sent
+### RULE-046: A booking is saved first; both notification emails follow the commit
 **Category:** Lifecycle
 **Priority:** P0
-**Source:** `Site/Gmf.Marush.Care.Infrastructure/Services/AppointmentNotificationService.cs:21-33`
-**Plain English:** After a request, the owner gets an email with approve and reject links, then the customer gets a "request submitted" email. If either fails, the pending changes are detached and the request is not saved.
+**Source:** `Site/Gmf.Marush.Care.Api/Services/AppointmentRequestedHandler.cs:18-44`
+**Plain English:** A valid request is saved and the visitor gets 200. Only after the commit does the event queue email the owner (approve and reject links), then the customer ("request submitted"), in the customer's language. A failed email is logged as an error naming the appointment, and the other email is still sent; the booking stays.
 **Specification:**
   Given a valid booking request
   When  the owner email succeeds but the customer email throws
-  Then  changes are detached, the error propagates, nothing is saved and the visitor sees an error
+  Then  the booking is stored, the visitor sees 200, the owner has the links, and the failure is logged
 **Parameters:** The owner address is `SmtpSettings.Username`. The owner subject is the hardcoded "Marush: Space of Care - zahtev za zakazivanje termina". The customer subject is `Labels.AppointmentSubmitedTitle`.
-**Edge cases handled:** The appointment GUID is generated before the save, so the owner email can carry it.
-**Suspected defect:** The owner email goes first. If the customer email then fails, the owner holds approve and reject links for an appointment that was never saved.
-**Confidence:** High.
+**Edge cases handled:** The appointment GUID is generated before the save, so the owner email can carry it. If the save fails, no email is sent (`Site/Gmf.Marush.Care.Infrastructure/Services/AppointmentNotificationService.cs:22-25` queues the event only).
+**Fixed in Phase 5** (2026-12-06, `modernize/phase-5-known-bugs`), as decided in the brief's §7. Before: the emails were sent inside the request, and a failed customer email undid the booking after the owner already had its links.
+**Confidence:** High. Verified.
 
 ### RULE-047: Owner decision moves Requested to Approved or Rejected, once
 **Category:** Lifecycle
@@ -939,18 +939,14 @@ These are the Medium-confidence rules, plus High-confidence rules with an open q
 
 | Rule | Priority | Question |
 |---|---|---|
-| RULE-006 | P0 | Should the rewrite store one time form (UTC plus Europe/Belgrade) and migrate the entry rows? |
-| RULE-019 | P0 | Is the last online start 20:00 (UI) or 20:45 (API)? Must a booking end by a closing time? |
 | RULE-036 | P0 | Should a booking match an existing client on email OR phone? Should a new name update the client? |
 | RULE-038 | P0 | What is the production JWT expiry in minutes? |
 | RULE-042 | P0 | Is "commit unless exception or invalid model" the intended rule? The decision redirect and the failed-login audit depend on it. |
 | RULE-050 | P0 | When a request is placed on the calendar, should it become Approved, and should the client be told? |
 | RULE-054 | P0 | Should deleting an entry cancel the appointment (keep the history, notify the client) instead of erasing it? |
-| RULE-002 | P0 | Is the production host guaranteed to run Europe/Belgrade time? |
 | RULE-003 | P0 | Should the server recompute price and duration from a server-side catalog? What duration range is allowed? |
 | RULE-012 | P0 | Should the treatment catalog move to server-side data with effective dates? |
 | RULE-017 | P0 | Should requests for a time already past be blocked? Is there a minimum lead time? |
-| RULE-023 | P0 | Should admin entries be blocked on Sundays or on non-working days? |
 | RULE-030 | P0 | Confirm a request is rejected when the token is invalid OR the score is below 0.25 (SEC-001). |
 | RULE-031 | P0 | Is there an account-lockout policy? Should a rehash-needed password still log the user in? |
 | RULE-033 | P0 | Should public booking reject slots that are already taken, or is the owner's approval the guard? |
