@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 using Gmf.Mail.Common.Contracts;
 using Gmf.Marush.Care.Api.Models.Templates;
 using Gmf.Marush.Care.Api.Resources;

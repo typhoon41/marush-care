@@ -1,4 +1,4 @@
-﻿using Gmf.DDD.Common.Contracts;
+﻿using GMForce.NDDD.Contracts;
 using Microsoft.AspNetCore.Mvc.Filters;
 
 namespace Gmf.Net.Core.Common.Initialization.Filters;

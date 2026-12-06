@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Gmf.DDD.Common.Concepts;
+using GMForce.NDDD.Concepts;
 
 namespace Gmf.Marush.Care.Domain.Models;
 public class Customer : Entity<Guid>

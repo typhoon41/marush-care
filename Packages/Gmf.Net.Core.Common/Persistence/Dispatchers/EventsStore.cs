@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 
 namespace Gmf.Net.Core.Common.Persistence.Dispatchers;
 public class EventsStore([NotNull] IDispatchEvents eventsDispatcher) : IStoreEvents

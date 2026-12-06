@@ -1,5 +1,5 @@
 ﻿using Autofac;
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 using Gmf.Mail.Common.Contracts;
 using Gmf.Marush.Care.Api.Services;
 using Gmf.Marush.Care.Infrastructure.Data;

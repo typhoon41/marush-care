@@ -1,4 +1,4 @@
-﻿using Gmf.DDD.Common.Contracts;
+﻿using GMForce.NDDD.Contracts;
 using Gmf.Marush.Care.Services.Models;
 
 namespace Gmf.Marush.Care.Services.Events;

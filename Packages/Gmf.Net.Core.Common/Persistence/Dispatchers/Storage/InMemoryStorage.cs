@@ -1,5 +1,5 @@
 ﻿using System.Threading.Channels;
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 
 namespace Gmf.Net.Core.Common.Persistence.Dispatchers.Storage;
 

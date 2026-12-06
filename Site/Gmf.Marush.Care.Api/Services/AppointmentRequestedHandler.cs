@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 using Gmf.Mail.Common.Contracts;
 using Gmf.Mail.Common.Models;
 using Gmf.Marush.Care.Services.Events;

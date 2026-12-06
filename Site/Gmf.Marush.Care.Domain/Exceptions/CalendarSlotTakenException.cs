@@ -1,5 +1,5 @@
 using System.Globalization;
-using Gmf.DDD.Common.Concepts;
+using GMForce.NDDD.Concepts;
 using Gmf.Marush.Care.Domain.Models;
 
 namespace Gmf.Marush.Care.Domain.Exceptions;

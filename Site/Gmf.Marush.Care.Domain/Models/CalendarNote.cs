@@ -1,4 +1,4 @@
-using Gmf.DDD.Common.Concepts;
+using GMForce.NDDD.Concepts;
 using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Domain.Models;
