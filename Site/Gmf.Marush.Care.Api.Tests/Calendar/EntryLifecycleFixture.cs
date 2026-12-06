@@ -1,5 +1,5 @@
-﻿using System.Globalization;
-using System.Net;
+﻿using System.Net;
+using Gmf.Marush.Care.Api.Tests.Calendar.Sources;
 using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Api.Tests.Calendar;
@@ -76,7 +76,19 @@ public sealed class EntryLifecycleFixture
         var visit = await desk.ScheduleNewClient(new CustomerCardBody(), day, new TimeOnly(15, 0), new TimeOnly(16, 0));
 
         var stored = new StoredStarts(await StartOf(request), await StartOf(visit.AppointmentId));
-        stored.ShouldEqual(new StoredStarts(BelgradeTime.Instant(day, SalonHours.Noon), BelgradeTime.Instant(day, new TimeOnly(15, 0))));
+        stored.ShouldEqual(new StoredStarts(StoredTime.Of(day, SalonHours.Noon), StoredTime.Of(day, new TimeOnly(15, 0))));
+    }
+
+    /// <remarks>Written-out instants, so a wrong salon time zone fails even though other expectations reuse it.</remarks>
+    [TestCaseSource(typeof(StoredInstantSource), nameof(StoredInstantSource.Cases))]
+    public async Task StoreSalonTimeAsUtcInstant(StoredInstantData instant)
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+
+        var visit = await desk.ScheduleNewClient(new CustomerCardBody(), instant.Day, new TimeOnly(14, 0), new TimeOnly(15, 0));
+
+        var stored = await StartOf(visit.AppointmentId);
+        stored.ShouldEqual(instant.ExpectedStart);
     }
 
     [Test]
@@ -105,5 +117,5 @@ public sealed class EntryLifecycleFixture
         status.ShouldEqual(HttpStatusCode.NotFound);
     }
 
-    private async Task<string?> StartOf(Guid appointmentId) => (await _stored.ById(appointmentId))?.ScheduledFor.ToString("O", CultureInfo.InvariantCulture);
+    private async Task<string?> StartOf(Guid appointmentId) => await _stored.ById(appointmentId) is { } stored ? StoredTime.Text(stored.ScheduledFor) : null;
 }

@@ -44,7 +44,7 @@ This table is the only place that links a business rule to its tests. Test names
 | RULE-003 | OnlineBookingFixture: StoreSumAndDurationUnchecked [3], RejectSumOutsideMoneyRange [2], EmailDeveloperOnNegativeDuration |
 | RULE-004 | CalendarEntryValidationFixture: RejectMoneyAboveMaximumInSerbian, FormatMoneyMessageInRequestCulture, StoreMoneyWithinLimitsAsSent [4] |
 | RULE-005 | SlotConflictFixture: CountEntryWithoutEndAsHour, ShowEntryWithoutEndAsHour, ShowRequestWithoutEndAsHour |
-| RULE-006 (fixed in Phase 5) | EntryLifecycleFixture: StoreRequestAndEntryAsBelgradeInstants, CreateApprovedSerbianAppointment, KeepRequestRequestedForChosenClient. CustomerCardFixture: AddPerformedKeepListedDeleteRest (whole Belgrade day). The migration's SQL Server round trip is checked by hand (Phase 5 notes below), not by InMemory. |
+| RULE-006 (fixed in Phase 5) | EntryLifecycleFixture: StoreSalonTimeAsUtcInstant [2] (written-out winter and summer instants), StoreRequestAndEntryAsBelgradeInstants, CreateApprovedSerbianAppointment, KeepRequestRequestedForChosenClient. CustomerCardFixture: AddPerformedKeepListedDeleteRest (whole Belgrade day). The migration's SQL Server round trip is checked by hand (Phase 5 notes below), not by InMemory. |
 | RULE-012 | `appointment-page.spec.ts`, `treatment-selection.spec.ts` |
 | RULE-017 | BookingWindowFixture: AcceptWeekdaysUntilSameDayNextMonth [7]. Also `date-picker.spec.ts`. |
 | RULE-019 (fixed in Phase 5) | BookingWindowFixture: AcceptQuarterHoursFromNoonToEight [7] |
