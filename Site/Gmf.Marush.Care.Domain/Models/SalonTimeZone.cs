@@ -1,4 +1,6 @@
-﻿namespace Gmf.Marush.Care.Domain.Models;
+using GMForce.NDDD.Abstractions;
+
+namespace Gmf.Marush.Care.Domain.Models;
 
 /// <summary>
 /// The salon works on Belgrade time, whatever zone the server runs in. Every appointment time is stored as the UTC
@@ -6,12 +8,11 @@
 /// </summary>
 public static class SalonTimeZone
 {
-    private static readonly TimeZoneInfo Belgrade = TimeZoneInfo.FindSystemTimeZoneById("Europe/Belgrade");
+    public static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Belgrade");
 
-    public static DateTimeOffset Instant(DateOnly day, TimeOnly time) =>
-        new(TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(time, DateTimeKind.Unspecified), Belgrade));
+    public static DateTimeOffset Instant(DateOnly day, TimeOnly time) => Period.Within(day, time, time, Zone).StartDate;
 
-    public static DateTime WallClock(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Belgrade).DateTime;
+    public static Period WholeDays(DateOnly first, DateOnly last) => Period.Days(first, last, Zone);
 
-    public static DateOnly DayOf(DateTimeOffset instant) => DateOnly.FromDateTime(WallClock(instant));
+    public static DateOnly DayOf(DateTimeOffset instant) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone).DateTime);
 }

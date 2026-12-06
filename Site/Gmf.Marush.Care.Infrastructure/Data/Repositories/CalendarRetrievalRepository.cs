@@ -23,7 +23,7 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
     {
         var week = CalendarWeekRange.For(weekStart);
         var dtos = await EntriesWithDetails
-            .Where(entry => entry.Appointment.ScheduledFor >= week.Start && entry.Appointment.ScheduledFor <= week.End)
+            .Where(entry => entry.Appointment.ScheduledFor >= week.StartDate && entry.Appointment.ScheduledFor <= week.EndDate)
             .OrderBy(entry => entry.Appointment.ScheduledFor)
             .ToListAsync();
         return dtos.Select(entry => entry.ToDomain());
@@ -33,7 +33,7 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
     // Back-to-back periods do not count, and neither does the appointment the caller is saving.
     public async Task<bool> IsOccupied(CalendarBooking booking)
     {
-        var slot = CalendarSlot.Of(booking.Period);
+        var period = booking.Period;
         var defaultHours = AppointmentDto.DefaultDuration.TotalHours;
         return await context.Set<AppointmentDto>()
             .AsNoTracking()
@@ -46,7 +46,7 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
                 IsVisibleRequest = StatusesVisibleInCalendar.Contains(appointment.Status.Id)
             })
             .AnyAsync(taken => (taken.HasEntry || taken.IsVisibleRequest)
-                               && taken.ScheduledFor < slot.End && taken.End > slot.Start);
+                               && taken.ScheduledFor < period.EndDate && taken.End > period.StartDate);
     }
 
     public async Task<bool> IsNonWorkingDay(DateOnly day) =>
@@ -74,7 +74,7 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
             .Include(appointment => appointment.Customer)
             .Include(appointment => appointment.Status)
             .Include(appointment => appointment.Treatments)
-            .Where(appointment => appointment.ScheduledFor >= week.Start && appointment.ScheduledFor <= week.End
+            .Where(appointment => appointment.ScheduledFor >= week.StartDate && appointment.ScheduledFor <= week.EndDate
                                   && StatusesVisibleInCalendar.Contains(appointment.Status.Id)
                                   && !_entries.Any(entry => entry.AppointmentId == appointment.Id))
             .OrderBy(appointment => appointment.ScheduledFor)

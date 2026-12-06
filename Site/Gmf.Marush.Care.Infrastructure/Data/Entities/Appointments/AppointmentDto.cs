@@ -1,10 +1,11 @@
-﻿using GMForce.NDDD.Persistance;
+﻿using GMForce.NDDD.Abstractions;
+using GMForce.NDDD.Persistance;
 using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Domain.Models;
-using Gmf.Marush.Care.Infrastructure.Data.Entities.Calendar;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Customers;
 
 namespace Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
+
 public record AppointmentDto : EntityDto
 {
     public static readonly TimeSpan DefaultDuration = TimeSpan.FromHours(1);
@@ -30,9 +31,8 @@ public record AppointmentDto : EntityDto
 
     public CalendarAppointment MapToCalendarAppointment()
     {
-        var start = SalonTimeZone.WallClock(ScheduledFor);
-        var end = SalonTimeZone.WallClock(End());
-        return new CalendarAppointment(Id, DateOnly.FromDateTime(start), TimeOnly.FromDateTime(start), TimeOnly.FromDateTime(end),
+        var period = CalendarPeriod.Of(ScheduledFor, End());
+        return new CalendarAppointment(Id, period.Date, period.StartTime, period.EndTime,
             $"{Customer.Name} {Customer.Surname}".Trim(), Phone, Email ?? string.Empty, Status.Name, Description,
             Money, TreatmentNames());
     }
@@ -66,24 +66,26 @@ public record AppointmentDto : EntityDto
         CustomerEmail = email;
     }
 
-    public void Schedule(CalendarPeriod period)
+    public void Schedule(Period period)
     {
-        var slot = CalendarSlot.Of(period);
-        ScheduledFor = slot.Start;
-        ExpectedEndTime = slot.End;
+        ScheduledFor = period.StartDate;
+        ExpectedEndTime = period.EndDate;
     }
 
-    public static AppointmentDto MapFrom(CustomerDetails customer, CustomerAppointment appointment, AppointmentStatusDto status, CustomerDto entity) => new()
+    public static AppointmentDto MapFrom(CustomerDetails customer, CustomerAppointment appointment, AppointmentStatusDto status, CustomerDto entity)
     {
-        Language = "sr",
-        Phone = entity.Phones.First().PhoneNumber ?? string.Empty,
-        Email = entity.Emails.FirstOrDefault()?.Email ?? string.Empty,
-        ScheduledFor = SalonTimeZone.Instant(appointment.Date, TimeOnly.MinValue),
-        ExpectedEndTime = SalonTimeZone.Instant(appointment.Date, TimeOnly.MaxValue),
-        Description = appointment.Description,
-        Customer = entity,
-        Status = status,
-        CustomerPhone = entity.Phones.First(),
-        CustomerEmail = entity.Emails.FirstOrDefault()
-    };
+        var visit = new AppointmentDto
+        {
+            Language = "sr",
+            Phone = entity.Phones.First().PhoneNumber ?? string.Empty,
+            Email = entity.Emails.FirstOrDefault()?.Email ?? string.Empty,
+            Description = appointment.Description,
+            Customer = entity,
+            Status = status,
+            CustomerPhone = entity.Phones.First(),
+            CustomerEmail = entity.Emails.FirstOrDefault()
+        };
+        visit.Schedule(SalonTimeZone.WholeDays(appointment.Date, appointment.Date));
+        return visit;
+    }
 }
