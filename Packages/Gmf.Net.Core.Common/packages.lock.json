@@ -22,6 +22,12 @@
           "FluentValidation.DependencyInjectionExtensions": "11.11.0"
         }
       },
+      "GMForce.NDDD": {
+        "type": "Direct",
+        "requested": "[0.2.0, )",
+        "resolved": "0.2.0",
+        "contentHash": "Hagb1nkAZvQ7PygKM1jzzjYsLa6rZdKc1mulZRnr4nIlrZ9KdUr+FEbTHjjEq5PeTivc1HyWLJ4vA5RsxatOyQ=="
+      },
       "MicroElements.Swashbuckle.FluentValidation": {
         "type": "Direct",
         "requested": "[7.2.1, )",
@@ -970,9 +976,6 @@
         "type": "Transitive",
         "resolved": "8.0.0",
         "contentHash": "7mu9v0QDv66ar3DpGSZHg9NuNcxDaaAcnMULuZlaTpP9+hwXhrxNGsF5GmLkSHxFdb5bBc1TzeujsRgTrPWi+Q=="
-      },
-      "gmf.ddd.common": {
-        "type": "Project"
       },
       "Autofac": {
         "type": "CentralTransitive",

@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using Gmf.DDD.Common.Contracts;
-using Gmf.DDD.Common.Persistance;
+using GMForce.NDDD.Contracts;
+using GMForce.NDDD.Persistance;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gmf.Net.Core.Common.Persistence;

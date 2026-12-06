@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 
 namespace Gmf.Marush.Care.Api.Tests.CodeBooks;
 
@@ -7,6 +7,7 @@ public static class ApiRoute
 {
     public const string Appointment = "api/appointment";
     public const string CalendarEntry = "api/calendar/entry";
+    public const string CalendarNote = "api/calendar/note";
     public const string Customer = "api/customer";
     public const string AllCustomers = "api/customer/get-all";
     public const string Login = "api/user/login";

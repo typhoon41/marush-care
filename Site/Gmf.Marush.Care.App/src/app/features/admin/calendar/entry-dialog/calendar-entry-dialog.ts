@@ -34,7 +34,7 @@ export class CalendarEntryDialog {
     readonly saved = output<void>();
     readonly deleted = output<void>();
 
-    /** A save was rejected because the time is taken, so the week on screen is out of date. */
+    /** A save was rejected because the time is taken or the day closed, so the week on screen is out of date. */
     readonly conflicted = output<void>();
 
     private readonly dialog = viewChild.required(Dialog);
@@ -45,7 +45,7 @@ export class CalendarEntryDialog {
     protected readonly operation = new DialogOperation(this.dialog);
     protected readonly entryForm = new EntryDialogForm(this.formBuilder, this.clients, this.editingEntry);
 
-    protected readonly overlapRejected = computed(() => this.operation.failureStatus() === HttpStatusCode.Conflict);
+    protected readonly slotUnavailable = computed(() => this.operation.failureStatus() === HttpStatusCode.Conflict);
 
     constructor() {
         // A failure message describes the values that were sent, so it goes once they are edited.
@@ -74,7 +74,7 @@ export class CalendarEntryDialog {
 
         if (await this.operation.run(this.persist)) {
             this.saved.emit();
-        } else if (this.overlapRejected()) {
+        } else if (this.slotUnavailable()) {
             this.conflicted.emit();
         }
     };

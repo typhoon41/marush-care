@@ -1,6 +1,6 @@
 ﻿using System.Linq.Expressions;
 using FluentValidation;
-using Gmf.DDD.Common.Abstractions;
+using GMForce.NDDD.Abstractions;
 using Gmf.Marush.Care.Api.Models.Customers;
 using Gmf.Marush.Care.Api.Resources;
 using Gmf.Marush.Care.Domain.Models;

@@ -1,5 +1,5 @@
 ﻿using Gmf.Marush.Care.Domain.Models;
-using Gmf.Net.Core.Common.Persistence.Handlers;
+using GMForce.NDDD.Contracts;
 
 namespace Gmf.Marush.Care.Domain.Events.User;
 

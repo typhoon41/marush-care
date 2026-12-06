@@ -1,4 +1,4 @@
-﻿using Gmf.DDD.Common.Contracts;
+﻿using GMForce.NDDD.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics.CodeAnalysis;

@@ -13,7 +13,6 @@
     <File Path="Deployment/Variables/variables.test.yaml" />
   </Folder>
   <Folder Name="/Packages/">
-    <Project Path="Packages/Gmf.DDD.Common/Gmf.DDD.Common.csproj" />
     <Project Path="Packages/Gmf.Mail.Common/Gmf.Mail.Common.csproj" />
     <Project Path="Packages/Gmf.Net.Core.Common/Gmf.Net.Core.Common.csproj" />
   </Folder>

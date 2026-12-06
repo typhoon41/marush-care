@@ -1,4 +1,4 @@
-﻿using Gmf.DDD.Common.Contracts;
+﻿using GMForce.NDDD.Contracts;
 using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Customers;

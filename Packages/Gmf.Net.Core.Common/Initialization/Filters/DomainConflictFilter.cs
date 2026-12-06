@@ -1,4 +1,4 @@
-using Gmf.DDD.Common.Concepts;
+using GMForce.NDDD.Concepts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 

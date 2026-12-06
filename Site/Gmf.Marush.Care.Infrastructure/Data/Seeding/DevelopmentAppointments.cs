@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Gmf.Marush.Care.Infrastructure.Data.Seeding;
 
 /// <summary>
-/// Adds the seeded visits the way the app stores them: a calendar entry keeps its wall-clock time,
-/// an online request keeps the instant it has in the server's time zone (see <see cref="CalendarSlot"/>).
+/// Adds the seeded visits the way the app stores them: calendar entries and online requests alike as the UTC
+/// instants of their Belgrade wall-clock times (see <see cref="Domain.Models.CalendarPeriod"/>).
 /// </summary>
 public class DevelopmentAppointments(IReadOnlyList<CustomerDto> customers, DateOnly monday)
 {
@@ -38,9 +38,7 @@ public class DevelopmentAppointments(IReadOnlyList<CustomerDto> customers, DateO
     private AppointmentDto RequestFor(DevelopmentVisit visit, AppointmentStatusDto status)
     {
         var appointment = AppointmentFor(visit, status);
-        var slot = CalendarSlot.Of(visit.PeriodIn(monday));
-        appointment.ScheduledFor = slot.RequestedStart;
-        appointment.ExpectedEndTime = slot.RequestedEnd;
+        appointment.Schedule(visit.PeriodIn(monday));
         appointment.BookedOnline = true;
         return appointment;
     }

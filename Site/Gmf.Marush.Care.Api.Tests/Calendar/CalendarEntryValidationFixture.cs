@@ -1,6 +1,5 @@
 ﻿using System.Net;
 using Gmf.Marush.Care.Api.Tests.Calendar.Sources;
-using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Api.Tests.Calendar;
 
@@ -51,22 +50,6 @@ public sealed class CalendarEntryValidationFixture
 
         var placed = new PlacedMoney(status, (await _stored.SingleForEmail(card.Email)).Money);
         placed.ShouldEqual(new PlacedMoney(HttpStatusCode.Created, amount.Money));
-    }
-
-    /// <remarks>Blocking Sundays is reviewed as wrong (Phase 5 blocks Sundays for admin entries); today a Sunday entry is accepted.</remarks>
-    [Test]
-    public async Task AcceptSunday()
-    {
-        using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody();
-        var client = await desk.NewClient(card);
-        var sunday = new DateOnly(2031, 3, 9);
-
-        var status = await desk.Place(CalendarEntryBody.ForCustomer(client, sunday, SalonHours.Noon, SalonHours.OneHourAfterNoon));
-
-        var expected = PlacedAppointment.OnCalendar(AppointmentStatus.Approved.Value, client, card.Phones[0], sunday, SalonHours.Noon, SalonHours.OneHourAfterNoon);
-        var placed = await _stored.Placement(status, await _stored.SingleForEmail(card.Email));
-        placed.ShouldEqual(expected);
     }
 
     [Test]

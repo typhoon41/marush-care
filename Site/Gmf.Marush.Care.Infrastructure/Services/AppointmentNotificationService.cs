@@ -1,8 +1,10 @@
-﻿using Gmf.Mail.Common.Contracts;
-using Gmf.Mail.Common.Models;
+﻿using System.Globalization;
+using GMForce.NDDD.Contracts;
+using Gmf.Mail.Common.Contracts;
 using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Services.Application.Contracts;
+using Gmf.Marush.Care.Services.Events;
 using Gmf.Marush.Care.Services.Models;
 using Gmf.Net.Core.Common.Initialization;
 using Microsoft.Extensions.Logging;
@@ -10,27 +12,17 @@ using Microsoft.Extensions.Logging;
 namespace Gmf.Marush.Care.Infrastructure.Services;
 
 public class AppointmentNotificationService(IAppointmentRepository appointmentRepository, CultureResolver cultureResolver,
-    ISendEmailTemplate emailService, SmtpSettings smtpSettings, ILogger<AppointmentNotificationService> logger) : INotifyAboutAppointments
+    ISendEmailTemplate emailService, IStoreEvents integrationEvents, ILogger<AppointmentNotificationService> logger) : INotifyAboutAppointments
 {
     private readonly IAppointmentRepository _appointmentRepository = appointmentRepository;
     private readonly CultureResolver _cultureResolver = cultureResolver;
     private readonly ISendEmailTemplate _emailService = emailService;
-    private readonly SmtpSettings _smtpSettings = smtpSettings;
     private readonly ILogger<AppointmentNotificationService> _logger = logger;
 
-    public async Task SendAppointmentNotificationTo(Customer customer, NotificationDetails notificationDetails)
-    {
-        try
-        {
-            await _emailService.Send(_smtpSettings.Username, notificationDetails.SecondaryTemplate, "Marush: Space of Care - zahtev za zakazivanje termina");
-            await _emailService.Send(customer.Email, notificationDetails.PrimaryTemplate, notificationDetails.PrimaryTitle);
-        }
-        catch
-        {
-            _appointmentRepository.DetachAll();
-            throw;
-        }
-    }
+    /// <summary>The emails go out only after the booking is committed, so the owner never gets links to an unsaved request.</summary>
+    public void NotifyAboutRequest(Guid appointmentId, Customer customer, NotificationDetails notificationDetails) =>
+        integrationEvents.Add(new AppointmentRequested(appointmentId, customer.Email,
+            CultureInfo.CurrentCulture.TwoLetterISOLanguageName, notificationDetails));
 
     public async Task<bool> SendDecisionNotification(bool decision, Guid appointmentId, Func<NotificationDetails> getNotificationDetails)
     {
