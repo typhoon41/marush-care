@@ -19,7 +19,7 @@
 | RULE-003 | Server accepts the browser's price and duration unchecked | Calculation | P0 | `Site/Gmf.Marush.Care.Api/Validation/AppointmentRequestValidator.cs:42-55` | High |
 | RULE-004 | Money is decimal(10,2), at most 99,999,999.99 RSD | Calculation | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Configurations/Appointments/AppointmentConfiguration.cs:12-31` | High |
 | RULE-005 | An appointment without an end time lasts 1 hour | Calculation | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Appointments/AppointmentDto.cs:10-39` | High |
-| RULE-006 | Every appointment time is the UTC instant of its Belgrade wall-clock time | Calculation | P0 | `Site/Gmf.Marush.Care.Domain/Models/SalonTimeZone.cs:7-17` | High |
+| RULE-006 | Every appointment time is the UTC instant of its Belgrade wall-clock time | Calculation | P0 | `Site/Gmf.Marush.Care.Domain/Models/CalendarPeriod.cs:6-7` | High |
 | RULE-007 | Calendar week = Monday + 6 working days (Mon–Sat) | Calculation | P1 | `Site/Gmf.Marush.Care.Domain/Models/CalendarWeek.cs:8-16` | High |
 | RULE-008 | A visit added on the client card covers the whole day | Calculation | P1 | `Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Appointments/AppointmentDto.cs:77-89` | Medium |
 | RULE-009 | Admin entry price follows the treatment total until edited | Calculation | P1 | `Site/Gmf.Marush.Care.App/src/app/features/admin/calendar/entry-dialog/money-synchronization.ts:7-24` | High |
@@ -106,7 +106,7 @@
   When  the request is processed
   Then  the appointment runs 14:30–16:30 local and is stored as 13:30Z–15:30Z
 **Parameters:** Time zone Europe/Belgrade, named explicitly since Phase 5 (`SalonTimeZone`).
-**Edge cases handled:** A start later than the end throws (`Packages/Gmf.DDD.Common/Abstractions/Period.cs:6-9`).
+**Edge cases handled:** A start later than the end throws (`Period`'s constructor, GMForce.NDDD 0.2.0).
 **Confidence:** High. The host's own zone no longer matters: Phase 5 names Europe/Belgrade explicitly (RULE-006).
 
 ### RULE-003: Server accepts the browser's price and duration unchecked
@@ -157,8 +157,8 @@
 ### RULE-006: Every appointment time is the UTC instant of its Belgrade wall-clock time
 **Category:** Calculation
 **Priority:** P0
-**Source:** `Site/Gmf.Marush.Care.Domain/Models/SalonTimeZone.cs:7-17`
-**Plain English:** Admin entries, online requests and client-card visits all store the UTC instant of the salon's Belgrade wall-clock time, converted with the explicit Europe/Belgrade zone, whatever zone the server runs in. Every read converts back through the same zone, so the week query and the overlap check compare one form (`Site/Gmf.Marush.Care.Infrastructure/Data/Entities/Calendar/CalendarSlot.cs:6-13`).
+**Source:** `Site/Gmf.Marush.Care.Domain/Models/CalendarPeriod.cs:6-7`, with the zone in `Site/Gmf.Marush.Care.Domain/Models/SalonTimeZone.cs:11`
+**Plain English:** Admin entries, online requests and client-card visits all store the UTC instant of the salon's Belgrade wall-clock time, converted with the explicit Europe/Belgrade zone, whatever zone the server runs in. `CalendarPeriod` derives from GMForce.NDDD's `Period` and is built with `Period.Within` in that zone; every read goes back through `CalendarPeriod.Of`, so the week query (`CalendarWeekRange`, built with `Period.Days`) and the overlap check compare one form.
 **Specification:**
   Given an admin entry on 2026-12-01 14:00–15:00 (Belgrade, UTC+1)
   When  it is saved

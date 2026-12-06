@@ -25,7 +25,7 @@ Core records, with their typed fields, the rules that use them, and where they l
 | **AppointmentDecision** | AppointmentId Guid · NewStatus Guid. `MadeOnOutdated(status)` = not Requested. | RULE-047 |
 | **Customer** | Name · Surname · Email (lower-cased) · Phone. `PhoneRegex`. | RULE-020, 021, 036 |
 | **TreatmentSelection** | Treatments list · Money. `MaximumTreatments` = 20. | RULE-003, 022 |
-| **Period** (`Packages/Gmf.DDD.Common/Abstractions/Period.cs`) | StartDate · EndDate (UTC). Throws when the start is after the end. | RULE-002, 003 |
+| **Period** (GMForce.NDDD 0.2.0 package) | StartDate · EndDate (UTC). Throws when the start is after the end. `CalendarPeriod` and `CalendarWeekRange` derive from it. | RULE-002, 003 |
 | **CalendarEntry** | Id · AppointmentId? · CustomerId · Date · StartTime · EndTime · Notes? · Money? · Treatments · ClientName · BookedOnline | RULE-023–025, 033, 034, 049–051 |
 | **CalendarPeriod** | Date · StartTime · EndTime (record equality decides "moved") | RULE-034, 052, 053 |
 | **CalendarBooking** | Wraps the slot check: new or moved entry → `CalendarSlotTakenException` (409) | RULE-033, 034 |
