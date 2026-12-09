@@ -9,7 +9,7 @@ namespace Gmf.Marush.Care.Api.Validation;
 
 public class AppointmentRequestValidator : AbstractValidator<AppointmentRequest>
 {
-    public AppointmentRequestValidator()
+    public AppointmentRequestValidator(TimeProvider clock)
     {
         _ = this.SetupValidationFor(request => request.Name);
         _ = this.SetupValidationFor(request => request.Surname);
@@ -23,7 +23,7 @@ public class AppointmentRequestValidator : AbstractValidator<AppointmentRequest>
         _ = RuleFor(request => request.Date)
             .NotNull()
             .WithMessage(Labels.ValidationRequired)
-            .Must(date => new AppointmentBookingWindow(DateOnly.FromDateTime(DateTime.Now)).Contains(date))
+            .Must(date => new AppointmentBookingWindow(SalonTimeZone.Today(clock)).Contains(date))
             .WithMessage(Labels.ValidationInterval);
         _ = RuleFor(request => request.Time)
             .NotNull()

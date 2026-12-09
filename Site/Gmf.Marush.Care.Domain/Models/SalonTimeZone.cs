@@ -1,4 +1,4 @@
-using GMForce.NDDD.Abstractions;
+﻿using GMForce.NDDD.Abstractions;
 
 namespace Gmf.Marush.Care.Domain.Models;
 
@@ -15,4 +15,10 @@ public static class SalonTimeZone
     public static Period WholeDays(DateOnly first, DateOnly last) => Period.Days(first, last, Zone);
 
     public static DateOnly DayOf(DateTimeOffset instant) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone).DateTime);
+
+    public static DateOnly Today(TimeProvider clock)
+    {
+        ArgumentNullException.ThrowIfNull(clock);
+        return DayOf(clock.GetUtcNow());
+    }
 }

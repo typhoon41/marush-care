@@ -313,13 +313,13 @@
 **Category:** Validation
 **Priority:** P0
 **Source:** `Site/Gmf.Marush.Care.Api/Validation/AppointmentBookingWindow.cs:12-19`
-**Plain English:** Online, a customer may request a Monday–Friday date from today up to and including the same calendar day next month (clamped to month end). The validator calls this with `DateOnly.FromDateTime(DateTime.Now)` and returns 400 otherwise.
+**Plain English:** Online, a customer may request a Monday–Friday date from today up to and including the same calendar day next month (clamped to month end). The validator calls this with today in Belgrade (`SalonTimeZone.Today` over the injected `TimeProvider`), whatever zone the server runs in, and returns 400 otherwise.
 **Specification:**
-  Given today is Friday 2026-11-27 on the server clock
+  Given today is Friday 2026-11-27 in Belgrade
   When  requests ask for 2026-11-27, 2026-12-25 or 2026-12-28
   Then  the first two are accepted and 2026-12-28 is rejected; Saturdays and Sundays are always rejected
 **Parameters:** Window `AddMonths(1)`. Excluded days are Saturday and Sunday.
-**Edge cases handled:** 2026-01-31 gives a last day of 2026-02-28. Both ends are inclusive.
+**Edge cases handled:** 2026-01-31 gives a last day of 2026-02-28. Both ends are inclusive. At 23:30 UTC on 2031-01-02 it is already 3 January in Belgrade, so 2 January is refused and 3 February accepted.
 **Suspected defect:** "Today" is the server's local clock, and Belgrade time is stated only in a comment. Same-day booking has no time-of-day cutoff, so a time that has already passed can be requested.
 **Confidence:** High. SME: should requests for a time already past be blocked, and is there a minimum lead time?
 
