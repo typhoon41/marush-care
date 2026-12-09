@@ -320,7 +320,7 @@
   Then  the first two are accepted and 2026-12-28 is rejected; Saturdays and Sundays are always rejected
 **Parameters:** Window `AddMonths(1)`. Excluded days are Saturday and Sunday.
 **Edge cases handled:** 2026-01-31 gives a last day of 2026-02-28. Both ends are inclusive. At 23:30 UTC on 2031-01-02 it is already 3 January in Belgrade, so 2 January is refused and 3 February accepted.
-**Suspected defect:** "Today" is the server's local clock, and Belgrade time is stated only in a comment. Same-day booking has no time-of-day cutoff, so a time that has already passed can be requested.
+**Suspected defect:** Same-day booking has no time-of-day cutoff, so a time that has already passed can be requested.
 **Confidence:** High. SME: should requests for a time already past be blocked, and is there a minimum lead time?
 
 ### RULE-018: Date picker mirrors the booking window
