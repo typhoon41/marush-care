@@ -8,7 +8,7 @@
   - Every P0 citation, and every suspected defect marked High, was re-read against the code. Front-end line numbers the agents got wrong were corrected; none was rejected.
 - **Paths:** every `Source` is relative to `legacy/marush`.
 - **Prompt-injection scan:** no instruction-shaped text aimed at automated analysis was found. Two items were flagged but are harmless: a "False positive" analyzer-suppression justification at `Packages/Gmf.Net.Core.Common/Logging/SerilogLogger.cs:31`, and base64 noise in `app_offline_template.htm`.
-- **Comment-only claim, not used as a rule:** comments at `AppointmentBookingWindow.cs:5` and `AppointmentRequest.cs:29` say the server runs in Belgrade time. No code enforces it, so it is recorded as a suspected defect on RULE-002 and RULE-017.
+- **Comment-only claim, resolved in Phase 5:** comments at `AppointmentBookingWindow.cs:5` and `AppointmentRequest.cs:29` said the server runs in Belgrade time, and no code enforced it. Phase 5 names Europe/Belgrade in code (`SalonTimeZone`): appointment times (RULE-002, RULE-006) and the booking window's today (RULE-017) no longer depend on the server's zone.
 
 ## Summary
 

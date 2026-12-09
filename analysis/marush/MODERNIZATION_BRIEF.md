@@ -252,7 +252,7 @@ For an uplift, the contract is **the recorded baseline** (`analysis/marush/BASEL
 | RULE-004 | Money decimal(10,2), max 99,999,999.99 | High |
 | RULE-005 | A missing end time means 1 hour | High |
 | RULE-012 | Prices and durations are fixed in the browser catalog | confirmed |
-| RULE-017 | Booking window: today to +1 month, weekdays, server clock | confirmed |
+| RULE-017 | Booking window: today to +1 month, weekdays, today in Belgrade (Phase 5) | confirmed |
 | RULE-030 | Captcha rejected only if the token is invalid AND the score < 0.25; action from the header | confirmed (keep; SEC-001 dropped) |
 | RULE-031 | Login hash check, audit on success and failure, 400 on failure | confirmed |
 | RULE-033 | Slot conflict for admin entries only; online booking unchecked | confirmed (keep) |
