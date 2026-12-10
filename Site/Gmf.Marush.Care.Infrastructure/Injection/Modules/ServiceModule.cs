@@ -3,9 +3,9 @@ using Gmf.Marush.Care.Infrastructure.Services;
 using Gmf.Marush.Care.Services.Domain;
 using Gmf.Marush.Care.Services.Domain.Appointment;
 using Gmf.Marush.Care.Services.Domain.Calendar;
-using Gmf.Net.Core.Common.Initialization;
-using Gmf.Net.Core.Common.Initialization.Injection;
-using Gmf.Net.Core.Common.Persistence.Handlers;
+using GMForce.Bricks.Initialization;
+using GMForce.Bricks.Initialization.Injection;
+using GMForce.Bricks.Persistence.Handlers;
 
 namespace Gmf.Marush.Care.Infrastructure.Injection.Modules;
 

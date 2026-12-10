@@ -1,6 +1,6 @@
 ﻿using Autofac;
-using Gmf.DDD.Common.Contracts;
-using Gmf.Mail.Common.Contracts;
+using GMForce.NDDD.Contracts;
+using GMForce.Emails.Contracts;
 using Gmf.Marush.Care.Api.Services;
 using Gmf.Marush.Care.Infrastructure.Data;
 using Microsoft.AspNetCore.Hosting;

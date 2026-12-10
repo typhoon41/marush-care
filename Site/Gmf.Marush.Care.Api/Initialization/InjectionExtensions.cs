@@ -1,12 +1,12 @@
 ﻿using Autofac;
-using Gmf.Mail.Common.Injection.Modules;
+using GMForce.Emails.Injection.Modules;
 using Gmf.Marush.Care.Api.Services;
 using Gmf.Marush.Care.Infrastructure.Data;
 using Gmf.Marush.Care.Infrastructure.Injection.Modules;
-using Gmf.Net.Core.Common.Initialization.Injection;
-using Gmf.Net.Core.Common.Initialization.Injection.Modules;
-using Gmf.Net.Core.Common.Persistence.Dispatchers;
-using Gmf.Net.Core.Common.Persistence.Dispatchers.Storage;
+using GMForce.Bricks.Initialization.Injection;
+using GMForce.Bricks.Initialization.Injection.Modules;
+using GMForce.Bricks.Persistence.Dispatchers;
+using GMForce.Bricks.Persistence.Dispatchers.Storage;
 
 namespace Gmf.Marush.Care.Api.Initialization;
 

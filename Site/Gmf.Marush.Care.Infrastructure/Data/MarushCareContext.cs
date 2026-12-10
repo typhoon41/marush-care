@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
-using Gmf.DDD.Common.Contracts;
-using Gmf.Net.Core.Common.Persistence;
+using GMForce.NDDD.Contracts;
+using GMForce.Bricks.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gmf.Marush.Care.Infrastructure.Data;

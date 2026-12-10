@@ -2,9 +2,6 @@
   "solution": {
     "path": "MarushCare.slnx",
     "projects": [
-      "Packages\\Gmf.DDD.Common\\Gmf.DDD.Common.csproj",
-      "Packages\\Gmf.Mail.Common\\Gmf.Mail.Common.csproj",
-      "Packages\\Gmf.Net.Core.Common\\Gmf.Net.Core.Common.csproj",
       "Site\\Gmf.Marush.Care.Api\\Gmf.Marush.Care.Api.csproj",
       "Site\\Gmf.Marush.Care.Api.Tests\\Gmf.Marush.Care.Api.Tests.csproj",
       "Site\\Gmf.Marush.Care.App\\Gmf.Marush.Care.App.esproj",

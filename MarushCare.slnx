@@ -12,11 +12,6 @@
     <File Path="Deployment/Variables/variables.production.yaml" />
     <File Path="Deployment/Variables/variables.test.yaml" />
   </Folder>
-  <Folder Name="/Packages/">
-    <Project Path="Packages/Gmf.DDD.Common/Gmf.DDD.Common.csproj" />
-    <Project Path="Packages/Gmf.Mail.Common/Gmf.Mail.Common.csproj" />
-    <Project Path="Packages/Gmf.Net.Core.Common/Gmf.Net.Core.Common.csproj" />
-  </Folder>
   <Folder Name="/Site/">
     <Project Path="Site/Gmf.Marush.Care.Api/Gmf.Marush.Care.Api.csproj" />
     <Project Path="Site/Gmf.Marush.Care.Api.Tests/Gmf.Marush.Care.Api.Tests.csproj" />

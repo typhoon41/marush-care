@@ -1,5 +1,5 @@
 ﻿using System.Net;
-using Gmf.Mail.Common.Models;
+using GMForce.Emails.Models;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 

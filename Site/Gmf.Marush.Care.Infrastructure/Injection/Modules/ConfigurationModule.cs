@@ -1,10 +1,10 @@
 ﻿using Autofac;
-using Gmf.Mail.Common.Models;
+using GMForce.Emails.Models;
 using Gmf.Marush.Care.Infrastructure.Injection.Configuration;
 using Gmf.Marush.Care.Services;
-using Gmf.Net.Core.Common.Configuration;
-using Gmf.Net.Core.Common.Initialization.Injection;
-using Gmf.Net.Core.Common.Security;
+using GMForce.Bricks.Configuration;
+using GMForce.Bricks.Initialization.Injection;
+using GMForce.Bricks.Security;
 using Microsoft.Extensions.Configuration;
 
 namespace Gmf.Marush.Care.Infrastructure.Injection.Modules;

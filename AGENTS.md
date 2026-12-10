@@ -52,10 +52,6 @@ Site/
   Gmf.Marush.Care.Domain/       # Entities, value objects, enumerations, repository/service contracts
   Gmf.Marush.Care.Infrastructure/  # EF Core DbContext, repositories, notification service, Autofac modules
   Gmf.Marush.Care.Services/     # Business logic (UserService, appointment and calendar services)
-Packages/
-  Gmf.DDD.Common/               # Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period
-  Gmf.Mail.Common/              # MailKit email abstraction — EmailClient, EmailClientStub, EmailModule
-  Gmf.Net.Core.Common/          # BaseDbContext, ApiRunner, transaction filters, Autofac helpers, Swagger
 Deployment/                     # Azure Pipelines CI/CD
 analysis/marush/                # Modernization analysis and the approved Angular 22 uplift plan
 ```
@@ -64,7 +60,9 @@ analysis/marush/                # Modernization analysis and the approved Angula
 
 HTTP request → `TransactionFilter` wraps the call → `Controller` (FluentValidation on the model) → `Services/` → `Domain/` → `Infrastructure/` (EF Core).
 
-`TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped or the model is invalid. Its 2xx check reads the status before the action result runs, so 302, 400 and 404 results also commit. That behavior is deliberate and covered by tests (RULE-042 in `analysis/marush/BUSINESS_RULES.md`).
+Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period), `GMForce.Bricks` (BaseDbContext, ApiRunner, transaction and domain-conflict filters, Autofac helpers, Swagger) and `GMForce.Emails` (MailKit email, OAuth2 SMTP, pickup-directory stub). Their sources live in github.com/typhoon41/nddd, nbricks and nmails.
+
+`TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped, the model is invalid or the result carries a status of 300 or more (`BadRequest()`, `NotFound()`). `Redirect()` carries no status code, so the owner's decision links still commit. A `DomainConflictException` from an action becomes a `409 Conflict`.
 
 Key controllers: `AppointmentController`, `CalendarController`, `CustomerController`, `UserController`.
 

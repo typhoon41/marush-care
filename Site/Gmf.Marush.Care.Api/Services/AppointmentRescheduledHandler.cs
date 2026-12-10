@@ -1,12 +1,12 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
-using Gmf.DDD.Common.Contracts;
-using Gmf.Mail.Common.Contracts;
+using GMForce.NDDD.Contracts;
+using GMForce.Emails.Contracts;
 using Gmf.Marush.Care.Api.Models.Templates;
 using Gmf.Marush.Care.Api.Resources;
 using Gmf.Marush.Care.Domain.Events.Calendar;
 using Gmf.Marush.Care.Infrastructure.Injection.Configuration;
-using Gmf.Net.Core.Common.Initialization;
+using GMForce.Bricks.Initialization;
 
 namespace Gmf.Marush.Care.Api.Services;
 
