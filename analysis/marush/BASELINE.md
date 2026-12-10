@@ -35,7 +35,7 @@ There are 54 paths: the root with 3 Accept-Language values, plus 3 locales × 17
 
 ## Behavior Contract coverage
 
-This table is the only place that links a business rule to its tests. Test names describe behavior and carry no rule id (project `testing` and `marush-testing` skills). The rules are the §5 contract of `MODERNIZATION_BRIEF.md`, plus the Wrong-reviewed and extra rules pinned ahead of Phase 5. Fixtures are in `Site/Gmf.Marush.Care.Api.Tests`; specs are beside the code in `Site/Gmf.Marush.Care.App/src`. Brackets give the `TestCaseSource` row count.
+This table is the only place that links a business rule to its tests. Test names describe behavior and carry no rule id (`conventions:testing` and the project `marush-testing` skill). The rules are the §5 contract of `MODERNIZATION_BRIEF.md`, plus the Wrong-reviewed and extra rules pinned ahead of Phase 5. Fixtures are in `Site/Gmf.Marush.Care.Api.Tests`; specs are beside the code in `Site/Gmf.Marush.Care.App/src`. Brackets give the `TestCaseSource` row count.
 
 | Rule | Tests |
 |---|---|

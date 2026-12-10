@@ -81,11 +81,7 @@ DI uses **Autofac**; JWT auth and Swagger are configured in `Site/Gmf.Marush.Car
 
 Coding conventions come from [typhoon41/toolkit](https://github.com/typhoon41/toolkit), installed for Claude Code as the `conventions` plugin. The project skills in `.claude/skills/` add only Marush-specific facts on top of them:
 - `csharp`, `angular`, `html-scss`: code style;
-- `migrations`: EF migrations;
-- `work-items`: linking commits and PRs to Azure Boards tickets;
 - `marush-testing`: the API test host, test folders, SSR check and rule-to-test links.
-
-Testing rules that aren't Marush-specific live in the project skills `testing` (any stack), `nunit` and `vitest` until they move to the toolkit.
 
 ---
 

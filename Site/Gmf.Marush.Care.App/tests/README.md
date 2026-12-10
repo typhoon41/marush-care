@@ -20,7 +20,7 @@ npm run test -- --include=src/app/shared/pipes/money.spec.ts
   localization, so messages resolve to their Serbian source text.
 - The builder leaves its bundles in `dist/test-out`. ESLint ignores `dist/**`, so `npm run lint:ci` never lints them.
 
-To add a case, follow the project `testing` skill (`.claude/skills/testing/SKILL.md`):
+To add a case, follow the `testing` and `vitest` skills of the toolkit `conventions` plugin:
 - put the spec next to the unit it covers;
 - give the `it` title the behavior, with no rule id (the rule-to-test map lives in `analysis/marush/BASELINE.md`);
 - keep each test a short Arrange-Act-Assert with literal inputs and outputs.
