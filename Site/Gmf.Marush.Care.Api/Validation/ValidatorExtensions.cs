@@ -18,7 +18,7 @@ public static class ValidatorExtensions
 
         if (required)
         {
-            rule.NotNull()
+            rule.NotEmpty()
             .WithMessage(Labels.ValidationRequired);
         }
 
@@ -41,7 +41,9 @@ public static class ValidatorExtensions
             .NotEmpty()
             .WithMessage(Labels.ValidationRequired)
             .EmailAddress()
-            .WithMessage(Labels.ValidationEmail);
+            .WithMessage(Labels.ValidationEmail)
+            .MaximumLength(EmailsConfiguration.DefaultLength)
+            .WithMessage(Labels.ValidationLength);
 
         _ = validator.RuleFor(request => request.Phones)
             .NotNull()
