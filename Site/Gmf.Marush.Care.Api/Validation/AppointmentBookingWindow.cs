@@ -1,8 +1,8 @@
-namespace Gmf.Marush.Care.Api.Validation;
+﻿namespace Gmf.Marush.Care.Api.Validation;
 
 /// <summary>
 /// The calendar days a customer may book, matching the customer date picker:
-/// weekdays from today up to the same day next month. The server runs in the salon's (Belgrade) time zone.
+/// weekdays from today up to the same day next month, with today taken in the salon's (Belgrade) time zone.
 /// </summary>
 public sealed class AppointmentBookingWindow
 {

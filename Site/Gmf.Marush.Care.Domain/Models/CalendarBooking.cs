@@ -1,4 +1,4 @@
-using Gmf.Marush.Care.Domain.Events.Calendar;
+﻿using Gmf.Marush.Care.Domain.Events.Calendar;
 using Gmf.Marush.Care.Domain.Exceptions;
 
 namespace Gmf.Marush.Care.Domain.Models;
@@ -20,9 +20,20 @@ public class CalendarBooking(CalendarEntry entry, CalendarEntry? replaced = null
     /// <summary>The appointment whose client is told about a new time, when the edit moved one.</summary>
     public Guid? MovedAppointmentId => replaced is not null && ClaimsSlot ? replaced.AppointmentId : null;
 
-    public void Claim(bool slotOccupied)
+    /// <summary>A booking that claims a slot needs an open day (not a Sunday, not marked non-working) and a free slot.</summary>
+    public void Claim(bool dayMarkedNonWorking, bool slotOccupied)
     {
-        if (ClaimsSlot && slotOccupied)
+        if (!ClaimsSlot)
+        {
+            return;
+        }
+
+        if (Period.FallsOnSunday || dayMarkedNonWorking)
+        {
+            throw new CalendarDayClosedException(Period.Date);
+        }
+
+        if (slotOccupied)
         {
             throw new CalendarSlotTakenException(Period);
         }

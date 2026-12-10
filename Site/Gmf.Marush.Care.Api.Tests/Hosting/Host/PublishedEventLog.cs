@@ -1,5 +1,5 @@
 ﻿using System.Collections.Concurrent;
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 using Gmf.Marush.Care.Domain.Events.User;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Host;

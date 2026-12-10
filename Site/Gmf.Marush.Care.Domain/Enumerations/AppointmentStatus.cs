@@ -1,4 +1,4 @@
-﻿using Gmf.DDD.Common.Concepts;
+﻿using GMForce.NDDD.Concepts;
 
 namespace Gmf.Marush.Care.Domain.Enumerations;
 public class AppointmentStatus(Guid value, string displayName) : Enumeration<Guid>(value, displayName)

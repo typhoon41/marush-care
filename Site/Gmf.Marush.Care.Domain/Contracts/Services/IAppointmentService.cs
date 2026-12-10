@@ -1,4 +1,4 @@
-﻿using Gmf.DDD.Common.Abstractions;
+﻿using GMForce.NDDD.Abstractions;
 using Gmf.Marush.Care.Domain.Models;
 
 namespace Gmf.Marush.Care.Domain.Contracts.Services;

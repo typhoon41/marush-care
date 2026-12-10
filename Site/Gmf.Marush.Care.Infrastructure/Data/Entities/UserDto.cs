@@ -1,4 +1,4 @@
-﻿using Gmf.DDD.Common.Persistance;
+﻿using GMForce.NDDD.Persistance;
 
 namespace Gmf.Marush.Care.Infrastructure.Data.Entities;
 

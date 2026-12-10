@@ -1,5 +1,5 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 using Gmf.Net.Core.Common.Persistence.Dispatchers.Storage;
 
 namespace Gmf.Marush.Care.Api.Services;

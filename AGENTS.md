@@ -53,9 +53,9 @@ Site/
   Gmf.Marush.Care.Infrastructure/  # EF Core DbContext, repositories, notification service, Autofac modules
   Gmf.Marush.Care.Services/     # Business logic (UserService, appointment and calendar services)
 Packages/
-  Gmf.DDD.Common/               # Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period
   Gmf.Mail.Common/              # MailKit email abstraction — EmailClient, EmailClientStub, EmailModule
   Gmf.Net.Core.Common/          # BaseDbContext, ApiRunner, transaction filters, Autofac helpers, Swagger
+                                # Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period come from the GMForce.NDDD NuGet package
 Deployment/                     # Azure Pipelines CI/CD
 analysis/marush/                # Modernization analysis and the approved Angular 22 uplift plan
 ```

@@ -1,4 +1,4 @@
-using Gmf.DDD.Common.Contracts;
+using GMForce.NDDD.Contracts;
 using Gmf.Marush.Care.Domain.Models;
 
 namespace Gmf.Marush.Care.Domain.Events.Calendar;

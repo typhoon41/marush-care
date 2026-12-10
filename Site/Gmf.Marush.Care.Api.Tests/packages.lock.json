@@ -1225,9 +1225,6 @@
         "resolved": "18.1.0",
         "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
       },
-      "gmf.ddd.common": {
-        "type": "Project"
-      },
       "gmf.mail.common": {
         "type": "Project",
         "dependencies": {
@@ -1259,7 +1256,7 @@
       "gmf.marush.care.domain": {
         "type": "Project",
         "dependencies": {
-          "Gmf.DDD.Common": "[1.0.0, )"
+          "GMForce.NDDD": "[0.2.0, )"
         }
       },
       "gmf.marush.care.infrastructure": {
@@ -1290,7 +1287,7 @@
         "dependencies": {
           "Autofac.Extensions.DependencyInjection": "[10.0.0, )",
           "FluentValidation.AspNetCore": "[11.3.1, )",
-          "Gmf.DDD.Common": "[1.0.0, )",
+          "GMForce.NDDD": "[0.2.0, )",
           "MicroElements.Swashbuckle.FluentValidation": "[7.2.1, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, )",
           "Microsoft.Extensions.Hosting": "[10.0.15, )",
@@ -1406,6 +1403,12 @@
           "FluentValidation": "11.11.0",
           "FluentValidation.DependencyInjectionExtensions": "11.11.0"
         }
+      },
+      "GMForce.NDDD": {
+        "type": "CentralTransitive",
+        "requested": "[0.2.0, )",
+        "resolved": "0.2.0",
+        "contentHash": "Hagb1nkAZvQ7PygKM1jzzjYsLa6rZdKc1mulZRnr4nIlrZ9KdUr+FEbTHjjEq5PeTivc1HyWLJ4vA5RsxatOyQ=="
       },
       "MailKit": {
         "type": "CentralTransitive",
