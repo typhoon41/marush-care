@@ -40,7 +40,7 @@ export const requestFormWith = (formBuilder: NonNullableFormBuilder, values: Cli
     city: new FormControl(values.city, [Validators.maxLength(100)]),
     diagnosis: new FormControl(values.diagnosis, [Validators.maxLength(1024)]),
     allergies: new FormControl(values.allergies, [Validators.maxLength(1024)]),
-    comments: new FormControl(values.comments, [Validators.maxLength(6000)]),
-    remarks: new FormControl(values.remarks, [Validators.maxLength(6000)]),
+    comments: new FormControl(values.comments, [Validators.maxLength(4096)]),
+    remarks: new FormControl(values.remarks, [Validators.maxLength(4096)]),
     appointments: formBuilder.array(values.appointments.map(appointment => createAppointmentGroup(formBuilder, appointment)))
 }, { updateOn: 'change' });
