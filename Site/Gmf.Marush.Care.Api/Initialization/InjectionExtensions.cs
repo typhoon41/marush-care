@@ -21,7 +21,7 @@ internal static class InjectionExtensions
         _ = builder.RegisterModule<ConfigurationModule>();
         _ = builder.RegisterModule<OrmModule<MarushCareContext>>();
         _ = builder.RegisterModule<RepositoryModule>();
-        _ = builder.RegisterModule(new EmailModule(true));
+        _ = builder.RegisterModule(new OAuthEmailModule(true));
         _ = builder.RegisterModule<ServiceModule>();
         builder.RegisterSelfLifetimeScope<AppointmentRescheduledHandler>();
         builder.DefaultInterfaceRegistration<DomainEventsHandler>();

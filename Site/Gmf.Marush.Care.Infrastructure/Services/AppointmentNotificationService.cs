@@ -10,12 +10,12 @@ using Microsoft.Extensions.Logging;
 namespace Gmf.Marush.Care.Infrastructure.Services;
 
 public class AppointmentNotificationService(IAppointmentRepository appointmentRepository, CultureResolver cultureResolver,
-    ISendEmailTemplate emailService, SmtpSettings smtpSettings, ILogger<AppointmentNotificationService> logger) : INotifyAboutAppointments
+    ISendEmailTemplate emailService, OAuthSettings smtpSettings, ILogger<AppointmentNotificationService> logger) : INotifyAboutAppointments
 {
     private readonly IAppointmentRepository _appointmentRepository = appointmentRepository;
     private readonly CultureResolver _cultureResolver = cultureResolver;
     private readonly ISendEmailTemplate _emailService = emailService;
-    private readonly SmtpSettings _smtpSettings = smtpSettings;
+    private readonly OAuthSettings _smtpSettings = smtpSettings;
     private readonly ILogger<AppointmentNotificationService> _logger = logger;
 
     public async Task SendAppointmentNotificationTo(Customer customer, NotificationDetails notificationDetails)

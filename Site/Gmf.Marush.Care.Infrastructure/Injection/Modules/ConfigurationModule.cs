@@ -12,7 +12,8 @@ public class ConfigurationModule : Module
 {
     protected override void Load(ContainerBuilder builder)
     {
-        builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<SmtpSettings>("Smtp"));
+        builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<OAuthSettings>("Smtp"));
+        builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<MailApplicationSettings>("Smtp:Application"));
         builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<ContactSettings>("ContactInformation"));
         builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<DeveloperContact>("Developer"));
         builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<CaptchaSettings>("Captcha"));

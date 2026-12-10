@@ -17,6 +17,7 @@ public class ServiceModule : Module
 
         _ = builder.Register(context => new CultureResolver(["sr", "en", "ru"])).InstancePerLifetimeScope();
         builder.RegisterSelfLifetimeScope<AuditEventsHandler>();
+        builder.SingleInterfaceRegistration<MicrosoftEntraTokenProvider>();
         builder.DefaultInterfaceRegistration<AppointmentNotificationService>();
         builder.DefaultInterfaceRegistration<Service>();
         builder.DefaultInterfaceRegistration<UserService>();

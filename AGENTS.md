@@ -62,7 +62,9 @@ HTTP request → `TransactionFilter` wraps the call → `Controller` (FluentVali
 
 Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period), `GMForce.Bricks` (BaseDbContext, ApiRunner, transaction and domain-conflict filters, Autofac helpers, Swagger) and `GMForce.Emails` (MailKit email, OAuth2 SMTP, pickup-directory stub). Their sources live in github.com/typhoon41/nddd, nbricks and nmails.
 
-`TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped, the model is invalid or the result carries a status of 300 or more (`BadRequest()`, `NotFound()`). `Redirect()` carries no status code, so the owner's decision links still commit. A `DomainConflictException` from an action becomes a `409 Conflict`.
+`TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped, the model is invalid or the result carries a status of 300 or more (`BadRequest()`, `NotFound()`). `Redirect()` carries no status code, so the owner's decision links still commit. A refused login publishes its audit event itself for that reason (`UserService.Validate`). A `DomainConflictException` from an action becomes a `409 Conflict`.
+
+Email goes out through Exchange Online with OAuth2 (`OAuthEmailModule`, `MicrosoftEntraTokenProvider`): an Entra ID app registration with `SMTP.SendAsApp`, configured in `Smtp:Application`. Exchange Online refuses SMTP basic auth (`535 5.7.139`).
 
 Key controllers: `AppointmentController`, `CalendarController`, `CustomerController`, `UserController`.
 

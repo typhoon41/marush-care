@@ -23,6 +23,7 @@
         <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(DotnetVersion)" />
+        <PackageVersion Include="Microsoft.Identity.Client" Version="4.93.0" />
         <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="10.5.0" />
         <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="10.4.0" />
