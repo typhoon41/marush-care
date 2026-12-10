@@ -26,6 +26,12 @@ public sealed class SalonDesk : IDisposable
 
     public async Task<HttpResponseMessage> SendNewClient(CustomerCardBody card) => await Staff.Post(ApiRoute.Customer, card);
 
+    public async Task<HttpStatusCode> ListClients(int pageNumber, int pageSize)
+    {
+        using var response = await Staff.Post(ApiRoute.AllCustomers, new ClientListQuery(pageNumber, pageSize));
+        return response.StatusCode;
+    }
+
     public async Task<HttpStatusCode> Save(CustomerCardBody card)
     {
         using var response = await Staff.Put(ApiRoute.Customer, card);
