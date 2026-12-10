@@ -79,17 +79,9 @@ DI uses **Autofac**; JWT auth and Swagger are configured in `Site/Gmf.Marush.Car
 
 ## Conventions
 
-Coding conventions come from [typhoon41/toolkit](https://github.com/typhoon41/toolkit), installed for Claude Code as the `conventions` plugin (2.2.0 or later). It also owns testing (`testing`, `nunit`, `vitest`), EF migration squashing (`ef-migrations`) and Azure Boards linking (`work-items`). The project skills in `.claude/skills/` add only Marush-specific facts on top of them:
+Coding conventions come from [typhoon41/toolkit](https://github.com/typhoon41/toolkit), installed for Claude Code as the `conventions` plugin. The project skills in `.claude/skills/` add only Marush-specific facts on top of them:
 - `csharp`, `angular`, `html-scss`: code style;
 - `marush-testing`: the API test host, test folders, SSR check and rule-to-test links.
-
-## Work Items
-
-Work in this repository is tracked on its Azure Board. Known tickets:
-
-| Work | Ticket |
-|---|---|
-| Angular 22 uplift (the `code-modernization` plan in `analysis/marush/`, all its phases). It is linked from the PR after #28; #28 ships unlinked by the user's choice. | AB#50 |
 
 ---
 
