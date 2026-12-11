@@ -14,10 +14,13 @@ public class ConfigurationModule : Module
     {
         builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<SmtpSettings>("Smtp"));
         builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<ContactSettings>("ContactInformation"));
+        builder.SingleSelfRegistration(c => GetSiteSettings(c.Resolve<IConfiguration>()));
         builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<DeveloperContact>("Developer"));
         builder.SingleSelfRegistration(c => c.Resolve<IConfiguration>().ResolveFrom<CaptchaSettings>("Captcha"));
         builder.SingleSelfRegistration(c => GetJwtSettings(c.Resolve<IConfiguration>()));
     }
+
+    public static SiteSettings GetSiteSettings(IConfiguration configuration) => configuration.ResolveFrom<SiteSettings>("Site");
 
     public static JwtSettings GetJwtSettings(IConfiguration configuration) => configuration.ResolveFrom<JwtSettings>("Jwt");
 }

@@ -5,6 +5,7 @@ using Gmf.Marush.Care.Api.Initialization;
 using Gmf.Marush.Care.Api.Services;
 using Gmf.Marush.Care.Infrastructure.Data;
 using Gmf.Marush.Care.Infrastructure.Data.Seeding;
+using Gmf.Marush.Care.Infrastructure.Injection.Modules;
 using Gmf.Net.Core.Common;
 using Gmf.Net.Core.Common.Configuration;
 using Gmf.Net.Core.Common.Initialization;
@@ -50,8 +51,9 @@ void FrontEndSetupCallback(WebApplicationBuilder builder, WebApplication applica
 void ApplicationCallback(WebApplicationBuilder builder, WebApplication application)
 {
     _ = application.UseMiddleware<LocalizationMiddleware>();
-    _ = application.UseCors(builder => builder
-        .AllowAnyOrigin()
+    var site = ConfigurationModule.GetSiteSettings(builder.Configuration);
+    _ = application.UseCors(policy => policy
+        .WithOrigins(site.Origin)
         .AllowAnyMethod()
         .AllowAnyHeader());
     _ = application.UseAuthentication();
