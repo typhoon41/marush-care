@@ -40,6 +40,14 @@ public sealed class BookingWindowFixture
         status.ShouldEqual(phone.Expected);
     }
 
+    [TestCaseSource(typeof(VisitorNameSource), nameof(VisitorNameSource.Cases))]
+    public async Task RequireNonBlankNameAndSurname(VisitorNameData visitor)
+    {
+        var status = await _site.Book(OnlineBooking.OnWeekday(3, SalonHours.Noon) with { Name = visitor.Name, Surname = visitor.Surname });
+
+        status.ShouldEqual(visitor.Expected);
+    }
+
     [Test]
     public async Task SkipCaptchaOutsideProduction()
     {

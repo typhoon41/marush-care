@@ -27,7 +27,7 @@
 | RULE-011 | Calendar grid: 44 quarter-hour slots, 11:00–22:00 | Calculation | P1 | `Site/Gmf.Marush.Care.App/src/app/features/admin/calendar/calendar-time-slots.ts:4-50` | High |
 | RULE-012 | Treatment prices and durations are fixed in the browser | Calculation | P0 | `Site/Gmf.Marush.Care.App/src/app/shared/models/services/treatments/definitions/face-treatments.ts:4-60` | High |
 | RULE-013 | Home-page discount prices are hardcoded with a fixed end date | Calculation | P2 | `Site/Gmf.Marush.Care.App/src/app/features/home/page-metadata.model.ts:7-34` | Medium |
-| RULE-014 | Client-list pagination: defaults, page count, 3-page window, no limits | Calculation | P2 | `Packages/Gmf.Net.Core.Common/Requests/PaginatedResponse.cs:9` | High |
+| RULE-014 | Client-list pagination: defaults, page count, 3-page window, page and size limits | Calculation | P2 | `Site/Gmf.Marush.Care.Api/Validation/CustomerFilteredPaginationValidator.cs:10-15` | High |
 | RULE-015 | Money display formats | Calculation | P2 | `Site/Gmf.Marush.Care.Api/Models/Templates/BaseMarushRequestTemplate.cs:25-29` | High |
 | RULE-016 | Salon phone display format | Calculation | P2 | `Site/Gmf.Marush.Care.Api/Models/StringExtensions.cs:5-9` | Medium |
 | RULE-017 | Online booking window: today to the same day next month, weekdays only | Validation | P0 | `Site/Gmf.Marush.Care.Api/Validation/AppointmentBookingWindow.cs:12-19` | High |
@@ -39,9 +39,9 @@
 | RULE-023 | Admin entry: 11:00–22:00, 15-minute grid, at most 4 hours, never on a closed day | Validation | P0 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:13-34` | High |
 | RULE-024 | Admin entry needs a client or a source online request | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:35` | High |
 | RULE-025 | Admin entry money, notes and treatment limits | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarEntryDtoValidator.cs:36-47` | High |
-| RULE-026 | Client record field requirements | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:29-73` | High |
-| RULE-027 | Client comments and remarks: server 4,096 vs browser 6,000 characters | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:72-73` | High |
-| RULE-028 | Client birthday, if given, must be within the last 100 years | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:65-67` | High |
+| RULE-026 | Client record field requirements | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:29-76` | High |
+| RULE-027 | Client comments and remarks: at most 4,096 characters, in the form and on the server | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:74-75` | High |
+| RULE-028 | Client birthday, if given, must be within the last 100 years | Validation | P1 | `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:67-69` | High |
 | RULE-029 | Calendar note type and content | Validation | P2 | `Site/Gmf.Marush.Care.Api/Validation/NewCalendarNoteDtoValidator.cs:9-11` | High |
 | RULE-030 | Captcha verdict: rejected only if the token is invalid AND the score < 0.25 | Validation | P0 | `Packages/Gmf.Net.Core.Common/Security/Response.cs:8` | High |
 | RULE-031 | Admin login: password-hash check, audit on success and failure | Validation | P0 | `Site/Gmf.Marush.Care.Services/Domain/UserService.cs:33-47` | High |
@@ -261,13 +261,14 @@
   Then  it shows 11.500 → 9.500, with offer end date 2026-11-27
 **Parameters:** 3 offers. End date 2026-11-27 (today). The slider advances every 10,000 ms.
 **Edge cases handled:** None.
-**Suspected defect:** Booking the same pair online sends the full catalog sum (11,500), not 9,500. The offers expire today.
+**Suspected defect:** Booking the same pair online sends the full catalog sum (11,500), not 9,500. The offers expired on 2026-11-27.
+**Decided 2026-12-10 (owner):** kept as it is. Promotions are display-only and are updated by hand; an expired offer is not hidden automatically.
 **Confidence:** Medium. SME: should promotional prices apply to online bookings, and should expired offers hide automatically?
 
-### RULE-014: Client-list pagination: defaults, page count, 3-page window, no limits
+### RULE-014: Client-list pagination: defaults, page count, 3-page window, page and size limits
 **Category:** Calculation
 **Priority:** P2
-**Source:** `Packages/Gmf.Net.Core.Common/Requests/PaginatedResponse.cs:9`
+**Source:** `Packages/Gmf.Net.Core.Common/Requests/PaginatedResponse.cs:9`, limits in `Site/Gmf.Marush.Care.Api/Validation/CustomerFilteredPaginationValidator.cs:10-15`
 **Plain English:**
 - **Server:** total pages = ceiling(total ÷ page size), or 0 when the size is 0 or less. The client list skips (page − 1) × size rows and sorts by name, then surname. Defaults are page 1 and size 20.
 - **Browser:** shows up to 3 page buttons centred on the current page, and the client search uses size 8.
@@ -277,8 +278,8 @@
   Then  it is 3
   And   on page 2 of 10 the buttons are 1, 2, 3
 **Parameters:** Default size 20, search size 8, button window 3.
-**Edge cases handled:** A page size of 0 or less gives 0 pages.
-**Suspected defect:** The server does not clamp PageNumber or PageSize. PageNumber ≤ 0 gives a negative Skip (a 500), and an unlimited PageSize can dump every client.
+**Edge cases handled:** A page number below 1, or a page size outside 1–100, is refused with 400 (`CustomerFilteredPagination.MaximumPageSize`).
+**Fixed 2026-12-10:** before, PageNumber ≤ 0 gave a negative Skip (a 500) and an unlimited PageSize could list every client.
 **Confidence:** High.
 
 ### RULE-015: Money display formats
@@ -360,8 +361,8 @@
   When  it is validated
   Then  the response is 400 with the length message
 **Parameters:** Max length 100 (`CustomerConfiguration.DefaultLength`).
-**Edge cases handled:** `SetupValidationFor` checks `NotNull`, not `NotEmpty`.
-**Suspected defect:** An empty or blank name passes validation. The `Customer` constructor then throws `ArgumentException`, giving a 500 instead of a 400. Only crafted calls reach this.
+**Edge cases handled:** `SetupValidationFor` checks `NotEmpty`, so an empty or blank name, surname or email is refused with 400.
+**Fixed 2026-12-10:** before, a blank name passed `NotNull` and the `Customer` constructor threw, giving a 500.
 **Confidence:** High.
 
 ### RULE-021: Phone must be a whole Serbian mobile or international number, max 16 characters
@@ -443,10 +444,10 @@
 ### RULE-026: Client record field requirements
 **Category:** Validation
 **Priority:** P1
-**Source:** `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:29-73`
+**Source:** `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:29-76`
 **Plain English:** Creating or updating a client requires:
 - name and surname of at most 100 characters each;
-- at least one email, each non-empty and email-shaped;
+- at least one email, each non-empty, email-shaped and at most 100 characters;
 - at least one phone, each matching RULE-021;
 - a non-empty description on every history visit.
 
@@ -457,27 +458,22 @@ Optional limits are city 100, diagnosis 1,024, allergies 1,024, and comments and
   Then  the response is 400 (emails required)
 **Parameters:** DefaultLength 100, IssuesLength 1,024, AttachmentsLength 4,096.
 **Edge cases handled:** Optional fields may be null.
-**Suspected defect:** The server has no per-item length check:
-- **Emails:** the column is 100 characters; the browser enforces 100.
-- **Phones:** the column is 16 characters; the browser checks no length.
-- **Visit descriptions:** the column has no limit; the browser caps at 6,000.
-
-Oversized values fail in the database rather than returning a 400.
+**Fixed 2026-12-10:** each email is capped at the 100-character column, so an oversized one is refused with 400 instead of failing in the database. Phones cannot exceed their 16-character column: the RULE-021 pattern allows at most 14 characters. Visit descriptions have no column limit; the form caps them at 6,000.
 **Confidence:** High.
 
-### RULE-027: Client comments and remarks: server 4,096 vs browser 6,000 characters
+### RULE-027: Client comments and remarks: at most 4,096 characters, in the form and on the server
 **Category:** Validation
 **Priority:** P1
-**Source:** `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:72-73`
-**Plain English:** The server caps comments and remarks at 4,096 characters, matching the database columns. The browser form allows 6,000 (`Site/Gmf.Marush.Care.App/src/app/features/admin/clients/edit/request.ts:43-44`).
+**Source:** `Site/Gmf.Marush.Care.Api/Validation/ValidatorExtensions.cs:74-75`
+**Plain English:** The server caps comments and remarks at 4,096 characters, matching the database columns, and the browser form does the same (`Site/Gmf.Marush.Care.App/src/app/features/admin/clients/edit/request.ts:43-44`).
 **Specification:**
   Given an admin types a 5,000-character remark
-  When  they save
-  Then  the browser accepts it but the server returns 400, which the user sees as a generic save failure
-**Parameters:** Server 4,096. Browser 6,000.
+  When  they try to save
+  Then  the form marks the field as too long and nothing is sent
+**Parameters:** 4,096 in the browser and on the server.
 **Edge cases handled:** Null is allowed.
-**Suspected defect:** The browser and server disagree.
-**Confidence:** High. Verified. SME: which limit is intended?
+**Fixed 2026-12-10 (owner chose 4,096):** the form allowed 6,000, so a long remark passed the form and failed on save with a generic error.
+**Confidence:** High. Verified.
 
 ### RULE-028: Client birthday, if given, must be within the last 100 years
 **Category:** Validation
@@ -611,8 +607,9 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
   Then  the single Daily note reads "Late start"
 **Parameters:** Key = (date, type).
 **Edge cases handled:** A Weekly note is keyed by the exact date sent, not normalized to Monday.
-**Suspected defect:** A NonWorkingDay note blocks neither public bookings nor admin entries.
-**Confidence:** High. SME: should a non-working day close the day to online booking?
+**Suspected defect:** A NonWorkingDay note blocks admin entries (RULE-023, Phase 5) but not public bookings.
+**Decided 2026-12-10 (owner):** online booking stays open on a non-working day; the owner rejects such a request from the email.
+**Confidence:** High.
 
 ### RULE-036: Returning client matched only when both email and phone match
 **Category:** Policy
@@ -730,6 +727,7 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
 **Parameters:** In-memory dispatcher.
 **Edge cases handled:** The design-time context uses `NoEventsDispatcher`.
 **Suspected defect:** Events still queued when the process restarts are lost.
+**Decided 2026-12-10 (owner):** the risk is accepted; no outbox. The queue drains within moments of the commit.
 **Confidence:** High.
 
 ## Lifecycle

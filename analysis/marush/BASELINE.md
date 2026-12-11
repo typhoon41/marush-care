@@ -46,10 +46,14 @@ This table is the only place that links a business rule to its tests. Test names
 | RULE-005 | SlotConflictFixture: CountEntryWithoutEndAsHour, ShowEntryWithoutEndAsHour, ShowRequestWithoutEndAsHour |
 | RULE-006 (fixed in Phase 5) | EntryLifecycleFixture: StoreSalonTimeAsUtcInstant [2] (written-out winter and summer instants), StoreRequestAndEntryAsBelgradeInstants, CreateApprovedSerbianAppointment, KeepRequestRequestedForChosenClient. CustomerCardFixture: AddPerformedKeepListedDeleteRest (whole Belgrade day). The migration's SQL Server round trip is checked by hand (Phase 5 notes below), not by InMemory. |
 | RULE-012 | `appointment-page.spec.ts`, `treatment-selection.spec.ts` |
+| RULE-014 (fixed 2026-12-10) | ClientInputFixture: AcceptPagesWithinLimits [6] |
 | RULE-017 | BookingWindowFixture: AcceptWeekdaysUntilSameDayNextMonth [7]; SalonDateFixture: CountWindowInSalonDays [4] (fixed clock at 23:30 UTC). Also `date-picker.spec.ts`. |
 | RULE-019 (fixed in Phase 5) | BookingWindowFixture: AcceptQuarterHoursFromNoonToEight [7] |
+| RULE-020 (fixed 2026-12-10) | BookingWindowFixture: RequireNonBlankNameAndSurname [4]. ClientInputFixture: RefuseInvalidCardBeforeSaving (blank name, blank surname) |
 | RULE-021 (fixed in Phase 5) | BookingWindowFixture: AcceptOnlyWholeMobileOrInternationalPhone [6]. Also `request.spec.ts` (browser regex). |
 | RULE-023 (fixed in Phase 5) | CalendarEntryValidationFixture: AcceptFourHoursEndingAtTen, RejectTimesOffGrid [5]. ClosedDayFixture: RejectSunday, RejectDayMarkedNonWorking, AcceptPastWorkingDay, KeepUnmovedEntryEditable, RejectMoveToSunday. Also `time-interval.spec.ts`. |
+| RULE-026 (fixed 2026-12-10) | ClientInputFixture: RefuseInvalidCardBeforeSaving (email of 100 and 101 characters; EF InMemory has no column lengths, so only the validator is proven) |
+| RULE-027 (fixed 2026-12-10) | `clients/edit/request.spec.ts` [4] |
 | RULE-030 | BookingWindowFixture: SkipCaptchaOutsideProduction. LoginFixture: NeedNoCaptchaOutsideProduction. The Production path calls Google and is not tested. |
 | RULE-031 | LoginFixture: IssueConfiguredTokenAndAudit, TreatUnknownUserAsWrongPassword, RefuseWrongPasswordAndAudit |
 | RULE-033 | SlotConflictFixture: RejectOverlapAcceptBackToBack, BlockOnRequestedNotRejectedRequest, NeverCheckPublicBooking |
