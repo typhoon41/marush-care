@@ -5,5 +5,5 @@ namespace Gmf.Marush.Care.Services.Application.Contracts;
 public interface INotifyAboutAppointments
 {
     void NotifyAboutRequest(Guid appointmentId, Customer customer, NotificationDetails notificationDetails);
-    Task<bool> SendDecisionNotification(bool decision, Guid appointmentId, Func<NotificationDetails> getNotificationDetails);
+    Task<bool> SendDecisionNotification(bool decision, Guid appointmentId, Func<DateTimeOffset, NotificationDetails> getNotificationDetails);
 }

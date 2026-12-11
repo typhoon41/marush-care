@@ -1,5 +1,6 @@
 ﻿using Autofac;
 using Gmf.Marush.Care.Infrastructure.Services;
+using Gmf.Marush.Care.Infrastructure.Services.Decisions;
 using Gmf.Marush.Care.Services.Domain;
 using Gmf.Marush.Care.Services.Domain.Appointment;
 using Gmf.Marush.Care.Services.Domain.Calendar;
@@ -18,6 +19,7 @@ public class ServiceModule : Module
         _ = builder.RegisterInstance(TimeProvider.System).As<TimeProvider>();
         _ = builder.Register(context => new CultureResolver(["sr", "en", "ru"])).InstancePerLifetimeScope();
         builder.RegisterSelfLifetimeScope<AuditEventsHandler>();
+        builder.RegisterSelfLifetimeScope<AppointmentDecisionLinks>();
         builder.DefaultInterfaceRegistration<AppointmentNotificationService>();
         builder.DefaultInterfaceRegistration<Service>();
         builder.DefaultInterfaceRegistration<UserService>();

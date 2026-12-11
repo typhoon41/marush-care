@@ -1,18 +1,28 @@
-namespace Gmf.Marush.Care.Api.Tests.Hosting.Actors;
+﻿namespace Gmf.Marush.Care.Api.Tests.Hosting.Actors;
 
-/// <summary>The salon owner answering online requests through the anonymous decision links of the "new request" email.</summary>
+/// <summary>
+/// The salon owner answering online requests: a decision link opens the confirmation page, which previews the token
+/// and posts it once the owner confirms.
+/// </summary>
 public sealed class SalonOwner(MarushApiFactory factory)
 {
     public async Task<OwnerDecisionLinks> LinksFor(Guid appointmentId) => await OwnerDecisionLinks.For(factory, appointmentId);
 
-    public async Task<HttpResponseMessage> Open(string route)
+    public async Task<HttpResponseMessage> Preview(string token)
     {
-        using var owner = factory.CreateApiClient();
-        return await owner.Get(route);
+        using var page = factory.CreateApiClient();
+        return await page.Get(ApiRoute.DecisionPreview(token));
+    }
+
+    public async Task<HttpResponseMessage> Confirm(string token)
+    {
+        using var page = factory.CreateApiClient();
+        return await page.Post(ApiRoute.Decision, new DecisionBody(token));
     }
 
     public async Task Reject(Guid appointmentId)
     {
-        using var decision = await Open(ApiRoute.Decision(appointmentId, false, "x"));
+        var links = await LinksFor(appointmentId);
+        using var decision = await Confirm(links.RejectToken);
     }
 }

@@ -14,7 +14,9 @@ public static class SalonTimeZone
 
     public static Period WholeDays(DateOnly first, DateOnly last) => Period.Days(first, last, Zone);
 
-    public static DateOnly DayOf(DateTimeOffset instant) => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(instant, Zone).DateTime);
+    public static DateTime WallClock(DateTimeOffset instant) => TimeZoneInfo.ConvertTime(instant, Zone).DateTime;
+
+    public static DateOnly DayOf(DateTimeOffset instant) => DateOnly.FromDateTime(WallClock(instant));
 
     public static DateOnly Today(TimeProvider clock)
     {
