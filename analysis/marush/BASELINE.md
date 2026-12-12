@@ -96,7 +96,7 @@ Every change below was decided in the brief's §7 and is pinned by a test writte
 ## Differences after the security hardening (2026-12-12, intended)
 
 The owner chose these on 2026-12-12 (`SECURITY_FINDINGS.md`, "Hardening after the uplift"):
-- **SEC-005 / RULE-037:** the owner's links open `sr/odluka-o-terminu` with a signed token. `GET api/appointment/decision` previews it and `POST` decides (204, or 404 for an expired, forged, altered or malformed token, 409 when already decided or the client's email failed). The 302 redirects are gone, and the date in the client's email is the stored start in the client's language (`TakeConfirmationDateFromQuery`, `RefuseLinkWithoutDate` and `ShowErrorPageForUnknownRequest` removed).
+- **SEC-005 / RULE-037:** the owner's links open `sr/odluka-o-terminu` with a signed token in the fragment. `POST api/appointment/decision/preview` previews it and `POST api/appointment/decision` decides, both with the token in the body (204, or 404 for an expired, forged, altered or malformed token, 409 when already decided or the client's email failed). The 302 redirects are gone, and the date in the client's email is the stored start in the client's language (`TakeConfirmationDateFromQuery`, `RefuseLinkWithoutDate` and `ShowErrorPageForUnknownRequest` removed).
 - **SEC-006 / SEC-007:** a Host outside `AllowedHosts` gets 400, and CORS answers only the `Site:Url` origin (`SiteBoundaryFixture`).
 - **SEC-008:** login, booking and the decision link answer 429 beyond their per-address limit (`RateLimitFixture`). The test host raises the limits so no other fixture is throttled.
 - **SSR matrix:** the client-rendered `odluka-o-terminu` route adds 12 cases (228 in all), recorded with `npm run test:ssr:record`; no existing case changed.

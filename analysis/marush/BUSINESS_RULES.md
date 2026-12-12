@@ -50,7 +50,7 @@
 | RULE-034 | Slot check runs only for new or moved entries | Policy | P1 | `Site/Gmf.Marush.Care.Domain/Models/CalendarBooking.cs:7-33` | High |
 | RULE-035 | One note per date per type (a later save overwrites) | Policy | P2 | `Site/Gmf.Marush.Care.Infrastructure/Data/Repositories/CalendarModificationRepository.cs:75-86` | High |
 | RULE-036 | Returning client matched only when both email and phone match | Policy | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Repositories/CustomerRetrievalRepository.cs:13-22` | Medium |
-| RULE-037 | Decision link: signed, expiring token, decided only on the site's confirmation page | Policy | P0 | `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:47-90` | High |
+| RULE-037 | Decision link: signed, expiring token, decided only on the site's confirmation page | Policy | P0 | `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:47-85` | High |
 | RULE-038 | JWT: signed, bound to issuer and audience, expires after configured minutes | Policy | P0 | `Site/Gmf.Marush.Care.Api/Initialization/AuthenticationExtensions.cs:14-28` | Medium |
 | RULE-039 | Client and calendar APIs accept any logged-in user (no roles) | Policy | P0 | `Site/Gmf.Marush.Care.Api/Controllers/CustomerController.cs:16` | High |
 | RULE-040 | Browser admin pages check only that a token is stored | Policy | P1 | `Site/Gmf.Marush.Care.App/src/app/shared/guards/authenticated.ts:6-15` | High |
@@ -631,16 +631,16 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
 ### RULE-037: Decision link: signed, expiring token, decided only on the site's confirmation page
 **Category:** Policy
 **Priority:** P0
-**Source:** `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:47-90`; `Site/Gmf.Marush.Care.Infrastructure/Services/Decisions/AppointmentDecisionLinks.cs:12-30`; `Site/Gmf.Marush.Care.Infrastructure/Services/Decisions/DecisionToken.cs:11-54`
-**Plain English:** Each of the owner's two links opens the site's confirmation page (`sr/odluka-o-terminu`) with a token signed by the server. The token carries the appointment, the answer and the appointment start, and expires at that start. Opening the link only shows the answer and the start; the owner's click on the page posts the decision. The date in the customer's email comes from the stored appointment, in the customer's language. Changed 2026-12-12 by the owner's decision on SEC-005.
+**Source:** `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:47-85`; `Site/Gmf.Marush.Care.Infrastructure/Services/Decisions/AppointmentDecisionLinks.cs:13-31`; `Site/Gmf.Marush.Care.Infrastructure/Services/Decisions/DecisionToken.cs:11-54`
+**Plain English:** Each of the owner's two links opens the site's confirmation page (`sr/odluka-o-terminu`) with a token signed by the server, in the link's fragment, so no request line or log carries it. The token carries the appointment, the answer and the appointment start, and expires at that start. Opening the link only shows the answer and the start; the owner's click on the page posts the decision. The date in the customer's email comes from the stored appointment, in the customer's language. Changed 2026-12-12 by the owner's decision on SEC-005.
 **Specification:**
   Given the accept link of Requested appointment A
-  When  the page previews it with GET /api/appointment/decision?token=T
+  When  the page previews it with POST /api/appointment/decision/preview and { token: T }
   Then  the answer and the Serbian start are returned and nothing changes
   And   POST /api/appointment/decision with { token: T } approves A and returns 204
   And   an expired, forged, altered or malformed token gets 404, an empty one 400
 **Parameters:** The links use `Site:Url`. The signing key is HMAC-SHA256 of the JWT key with the purpose "appointment-decision". The decision endpoints are rate-limited per address (10 per minute).
-**Edge cases handled:** A swapped answer under the other link's signature is refused. Already decided or a failed email gives 409 (RULE-047, RULE-048).
+**Edge cases handled:** A swapped answer under the other link's signature is refused. Already decided or a failed email gives 409 (RULE-047, RULE-048), and the page keeps its button so the owner can retry.
 **Confidence:** High. Verified by `AppointmentDecisionFixture`.
 
 ### RULE-038: JWT: signed, bound to issuer and audience, expires after configured minutes
