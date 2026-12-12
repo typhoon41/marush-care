@@ -833,7 +833,6 @@
       "gmf.marush.care.domain": {
         "type": "Project",
         "dependencies": {
-          "GMForce.Bricks": "[0.2.0, )",
           "GMForce.NDDD": "[0.2.0, )"
         }
       },
@@ -865,17 +864,17 @@
       },
       "GMForce.Bricks": {
         "type": "CentralTransitive",
-        "requested": "[0.2.0, )",
-        "resolved": "0.2.0",
-        "contentHash": "1TZuI0ZlHlwaQI8vQkXoILS/I7m0oG//KqpiPJKTlrLx3rVshY3xL/2nocwHLnt7W5RZRBEyMgQA1PfwJu/swA==",
+        "requested": "[0.3.0, )",
+        "resolved": "0.3.0",
+        "contentHash": "bm89yIBigjqv71aXHnxnHm5oyxV4eUCumBhymfCW/LJd0ZYSWj52a4e2glc8xrjaroQ8XFiQmeSp8CX0ri91AA==",
         "dependencies": {
           "Autofac": "8.1.0",
           "Autofac.Extensions.DependencyInjection": "10.0.0",
           "FluentValidation.AspNetCore": "11.3.1",
-          "GMForce.NDDD": "0.1.0",
+          "GMForce.NDDD": "0.2.0",
           "MicroElements.Swashbuckle.FluentValidation": "7.2.1",
-          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.15",
-          "Microsoft.Extensions.Hosting": "10.0.15",
+          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.16",
+          "Microsoft.Extensions.Hosting": "10.0.16",
           "Microsoft.Extensions.Http.Resilience": "10.5.0",
           "Microsoft.Extensions.ServiceDiscovery": "10.4.0",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.15.3",
@@ -888,7 +887,7 @@
           "Serilog.Sinks.File": "7.0.0",
           "Serilog.Sinks.OpenTelemetry": "4.2.0",
           "Swashbuckle.AspNetCore": "10.2.3",
-          "System.Security.Cryptography.Pkcs": "10.0.15"
+          "System.Security.Cryptography.Pkcs": "10.0.16"
         }
       },
       "GMForce.NDDD": {
