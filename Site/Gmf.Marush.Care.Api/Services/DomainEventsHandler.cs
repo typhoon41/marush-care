@@ -1,6 +1,6 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Contracts;
-using Gmf.Net.Core.Common.Persistence.Handlers;
+using GMForce.Bricks.Persistence.Handlers;
 
 namespace Gmf.Marush.Care.Api.Services;
 

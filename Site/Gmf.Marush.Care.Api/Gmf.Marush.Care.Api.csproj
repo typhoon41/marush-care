@@ -57,7 +57,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\Packages\Gmf.Net.Core.Common\Gmf.Net.Core.Common.csproj" />
+        <PackageReference Include="GMForce.Bricks" />
         <ProjectReference Include="..\Gmf.Marush.Care.Infrastructure\Gmf.Marush.Care.Infrastructure.csproj" />
         <ProjectReference Include="..\Gmf.Marush.Care.App\Gmf.Marush.Care.App.esproj">
             <ReferenceOutputAssembly>false</ReferenceOutputAssembly>

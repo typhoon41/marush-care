@@ -1,4 +1,4 @@
-﻿using Gmf.Net.Core.Common.Persistence.Dispatchers;
+﻿using GMForce.Bricks.Persistence.Dispatchers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Microsoft.Extensions.Configuration;

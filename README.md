@@ -43,7 +43,7 @@ Visits are placed relative to the week you first seed in. To reseed with current
 * **API logs**: `C:/Temp/Marush/Api/`, and in the dashboard.
 * **Captcha**: skipped outside Production.
 
-Need a real mailbox or other settings? API user secrets still override `appsettings.Development.json` (e.g. `Smtp:UsePickupDirectory=false` plus `Smtp:Server`, `Smtp:Port`, `Smtp:Username`, `Smtp:Password`).
+Need a real mailbox or other settings? API user secrets still override `appsettings.Development.json` (e.g. `Smtp:UsePickupDirectory=false` plus `Smtp:Server`, `Smtp:Port`, `Smtp:Username` and the Entra ID app in `Smtp:Application:TenantId`, `ClientId`, `ClientSecret`; mail is sent with OAuth, not a password).
 
 ## Reset the database
 

@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Contracts;
-using Gmf.Net.Core.Common.Persistence.Dispatchers.Storage;
+using GMForce.Bricks.Persistence.Dispatchers.Storage;
 
 namespace Gmf.Marush.Care.Api.Services;
 
@@ -10,7 +10,7 @@ public class AuditLoggingService(IHoldDispatcherStorage storage, IHandleDomainEv
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await foreach (var message in storage.ReadAllAsync().WithCancellation(stoppingToken))
+        await foreach (var message in storage.ReadAllAsync(stoppingToken))
         {
             try
             {

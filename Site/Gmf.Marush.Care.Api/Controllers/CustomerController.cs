@@ -3,8 +3,8 @@ using Gmf.Marush.Care.Api.Models.Customers;
 using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Contracts.Services;
 using Gmf.Marush.Care.Domain.Models;
-using Gmf.Net.Core.Common.Requests;
-using Gmf.Net.Core.Common.Security;
+using GMForce.Bricks.Requests;
+using GMForce.Bricks.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 

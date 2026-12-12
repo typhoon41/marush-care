@@ -10,7 +10,7 @@ using Gmf.Marush.Care.Infrastructure.Injection.Configuration;
 using Gmf.Marush.Care.Infrastructure.Services.Decisions;
 using Gmf.Marush.Care.Services.Application.Contracts;
 using Gmf.Marush.Care.Services.Models;
-using Gmf.Net.Core.Common.Security;
+using GMForce.Bricks.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 

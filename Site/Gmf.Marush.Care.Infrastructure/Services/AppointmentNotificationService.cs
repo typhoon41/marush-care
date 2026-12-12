@@ -1,12 +1,12 @@
 ﻿using System.Globalization;
 using GMForce.NDDD.Contracts;
-using Gmf.Mail.Common.Contracts;
+using GMForce.Emails.Contracts;
 using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Services.Application.Contracts;
 using Gmf.Marush.Care.Services.Events;
 using Gmf.Marush.Care.Services.Models;
-using Gmf.Net.Core.Common.Initialization;
+using GMForce.Bricks.Initialization;
 using Microsoft.Extensions.Logging;
 
 namespace Gmf.Marush.Care.Infrastructure.Services;

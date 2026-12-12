@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Gmf.Marush.Care.Services.Domain;
+
 public class UserService(IStoreEvents integrationEvents, IUserRepository userRepository, JwtSettings jwtSettings, ILogger<UserService> logger) : IUserService
 {
     private readonly PasswordHasher<ExistingUser> _passwordHasher = new();
@@ -42,7 +43,9 @@ public class UserService(IStoreEvents integrationEvents, IUserRepository userRep
             return (false, existingUser!.Id);
         }
 
+        // A refused login answers 400, which the transaction filter does not commit, so the audit is published here.
         integrationEvents.Add(new UserAuthenticationFailure(given));
+        await integrationEvents.Publish();
         return (true, Guid.Empty);
     }
 

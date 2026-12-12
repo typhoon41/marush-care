@@ -1,4 +1,4 @@
-﻿using Gmf.Mail.Common.Models;
+﻿using GMForce.Emails.Models;
 
 namespace Gmf.Marush.Care.Services.Models;
 public record NotificationDetails

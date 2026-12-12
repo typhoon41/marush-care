@@ -2,7 +2,7 @@
 using Gmf.Marush.Care.Api.Initialization;
 using Gmf.Marush.Care.Domain.Contracts.Services;
 using Gmf.Marush.Care.Domain.Models;
-using Gmf.Net.Core.Common.Security;
+using GMForce.Bricks.Security;
 using Microsoft.AspNetCore.Identity.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;

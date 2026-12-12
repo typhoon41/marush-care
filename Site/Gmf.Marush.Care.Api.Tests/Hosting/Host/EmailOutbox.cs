@@ -1,5 +1,5 @@
 ﻿using System.Collections.Concurrent;
-using Gmf.Mail.Common.Models;
+using GMForce.Emails.Models;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Host;
 
