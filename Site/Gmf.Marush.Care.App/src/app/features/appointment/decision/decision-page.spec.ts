@@ -2,8 +2,9 @@ import { HttpStatusCode, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { environment } from '@env';
+import { of } from 'rxjs';
 import { DecisionPage } from './decision-page';
 import { DecisionPageSource } from './sources/decision-page.source';
 
@@ -18,11 +19,16 @@ interface DecisionPageState {
 const endpoint = `${environment.apiUrl}appointment/decision`;
 
 const open = async(token: string, answer: { body: object | null; status: HttpStatusCode }) => {
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: { fragment: of(token) } }
+    ] });
     const fixture: ComponentFixture<DecisionPage> = TestBed.createComponent(DecisionPage);
-    fixture.componentRef.setInput('token', token);
     TestBed.tick();
-    TestBed.inject(HttpTestingController).expectOne(request => request.url === endpoint && request.method === 'GET')
+    TestBed.inject(HttpTestingController)
+        .expectOne(request => request.url === `${endpoint}/preview` && request.method === 'POST' && request.body?.token === token)
         .flush(answer.body, { status: answer.status, statusText: 'answer' });
     await fixture.whenStable();
     return fixture.componentInstance as unknown as DecisionPageState;

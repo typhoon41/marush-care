@@ -5,6 +5,7 @@ import { callerHandledStatuses } from '@shared/interceptors/caller-handled-statu
 import { lastValueFrom } from 'rxjs';
 import { DecisionPreview } from './decision-preview';
 
+/** Both calls send the token in the body, so no request line or server log carries it. */
 @Service()
 export class AppointmentDecision {
     private static readonly endpoint = `${environment.apiUrl}appointment/decision`;
@@ -16,9 +17,9 @@ export class AppointmentDecision {
 
     readonly preview = (token: Signal<string | undefined>) => httpResource<DecisionPreview>(() => token() ?
         {
-            url: AppointmentDecision.endpoint,
-            method: 'GET',
-            params: { token: token() ?? '' },
+            url: `${AppointmentDecision.endpoint}/preview`,
+            method: 'POST',
+            body: { token: token() },
             context: AppointmentDecision.handled()
         } : undefined);
 

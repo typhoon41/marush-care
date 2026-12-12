@@ -1,10 +1,9 @@
 ﻿using System.Net;
 using System.Text.RegularExpressions;
-using System.Web;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Actors;
 
-/// <summary>The accept and reject links of the owner's "new request" email: the confirmation page and the token each carries.</summary>
+/// <summary>The accept and reject links of the owner's "new request" email: the confirmation page and the token in each fragment.</summary>
 public sealed partial class OwnerDecisionLinks
 {
     private OwnerDecisionLinks(Guid appointmentId, Uri accept, Uri reject)
@@ -39,7 +38,7 @@ public sealed partial class OwnerDecisionLinks
     public static string TokenOf(Uri link)
     {
         ArgumentNullException.ThrowIfNull(link);
-        return HttpUtility.ParseQueryString(link.Query)["token"] ?? string.Empty;
+        return link.Fragment.TrimStart('#');
     }
 
     [GeneratedRegex("href=\"(?<link>[^\"]*odluka-o-terminu[^\"]*)\"")]

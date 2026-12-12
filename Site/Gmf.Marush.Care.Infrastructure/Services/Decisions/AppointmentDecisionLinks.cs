@@ -7,7 +7,8 @@ namespace Gmf.Marush.Care.Infrastructure.Services.Decisions;
 
 /// <summary>
 /// The owner's accept and reject links. They open the site's confirmation page, which posts the decision, so a mail
-/// scanner prefetching a link decides nothing. The signing key is derived from the JWT key for this purpose only.
+/// scanner prefetching a link decides nothing. The token travels in the fragment, which browsers never send, so no
+/// request line or server log carries it. The signing key is derived from the JWT key for this purpose only.
 /// </summary>
 public sealed class AppointmentDecisionLinks(JwtSettings jwtSettings, SiteSettings siteSettings, TimeProvider clock)
 {
@@ -18,7 +19,7 @@ public sealed class AppointmentDecisionLinks(JwtSettings jwtSettings, SiteSettin
     public Uri LinkFor(Guid appointmentId, bool accepted, DateTimeOffset appointmentStart)
     {
         var token = new DecisionToken(appointmentId, accepted, appointmentStart).Sign(_key);
-        return new Uri($"{siteSettings.Origin}/{PagePath}?token={token}");
+        return new Uri($"{siteSettings.Origin}/{PagePath}#{token}");
     }
 
     /// <summary>The decision a token carries, or null when it is forged, malformed or expired.</summary>

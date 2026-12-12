@@ -1,12 +1,17 @@
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { isPlatformServer } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, PLATFORM_ID, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SimplePage } from '@shared/components/page/simple-page';
 import { RoutingDefinition } from '@shared/routes/routes';
 import { AppointmentDecision } from './appointment-decision';
 import { DecisionPreview } from './decision-preview';
 
-/** The owner confirms an emailed accept or reject link here, so opening the link alone decides nothing. */
+/**
+ * The owner confirms an emailed accept or reject link here, so opening the link alone decides nothing. The token is the
+ * link's fragment, which the browser never sends, so the server renders the page without it.
+ */
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'marush-decision-page',
@@ -24,9 +29,13 @@ export class DecisionPage {
 
   private readonly decisions = inject(AppointmentDecision);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly platform = inject(PLATFORM_ID);
   private readonly routing = new RoutingDefinition();
 
-  readonly token = input<string>();
+  private readonly onServer = isPlatformServer(this.platform);
+  private readonly fragment = toSignal(this.route.fragment);
+  private readonly token = computed(() => this.fragment() ?? undefined);
 
   private readonly preview = this.decisions.preview(this.token);
   private readonly failure = signal('');
@@ -45,7 +54,7 @@ export class DecisionPage {
       return DecisionPage.question(this.preview.value());
     }
 
-    return this.preview.isLoading() ? 'Učitavanje zahteva...' : DecisionPage.invalidLink;
+    return this.preview.isLoading() || this.onServer ? 'Učitavanje zahteva...' : DecisionPage.invalidLink;
   });
 
   protected readonly onConfirm = async() => {

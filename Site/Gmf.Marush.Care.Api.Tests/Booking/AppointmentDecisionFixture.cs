@@ -33,14 +33,15 @@ public sealed class AppointmentDecisionFixture
     [OneTimeTearDown]
     public void DisposeHost() => _factory.Dispose();
 
+    /// <summary>The token rides in the fragment, never in the query, so no request line or server log carries it.</summary>
     [Test]
     public async Task LinkToSiteConfirmationPage()
     {
         var (_, links) = await RequestAppointment();
 
-        IReadOnlyList<string> pages = [links.Accept.GetLeftPart(UriPartial.Path), links.Reject.GetLeftPart(UriPartial.Path)];
+        IReadOnlyList<string> parts = [.. PageAndQuery(links.Accept), .. PageAndQuery(links.Reject)];
 
-        pages.ShouldEqual(["https://site.marush.test/sr/odluka-o-terminu", "https://site.marush.test/sr/odluka-o-terminu"]);
+        parts.ShouldEqual(["https://site.marush.test/sr/odluka-o-terminu", "", "https://site.marush.test/sr/odluka-o-terminu", ""]);
     }
 
     [Test]
@@ -116,6 +117,8 @@ public sealed class AppointmentDecisionFixture
 
         outcome.ShouldEqual(DecisionOutcome.Answered(HttpStatusCode.Conflict, AppointmentStatus.Requested.Value));
     }
+
+    private static string[] PageAndQuery(Uri link) => [link.GetLeftPart(UriPartial.Path), link.Query];
 
     private static string StartIn(string language) => Day.ToDateTime(Start).ToString("g", new CultureInfo(language));
 

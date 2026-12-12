@@ -44,13 +44,14 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
         return Ok();
     }
 
-    [HttpGet("decision")]
+    /// <summary>A POST, not a GET, so the token stays out of the request line and every log that records it.</summary>
+    [HttpPost("decision/preview")]
     [EnableRateLimiting(RateLimitExtensions.Decision)]
     [ProducesResponseType<DecisionPreview>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public IActionResult PreviewDecision([FromQuery][Required] DecisionRequest data) =>
+    public IActionResult PreviewDecision([FromBody][Required] DecisionRequest data) =>
         decisionLinks.Read(data.Token) is { } decision ? Ok(DecisionPreview.Of(decision)) : NotFound();
 
     [HttpPost("decision")]

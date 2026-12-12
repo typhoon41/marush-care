@@ -11,7 +11,7 @@ public sealed class SalonOwner(MarushApiFactory factory)
     public async Task<HttpResponseMessage> Preview(string token)
     {
         using var page = factory.CreateApiClient();
-        return await page.Get(ApiRoute.DecisionPreview(token));
+        return await page.Post(ApiRoute.DecisionPreview, new DecisionBody(token));
     }
 
     public async Task<HttpResponseMessage> Confirm(string token)
