@@ -6,7 +6,7 @@ using Gmf.Marush.Care.Domain.Contracts.Services;
 using Gmf.Marush.Care.Infrastructure.Injection.Configuration;
 using Gmf.Marush.Care.Services.Application.Contracts;
 using Gmf.Marush.Care.Services.Models;
-using Gmf.Net.Core.Common.Security;
+using GMForce.Bricks.Security;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Gmf.Marush.Care.Api.Controllers;

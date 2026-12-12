@@ -1,5 +1,5 @@
-﻿using Gmf.Mail.Common.Contracts;
-using Gmf.Mail.Common.Models;
+﻿using GMForce.Emails.Contracts;
+using GMForce.Emails.Models;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Host;
 

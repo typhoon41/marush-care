@@ -1,4 +1,4 @@
-﻿using Gmf.Net.Core.Common.Requests;
+﻿using GMForce.Bricks.Requests;
 
 namespace Gmf.Marush.Care.Api.Models.Customers;
 

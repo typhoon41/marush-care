@@ -1,16 +1,16 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Contracts;
-using Gmf.Mail.Common.Contracts;
-using Gmf.Mail.Common.Models;
+using GMForce.Emails.Contracts;
+using GMForce.Emails.Models;
 using Gmf.Marush.Care.Services.Events;
-using Gmf.Net.Core.Common.Initialization;
+using GMForce.Bricks.Initialization;
 
 namespace Gmf.Marush.Care.Api.Services;
 
 /// <summary>Emails the owner, then the customer, about a committed request. A failed email is logged; the booking stays.</summary>
 [SuppressMessage("Maintainability", "CA1515:Consider making public types internal",
     Justification = "Has to be public due to reachability through DI")]
-public class AppointmentRequestedHandler(ISendEmailTemplate emailService, SmtpSettings smtpSettings,
+public class AppointmentRequestedHandler(ISendEmailTemplate emailService, OAuthSettings smtpSettings,
     CultureResolver cultureResolver, ILogger<AppointmentRequestedHandler> logger) : IHandleDomainEvents
 {
     private const string OwnerTitle = "Marush: Space of Care - zahtev za zakazivanje termina";

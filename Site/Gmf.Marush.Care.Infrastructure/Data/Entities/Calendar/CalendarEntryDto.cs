@@ -1,4 +1,4 @@
-﻿using GMForce.NDDD.Persistance;
+using GMForce.NDDD.Persistance;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 
