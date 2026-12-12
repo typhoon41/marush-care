@@ -60,7 +60,7 @@ analysis/marush/                # Modernization analysis and the approved Angula
 
 HTTP request → `TransactionFilter` wraps the call → `Controller` (FluentValidation on the model) → `Services/` → `Domain/` → `Infrastructure/` (EF Core).
 
-Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period), `GMForce.Bricks` (BaseDbContext, ApiRunner, transaction and domain-conflict filters, Autofac helpers, Swagger) and `GMForce.Emails` (MailKit email, OAuth2 SMTP, pickup-directory stub). Their sources live in github.com/typhoon41/nddd, nbricks and nmails.
+Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period, DomainConflictException), `GMForce.Bricks` (BaseDbContext, ApiRunner, transaction and domain-conflict filters, Autofac helpers, Swagger) and `GMForce.Emails` (MailKit email, OAuth2 SMTP, pickup-directory stub). Their sources live in github.com/typhoon41/nddd, nbricks and nmails.
 
 `TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped, the model is invalid or the result carries a status of 300 or more (`BadRequest()`, `NotFound()`). `Redirect()` carries no status code, so the owner's decision links still commit. A refused login publishes its audit event itself for that reason (`UserService.Validate`). A `DomainConflictException` from an action becomes a `409 Conflict`.
 
