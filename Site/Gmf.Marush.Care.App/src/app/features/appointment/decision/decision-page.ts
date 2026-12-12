@@ -39,9 +39,10 @@ export class DecisionPage {
 
   private readonly preview = this.decisions.preview(this.token);
   private readonly failure = signal('');
+  private readonly refused = signal(false);
   private readonly sending = signal(false);
 
-  protected readonly canConfirm = computed(() => this.preview.hasValue() && !this.failure() && !this.sending());
+  protected readonly canConfirm = computed(() => this.preview.hasValue() && !this.refused() && !this.sending());
   protected readonly confirmLabel = computed(() =>
     this.preview.hasValue() && this.preview.value().accepted ? 'Prihvati termin' : 'Odbij termin');
 
@@ -59,11 +60,13 @@ export class DecisionPage {
 
   protected readonly onConfirm = async() => {
     this.sending.set(true);
+    this.failure.set('');
     try {
       await this.decisions.confirm(this.token() ?? '');
       await this.router.navigate([this.routing.translateRoute('client-notified')]);
     } catch(failure) {
       const conflict = failure instanceof HttpErrorResponse && failure.status === HttpStatusCode.Conflict;
+      this.refused.set(!conflict);
       this.failure.set(conflict ? DecisionPage.alreadyDecided : DecisionPage.invalidLink);
     } finally {
       this.sending.set(false);

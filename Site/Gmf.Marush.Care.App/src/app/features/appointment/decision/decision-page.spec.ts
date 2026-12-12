@@ -55,15 +55,11 @@ describe('DecisionPage', () => {
         expect(stateOf(page)).toEqual(state);
     });
 
-    it('explains a decision the server refused as already made', async() => {
+    it.each(DecisionPageSource.refusals)('explains $refusal', async({ status, state }) => {
         const page = await open('token', DecisionPageSource.acceptPreview);
 
-        await confirmAnswered(page, HttpStatusCode.Conflict);
+        await confirmAnswered(page, status);
 
-        expect(stateOf(page)).toEqual({
-            message: 'Odluka nije sačuvana: zahtev je već obrađen ili klijent nije mogao biti obavešten. Pokušajte ponovo.',
-            canConfirm: false,
-            confirmLabel: 'Prihvati termin'
-        });
+        expect(stateOf(page)).toEqual(state);
     });
 });

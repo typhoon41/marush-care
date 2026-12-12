@@ -31,4 +31,22 @@ export class DecisionPageSource {
             state: { message: 'Link za odluku nije važeći ili je istekao.', canConfirm: false, confirmLabel: 'Odbij termin' }
         }
     ];
+
+    /** A conflict leaves the request pending (the client's email failed), so the owner may try again. */
+    static readonly refusals = [
+        {
+            refusal: 'a conflict and offers a retry',
+            status: HttpStatusCode.Conflict,
+            state: {
+                message: 'Odluka nije sačuvana: zahtev je već obrađen ili klijent nije mogao biti obavešten. Pokušajte ponovo.',
+                canConfirm: true,
+                confirmLabel: 'Prihvati termin'
+            }
+        },
+        {
+            refusal: 'a link expired since opening and offers no retry',
+            status: HttpStatusCode.NotFound,
+            state: { message: 'Link za odluku nije važeći ili je istekao.', canConfirm: false, confirmLabel: 'Prihvati termin' }
+        }
+    ];
 }
