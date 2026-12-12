@@ -56,6 +56,7 @@ void ApplicationCallback(WebApplicationBuilder builder, WebApplication applicati
         .WithOrigins(site.Origin)
         .AllowAnyMethod()
         .AllowAnyHeader());
+    _ = application.UseRateLimiter();
     _ = application.UseAuthentication();
     _ = application.UseAuthorization();
     application.UseSwaggerIn(builder.Environment, swaggerSettings.ApiDetails);
@@ -85,6 +86,7 @@ void ServiceCallback(WebApplicationBuilder builder)
     _ = builder.Services.AddCors();
     _ = builder.Services.AddScoped(provider => new ValidateCaptchaAttribute(provider.GetService<IHttpClientFactory>()!,
             provider.GetService<CaptchaSettings>()!, builder.Environment, provider.GetService<ILogger<ValidateCaptchaAttribute>>()!));
+    builder.AddRateLimits();
     builder.AddAuthentication();
     _ = builder.Services.AddAuthorization();
     _ = builder.Services.AddMvc([], [new DateOnlyJsonConverter()], marushAssembly.Api);

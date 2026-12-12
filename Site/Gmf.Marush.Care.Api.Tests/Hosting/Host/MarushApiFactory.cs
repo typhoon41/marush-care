@@ -42,6 +42,9 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
 
     public PublishedEventLog PublishedEvents { get; } = new();
 
+    /// <summary>Configuration this host overrides on top of appsettings.Test.json, set before the host first starts.</summary>
+    public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
+
     /// <summary>
     /// A client calling over HTTPS, as production is served: the pipeline ends with UseHttpsRedirection, which an
     /// unmatched HTTP request would reach.
@@ -78,6 +81,11 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
         _ = builder.UseEnvironment(EnvironmentName);
         _ = builder.UseContentRoot(Directory.GetCurrentDirectory());
         _ = builder.UseSetting("Smtp:PickupDirectoryLocation", _pickupDirectory);
+        foreach (var (key, value) in Settings)
+        {
+            _ = builder.UseSetting(key, value);
+        }
+
         _ = builder.ConfigureTestServices(ReplaceExternalServices);
     }
 

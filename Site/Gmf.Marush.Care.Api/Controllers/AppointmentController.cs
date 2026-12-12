@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using Gmf.Marush.Care.Api.Initialization;
 using Gmf.Marush.Care.Api.Models;
 using Gmf.Marush.Care.Api.Models.Templates;
 using Gmf.Marush.Care.Api.Resources;
@@ -11,6 +12,7 @@ using Gmf.Marush.Care.Services.Application.Contracts;
 using Gmf.Marush.Care.Services.Models;
 using Gmf.Net.Core.Common.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Gmf.Marush.Care.Api.Controllers;
 
@@ -24,9 +26,11 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
     private readonly INotifyAboutAppointments _notificationService = notificationService;
 
     [HttpPost]
+    [EnableRateLimiting(RateLimitExtensions.Booking)]
     [ServiceFilter(typeof(ValidateCaptchaAttribute))]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Post([FromBody][Required] AppointmentRequest data)
     {
         var appointmentId = await _appointmentService.Schedule(data.Customer, data.Period(), data.Selection);
@@ -41,17 +45,21 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
     }
 
     [HttpGet("decision")]
+    [EnableRateLimiting(RateLimitExtensions.Decision)]
     [ProducesResponseType<DecisionPreview>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public IActionResult PreviewDecision([FromQuery][Required] DecisionRequest data) =>
         decisionLinks.Read(data.Token) is { } decision ? Ok(DecisionPreview.Of(decision)) : NotFound();
 
     [HttpPost("decision")]
+    [EnableRateLimiting(RateLimitExtensions.Decision)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Decide([FromBody][Required] DecisionRequest data)
     {
         if (decisionLinks.Read(data.Token) is not { } decision)
