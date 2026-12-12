@@ -1,4 +1,5 @@
 ﻿using Gmf.Marush.Care.Domain.Enumerations;
+using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Outcomes.Booking;
@@ -22,11 +23,11 @@ public sealed record StoredBooking(
             appointment.Phone, appointment.ScheduledFor.UtcDateTime, appointment.ScheduledFor.Offset, appointment.ExpectedEndTime?.UtcDateTime);
     }
 
-    /// <summary>Requested, booked online, in Serbian; the requested server-local time is stored as a UTC instant and the end is start plus the duration.</summary>
+    /// <summary>Requested, booked online, in Serbian; the requested Belgrade time is stored as a UTC instant and the end is start plus the duration.</summary>
     public static StoredBooking ExpectedFor(OnlineBooking booking)
     {
         ArgumentNullException.ThrowIfNull(booking);
-        var start = new DateTimeOffset(WireFormat.ParseDate(booking.Date).ToDateTime(WireFormat.ParseTime(booking.Time), DateTimeKind.Local));
+        var start = SalonTimeZone.Instant(WireFormat.ParseDate(booking.Date), WireFormat.ParseTime(booking.Time));
         return new(AppointmentStatus.Requested.Value, true, "sr", booking.Sum, booking.SerbianTreatments, booking.Phone,
             start.UtcDateTime, TimeSpan.Zero, start.AddMinutes(booking.Duration).UtcDateTime);
     }
