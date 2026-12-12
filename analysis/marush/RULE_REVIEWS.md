@@ -8,7 +8,9 @@ Seven P1 and P2 rules with a suspected defect were decided on 2026-12-10. RULE-0
 
 **Conflict resolved:** RULE-030 (captcha AND logic) is confirmed. The owner chose to drop SEC-001 from `security_remediation.patch` (2026-11-27).
 
-Several Right verdicts keep behavior that the extraction flagged as a suspected defect: RULE-003, 033, 037, 054 and 056. They are now the intended legacy behavior and must be preserved exactly.
+RULE-037 (the decision link) was changed on 2026-12-12 when the owner chose how to close SEC-005.
+
+Several Right verdicts keep behavior that the extraction flagged as a suspected defect: RULE-003, 033, 054 and 056. They are now the intended legacy behavior and must be preserved exactly.
 
 | Rule | Verdict | When | Title | Note |
 |---|---|---|---|---|
@@ -31,7 +33,7 @@ Several Right verdicts keep behavior that the extraction flagged as a suspected 
 | RULE-033 | Right | 2026-11-27T19:01:52+00:00 | Slot conflict: no overlap, back-to-back allowed (admin entries only) |  |
 | RULE-035 | Right (kept) | 2026-12-10T09:00:00+00:00 | One note per date per type (a later save overwrites) | Kept: online booking stays open on a NonWorkingDay (decided 2026-12-10). |
 | RULE-036 | Right | 2026-11-27T19:01:52+00:00 | Returning client matched only when both email and phone match |  |
-| RULE-037 | Right | 2026-11-27T19:01:52+00:00 | Decision link: anonymous GET, date taken from the query, fixed Serbian redirects |  |
+| RULE-037 | Right (changed) | 2026-12-12T09:00:00+00:00 | Decision link: signed, expiring token, decided only on the site's confirmation page | Changed 2026-12-12 by the owner (SEC-005): signed token, confirmation page, date from the database. |
 | RULE-038 | Right | 2026-11-27T19:01:52+00:00 | JWT: signed, bound to issuer and audience, expires after configured minutes |  |
 | RULE-039 | Right | 2026-11-27T19:01:52+00:00 | Client and calendar APIs accept any logged-in user (no roles) |  |
 | RULE-041 | Right | 2026-11-27T19:01:52+00:00 | Admin user creation exists only in DEBUG builds |  |

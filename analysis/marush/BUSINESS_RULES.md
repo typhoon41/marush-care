@@ -50,7 +50,7 @@
 | RULE-034 | Slot check runs only for new or moved entries | Policy | P1 | `Site/Gmf.Marush.Care.Domain/Models/CalendarBooking.cs:7-33` | High |
 | RULE-035 | One note per date per type (a later save overwrites) | Policy | P2 | `Site/Gmf.Marush.Care.Infrastructure/Data/Repositories/CalendarModificationRepository.cs:75-86` | High |
 | RULE-036 | Returning client matched only when both email and phone match | Policy | P0 | `Site/Gmf.Marush.Care.Infrastructure/Data/Repositories/CustomerRetrievalRepository.cs:13-22` | Medium |
-| RULE-037 | Decision link: anonymous GET, date taken from the query, fixed Serbian redirects | Policy | P0 | `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:40-59` | High |
+| RULE-037 | Decision link: signed, expiring token, decided only on the site's confirmation page | Policy | P0 | `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:47-90` | High |
 | RULE-038 | JWT: signed, bound to issuer and audience, expires after configured minutes | Policy | P0 | `Site/Gmf.Marush.Care.Api/Initialization/AuthenticationExtensions.cs:14-28` | Medium |
 | RULE-039 | Client and calendar APIs accept any logged-in user (no roles) | Policy | P0 | `Site/Gmf.Marush.Care.Api/Controllers/CustomerController.cs:16` | High |
 | RULE-040 | Browser admin pages check only that a token is stored | Policy | P1 | `Site/Gmf.Marush.Care.App/src/app/shared/guards/authenticated.ts:6-15` | High |
@@ -628,22 +628,20 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
 - The incoming email is lower-cased, but the comparison is plain equality, so matching depends on the database collation.
 **Confidence:** Medium. Verified code; the intent is unclear. SME: should a booking match on email OR phone, and should a new name update the client?
 
-### RULE-037: Decision link: anonymous GET, date taken from the query, fixed Serbian redirects
+### RULE-037: Decision link: signed, expiring token, decided only on the site's confirmation page
 **Category:** Policy
 **Priority:** P0
-**Source:** `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:40-59`
-**Plain English:** Anyone holding the owner's link can approve or reject a request; there is no login, captcha or signed token. The date shown in the customer's email comes from the query string. On success the browser goes to `https://marushcare.com/sr/klijent-obavešten`, otherwise to `https://marushcare.com/sr/greška/sistemska`, always the Serbian production pages.
+**Source:** `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:47-90`; `Site/Gmf.Marush.Care.Infrastructure/Services/Decisions/AppointmentDecisionLinks.cs:12-30`; `Site/Gmf.Marush.Care.Infrastructure/Services/Decisions/DecisionToken.cs:11-54`
+**Plain English:** Each of the owner's two links opens the site's confirmation page (`sr/odluka-o-terminu`) with a token signed by the server. The token carries the appointment, the answer and the appointment start, and expires at that start. Opening the link only shows the answer and the start; the owner's click on the page posts the decision. The date in the customer's email comes from the stored appointment, in the customer's language. Changed 2026-12-12 by the owner's decision on SEC-005.
 **Specification:**
-  Given a GET to /api/appointment/decision?appointmentId=A&accepted=true&date=03.12.2026
-  When  A is Requested and the email is sent
-  Then  the response is 302 to the client-notified page
-  And   any failure redirects to the system-error page
-**Parameters:** Both redirect URLs are hardcoded. The decision links are built from `Request.Host` (`AppointmentController.cs:65`).
-**Edge cases handled:** None.
-**Suspected defect:**
-- **Not patched (Medium):** the appointment GUID is the only secret; mail link-scanners can trigger the GET; the test environment redirects to production; the host header is trusted (SEC-005, SEC-006).
-- **Patched:** the date is HTML-encoded (SEC-002) but can still be spoofed.
-**Confidence:** High.
+  Given the accept link of Requested appointment A
+  When  the page previews it with GET /api/appointment/decision?token=T
+  Then  the answer and the Serbian start are returned and nothing changes
+  And   POST /api/appointment/decision with { token: T } approves A and returns 204
+  And   an expired, forged, altered or malformed token gets 404, an empty one 400
+**Parameters:** The links use `Site:Url`. The signing key is HMAC-SHA256 of the JWT key with the purpose "appointment-decision". The decision endpoints are rate-limited per address (10 per minute).
+**Edge cases handled:** A swapped answer under the other link's signature is refused. Already decided or a failed email gives 409 (RULE-047, RULE-048).
+**Confidence:** High. Verified by `AppointmentDecisionFixture`.
 
 ### RULE-038: JWT: signed, bound to issuer and audience, expires after configured minutes
 **Category:** Policy
@@ -703,7 +701,7 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
 **Category:** Policy
 **Priority:** P0
 **Source:** `Packages/Gmf.Net.Core.Common/Initialization/Filters/TransactionFilter.cs:8-22`
-**Plain English:** Each API call is one unit of work, saved once at the end if no exception escaped, the model is valid and the response status is 2xx. The status is read after the action runs but **before its result executes**, so it is still the default 200. In practice this means "commit unless an exception or invalid input": 404, 400 and 302 results also commit.
+**Plain English:** Each API call is one unit of work, saved once at the end if no exception escaped, the model is valid and the response status is 2xx. The status is read after the action runs but **before its result executes**, so it is still the default 200. In practice this means "commit unless an exception or invalid input": 404 and 400 results also commit.
 **Specification:**
   Given a calendar update that returns NotFound() without an exception
   When  the filter runs
@@ -711,7 +709,7 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
   And   a CalendarSlotTakenException (409) saves nothing
 **Parameters:** 2xx = 200–299.
 **Edge cases handled:** An earlier `CancelSaving()` skips the save.
-**Suspected defect:** The 2xx check is ineffective. Existing behavior depends on it: the decision redirect (302) and the failed-login audit (400) are saved only because of it.
+**Suspected defect:** The 2xx check is ineffective. Existing behavior depends on it: the failed-login audit (400) is saved only because of it.
 **Confidence:** Medium. Verified code (`TransactionFilter.cs:13-18`); based on ASP.NET Core filter ordering. SME/engineer: is "commit unless exception or invalid model" the intended rule? An uplift must not change it silently.
 
 ### RULE-043: Events dispatched after commit, in the background, best effort
@@ -776,12 +774,12 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
 **Category:** Lifecycle
 **Priority:** P0
 **Source:** `Site/Gmf.Marush.Care.Domain/Models/AppointmentDecision.cs:4-11`
-**Plain English:** A decision sets the status to Approved (accept) or Rejected (reject), but only while the appointment is Requested. An unknown id, or an appointment that has already been decided, counts as outdated: nothing changes, and the redirect goes to the error page.
+**Plain English:** A decision sets the status to Approved (accept) or Rejected (reject), but only while the appointment is Requested. An unknown id, or an appointment that has already been decided, counts as outdated: nothing changes, and the confirmation page gets 409.
 **Specification:**
   Given appointment A in status Requested
-  When  the owner opens the accept link
+  When  the owner confirms the accept link
   Then  A becomes Approved
-  And   opening the reject link afterwards changes nothing
+  And   confirming the reject link afterwards changes nothing (409)
 **Parameters:** Source status Requested. Target status Approved or Rejected.
 **Edge cases handled:** An unknown id (`AppointmentRepository.cs:17-29`).
 **Confidence:** High. Verified.
@@ -795,7 +793,7 @@ The appointment being saved is ignored, and a missing end counts as start + 1 ho
   Given a Requested appointment with Language "ru"
   When  the owner approves and SMTP succeeds
   Then  the customer gets the Russian confirmation and the appointment is Approved
-  And   if SMTP throws, it stays Requested and the owner sees the error page
+  And   if SMTP throws, it stays Requested and the confirmation page gets 409
 **Parameters:** Accept uses the confirmation template; reject uses the rejection template. Both include `ContactSettings.PhoneNumber`.
 **Edge cases handled:** The thread culture is switched before the templates are built.
 **Confidence:** High.
