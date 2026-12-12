@@ -1,5 +1,4 @@
-﻿using System.Globalization;
-using System.Net;
+﻿using System.Net;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Outcomes.Calendar;
@@ -21,14 +20,13 @@ public sealed record PlacedAppointment(
 {
     public static PlacedAppointment From(HttpStatusCode status, AppointmentDto? appointment, int entries) =>
         new(status, appointment?.Status.Id, appointment?.CustomerId, appointment?.Language, appointment?.BookedOnline, appointment?.Phone,
-            appointment?.ScheduledFor.ToString("O", CultureInfo.InvariantCulture), appointment?.ExpectedEndTime?.ToString("O", CultureInfo.InvariantCulture), entries);
+            OptionalText(appointment?.ScheduledFor), OptionalText(appointment?.ExpectedEndTime), entries);
 
     public static PlacedAppointment Nothing(HttpStatusCode status) => new(status, null, null, null, null, null, null, null, 0);
 
-    /// <summary>An entry stores the salon's wall-clock time with a zero offset (reviewed as wrong; Phase 5 unifies the time storage).</summary>
+    /// <summary>An entry stores the UTC instant of the salon's wall-clock time.</summary>
     public static PlacedAppointment OnCalendar(Guid appointmentStatus, Guid customerId, string phone, DateOnly day, TimeOnly start, TimeOnly end) =>
-        new(HttpStatusCode.Created, appointmentStatus, customerId, "sr", false, phone, WallClock(day, start), WallClock(day, end), 1);
+        new(HttpStatusCode.Created, appointmentStatus, customerId, "sr", false, phone, StoredTime.Of(day, start), StoredTime.Of(day, end), 1);
 
-    private static string WallClock(DateOnly day, TimeOnly time) =>
-        new DateTimeOffset(day, time, TimeSpan.Zero).ToString("O", CultureInfo.InvariantCulture);
+    private static string? OptionalText(DateTimeOffset? stored) => stored is { } value ? StoredTime.Text(value) : null;
 }

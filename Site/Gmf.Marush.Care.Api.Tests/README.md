@@ -60,4 +60,4 @@ Whatever depends on these needs a SQL Server run.
 
 ## Add a case
 
-How a test is shaped, named and kept free of duplication is in the project skills `testing`, `nunit` and `marush-testing` (`.claude/skills/`). The rule → test map lives in `analysis/marush/BASELINE.md`.
+How a test is shaped, named and kept free of duplication is in the `testing` and `nunit` skills of the toolkit `conventions` plugin and the project skill `marush-testing` (`.claude/skills/`). The rule → test map lives in `analysis/marush/BASELINE.md`.

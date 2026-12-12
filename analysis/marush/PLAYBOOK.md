@@ -4,7 +4,7 @@ The proven recipe from the Phase 2 pilot (2026-12-04, branch `modernize/phase-2-
 
 ## Environment facts
 
-- **Repository, not a copy.** Each phase is a branch off `main` in the real repository (`modernize/phase-<n>-<topic>`), reviewed as a draft PR. The owner chose this over a `modernized/` copy. Commits follow Conventional Commits and end with an `AB#50` footer (project `work-items` skill).
+- **Repository, not a copy.** Each phase is a branch off `main` in the real repository (`modernize/phase-<n>-<topic>`), reviewed as a draft PR. The owner chose this over a `modernized/` copy. Commits follow Conventional Commits and end with an `AB#50` footer (`work-items` skill of the toolkit `conventions` plugin).
 - **Node.** Local development and the Phase 1 baseline already run on Node 26.13.1. CI pins `NodeVersion` in `Deployment/Templates/build.yaml` (`26.x` since this phase). Production SSR runs whatever `node` is on the IIS host's PATH (`NodeJsRunnerService`). Node 26 is on the test host (owner, 2026-12-04); production still has to be confirmed before Phase 4.
 - **Packages.** The app pins every dependency exactly in `Site/Gmf.Marush.Care.App/package.json`, so install with `npm install --save-exact <pkg>@<version>`. npm 11 prints `install-scripts` warnings (esbuild, lmdb, msgpackr-extract); they are expected and change nothing.
 - **Lint in CI is `npm run lint:ci`** (eslint, then `stylelint "src/**/*.scss"`), never the auto-fixing `npm run lint`. The one eslint warning (the TODO in `field.ts`) is known.

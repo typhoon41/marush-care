@@ -1,11 +1,11 @@
 ---
 name: marush-testing
-description: Marush-only test facts on top of testing, nunit and vitest - where the API test project keeps its host, actors, readers, requests, outcomes and code books, the in-memory API host and what EF InMemory cannot prove, testhost.xml, the SSR snapshot check, rule-to-test links in BASELINE.md and pins of rules reviewed as wrong. Apply whenever writing, refactoring or reviewing a test in Site/Gmf.Marush.Care.Api.Tests or a *.spec.ts / tests/ file under Site/Gmf.Marush.Care.App.
+description: Marush-only test facts on top of conventions:testing, conventions:nunit and conventions:vitest - where the API test project keeps its host, actors, readers, requests, outcomes and code books, the in-memory API host and what EF InMemory cannot prove, testhost.xml, the SSR snapshot check, rule-to-test links in BASELINE.md and pins of rules reviewed as wrong. Apply whenever writing, refactoring or reviewing a test in Site/Gmf.Marush.Care.Api.Tests or a *.spec.ts / tests/ file under Site/Gmf.Marush.Care.App.
 ---
 
 # Marush testing
 
-The rules are in the `testing`, `nunit` and `vitest` skills. This skill adds only what is specific to this repository.
+The rules are in the `conventions:testing`, `conventions:nunit` and `conventions:vitest` skills. This skill adds only what is specific to this repository.
 
 ## API tests (`Site/Gmf.Marush.Care.Api.Tests`)
 

@@ -29,6 +29,14 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
 
     private readonly string _databaseName = $"marush-api-tests-{Guid.NewGuid():N}";
     private readonly string _pickupDirectory = Path.Combine(Path.GetTempPath(), "marush-api-tests", Guid.NewGuid().ToString("N"));
+    private readonly TimeProvider _clock;
+
+    public MarushApiFactory() : this(TimeProvider.System)
+    {
+    }
+
+    /// <summary>A host whose injected clock reads the given time; code still reading DateTime directly is unaffected.</summary>
+    public MarushApiFactory(TimeProvider clock) => _clock = clock;
 
     public EmailOutbox Emails { get; } = new();
 
@@ -114,6 +122,7 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
 
     private void RecordOutgoingTraffic(ContainerBuilder container)
     {
+        _ = container.RegisterInstance(_clock).As<TimeProvider>();
         _ = container.RegisterInstance(Emails).AsSelf();
         _ = container.RegisterInstance(PublishedEvents).AsSelf();
         container.RegisterDecorator<RecordingEmailClient, IEmailClient>();

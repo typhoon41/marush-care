@@ -24,6 +24,7 @@ internal static class InjectionExtensions
         _ = builder.RegisterModule(new OAuthEmailModule(true));
         _ = builder.RegisterModule<ServiceModule>();
         builder.RegisterSelfLifetimeScope<AppointmentRescheduledHandler>();
+        builder.RegisterSelfLifetimeScope<AppointmentRequestedHandler>();
         builder.DefaultInterfaceRegistration<DomainEventsHandler>();
     }
 }

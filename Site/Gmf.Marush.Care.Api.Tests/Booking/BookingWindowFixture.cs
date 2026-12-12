@@ -23,22 +23,29 @@ public sealed class BookingWindowFixture
         status.ShouldEqual(day.Expected);
     }
 
-    /// <remarks>The last start is reviewed as wrong in RULE_REVIEWS.json (Phase 5 moves it to 20:00); this pins today's server rule.</remarks>
+    /// <summary>The last online start is 20:00, the last time the booking form offers.</summary>
     [TestCaseSource(typeof(StartTimeSource), nameof(StartTimeSource.Cases))]
-    public async Task AcceptQuarterHoursFromNoonTo2045(StartTimeData time)
+    public async Task AcceptQuarterHoursFromNoonToEight(StartTimeData time)
     {
         var status = await _site.Book(OnlineBooking.OnWeekday(2, time.Start));
 
         status.ShouldEqual(time.Expected);
     }
 
-    /// <remarks>The phone check is reviewed as wrong (Phase 5 anchors the regex); "0641234567abc" passing is the half-anchored regex today.</remarks>
     [TestCaseSource(typeof(PhoneSource), nameof(PhoneSource.Cases))]
-    public async Task AcceptHalfAnchoredPhoneUpTo16Characters(PhoneData phone)
+    public async Task AcceptOnlyWholeMobileOrInternationalPhone(PhoneData phone)
     {
         var status = await _site.Book(OnlineBooking.OnWeekday(2, SalonHours.Noon) with { Phone = phone.Phone });
 
         status.ShouldEqual(phone.Expected);
+    }
+
+    [TestCaseSource(typeof(VisitorNameSource), nameof(VisitorNameSource.Cases))]
+    public async Task RequireNonBlankNameAndSurname(VisitorNameData visitor)
+    {
+        var status = await _site.Book(OnlineBooking.OnWeekday(3, SalonHours.Noon) with { Name = visitor.Name, Surname = visitor.Surname });
+
+        status.ShouldEqual(visitor.Expected);
     }
 
     [Test]

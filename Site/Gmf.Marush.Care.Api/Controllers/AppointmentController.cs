@@ -33,7 +33,7 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
             PrimaryTitle = Labels.AppointmentSubmitedTitle,
             SecondaryTemplate = OwnerTemplateFrom(data, appointmentId)
         };
-        await _notificationService.SendAppointmentNotificationTo(data.Customer, notificationDetails);
+        _notificationService.NotifyAboutRequest(appointmentId, data.Customer, notificationDetails);
         return Ok();
     }
 

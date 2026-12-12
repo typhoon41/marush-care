@@ -26,6 +26,12 @@ public sealed class SalonDesk : IDisposable
 
     public async Task<HttpResponseMessage> SendNewClient(CustomerCardBody card) => await Staff.Post(ApiRoute.Customer, card);
 
+    public async Task<HttpStatusCode> ListClients(int pageNumber, int pageSize)
+    {
+        using var response = await Staff.Post(ApiRoute.AllCustomers, new ClientListQuery(pageNumber, pageSize));
+        return response.StatusCode;
+    }
+
     public async Task<HttpStatusCode> Save(CustomerCardBody card)
     {
         using var response = await Staff.Put(ApiRoute.Customer, card);
@@ -68,6 +74,16 @@ public sealed class SalonDesk : IDisposable
     {
         using var response = await Staff.Put(ApiRoute.CalendarEntryById(entryId), entry);
         return response.StatusCode;
+    }
+
+    /// <summary>Marks a day non-working, as the calendar's day header does; anything but 204 breaks the arrangement.</summary>
+    public async Task CloseDay(DateOnly day)
+    {
+        using var response = await Staff.Post(ApiRoute.CalendarNote, CalendarNoteBody.NonWorkingDay(day));
+        if (response.StatusCode != HttpStatusCode.NoContent)
+        {
+            throw new InvalidOperationException($"The non-working day note was answered with {response.StatusCode}.");
+        }
     }
 
     public async Task<HttpStatusCode> Delete(Guid entryId)

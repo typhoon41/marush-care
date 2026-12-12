@@ -178,6 +178,7 @@ Exit criteria:
 - [ ] The Phase 1 suite and the SSR smoke match `BASELINE.md`, except differences listed and accepted in `analysis/marush/` by the approver
   Note: 87/87 API, 132/132 unit, SSR 216/216. The three differences are listed in `BASELINE.md` under "Differences after Angular 22"; tick once the approver accepts them.
 - [ ] Deployed to test and approved through the pipeline's manual gate, then to production. Angular 20 is no longer deployed anywhere.
+  Note: #38 merged and deployed to test (owner, 2026-12-05); the production approval is still to be confirmed.
 
 #### Phase 5 — Known-bug fixes (intended differences)
 Command: /code-modernization:modernize-uplift
@@ -186,11 +187,15 @@ Scale: M
 Risk: Medium. (1) RULE-006 (unify time storage) needs a data migration of the existing `CalendarEntries` and `Appointments` rows: write a reversible EF migration and take a database backup first (the pipeline already backs up the database). (2) Each fix is a deliberate behavior change: write a test for the new rule before changing the code, and keep the rest of the contract unchanged.
 Entry criteria:
 - [ ] Phase 4 exit criteria all ticked, and production is stable on Angular 22
-- [ ] For each of RULE-006, 019, 021, 023 and 046, the intended new rule is written into its §7 open question and ticked by the approver
+  Note: the owner started Phase 5 on 2026-12-05 while #38 was on test; tick once Angular 22 is stable on production.
+- [x] For each of RULE-006, 019, 021, 023 and 046, the intended new rule is written into its §7 open question and ticked by the approver
 Exit criteria:
-- [ ] Each of the five rules has a test asserting the new behavior, and it passes
-- [ ] Every other Behavior Contract test is unchanged and passing
-- [ ] `RULE_REVIEWS.json` is updated for the five rules with the new behavior, and `BUSINESS_RULES.md` regenerated
+- [x] Each of the five rules has a test asserting the new behavior, and it passes
+  Note: each test was written first and seen failing; the RULE-006 migration was also run Up and Down on SQL Server (`BASELINE.md`).
+- [x] Every other Behavior Contract test is unchanged and passing
+  Note: 94/94 API, 132/132 unit. Expectations moved only where a fixed rule changes them, listed in `BASELINE.md`.
+- [x] `RULE_REVIEWS.json` is updated for the five rules with the new behavior, and `BUSINESS_RULES.md` regenerated
+  Note: the extraction result was not kept, so the five cards (and RULE-002, now explicit about Belgrade) were updated in place; the first verdict stays under `previous`.
 
 Scale is a relative size against the assessment's complexity index (59.9 for the whole system; the front end is about 60% of it). It is not a duration.
 
@@ -247,7 +252,7 @@ For an uplift, the contract is **the recorded baseline** (`analysis/marush/BASEL
 | RULE-004 | Money decimal(10,2), max 99,999,999.99 | High |
 | RULE-005 | A missing end time means 1 hour | High |
 | RULE-012 | Prices and durations are fixed in the browser catalog | confirmed |
-| RULE-017 | Booking window: today to +1 month, weekdays, server clock | confirmed |
+| RULE-017 | Booking window: today to +1 month, weekdays, today in Belgrade (Phase 5) | confirmed |
 | RULE-030 | Captcha rejected only if the token is invalid AND the score < 0.25; action from the header | confirmed (keep; SEC-001 dropped) |
 | RULE-031 | Login hash check, audit on success and failure, 400 on failure | confirmed |
 | RULE-033 | Slot conflict for admin entries only; online booking unchecked | confirmed (keep) |

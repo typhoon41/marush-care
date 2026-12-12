@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using Gmf.Marush.Care.Api.Tests.Calendar.Sources;
 using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Api.Tests.Calendar;
@@ -46,7 +47,6 @@ public sealed class EntryLifecycleFixture
         placed.ShouldEqual(PlacedAppointment.Nothing(HttpStatusCode.NotFound));
     }
 
-    /// <remarks>Once on the calendar, the time is stored as wall-clock time with a zero offset (reviewed as wrong; Phase 5 unifies it).</remarks>
     [Test]
     public async Task KeepRequestRequestedForChosenClient()
     {
@@ -63,6 +63,32 @@ public sealed class EntryLifecycleFixture
         { Language = Language.English, BookedOnline = true };
         var placed = await _stored.Placement(status, await _stored.ById(request));
         placed.ShouldEqual(expected);
+    }
+
+    [Test]
+    public async Task StoreRequestAndEntryAsBelgradeInstants()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var booking = OnlineBooking.OnWeekday(7, SalonHours.Noon);
+        var day = WireFormat.ParseDate(booking.Date);
+        var request = await _site.Request(booking);
+
+        var visit = await desk.ScheduleNewClient(new CustomerCardBody(), day, new TimeOnly(15, 0), new TimeOnly(16, 0));
+
+        var stored = new StoredStarts(await StartOf(request), await StartOf(visit.AppointmentId));
+        stored.ShouldEqual(new StoredStarts(StoredTime.Of(day, SalonHours.Noon), StoredTime.Of(day, new TimeOnly(15, 0))));
+    }
+
+    /// <remarks>Written-out instants, so a wrong salon time zone fails even though other expectations reuse it.</remarks>
+    [TestCaseSource(typeof(StoredInstantSource), nameof(StoredInstantSource.Cases))]
+    public async Task StoreSalonTimeAsUtcInstant(StoredInstantData instant)
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+
+        var visit = await desk.ScheduleNewClient(new CustomerCardBody(), instant.Day, new TimeOnly(14, 0), new TimeOnly(15, 0));
+
+        var stored = await StartOf(visit.AppointmentId);
+        stored.ShouldEqual(instant.ExpectedStart);
     }
 
     [Test]
@@ -90,4 +116,6 @@ public sealed class EntryLifecycleFixture
 
         status.ShouldEqual(HttpStatusCode.NotFound);
     }
+
+    private async Task<string?> StartOf(Guid appointmentId) => await _stored.ById(appointmentId) is { } stored ? StoredTime.Text(stored.ScheduledFor) : null;
 }

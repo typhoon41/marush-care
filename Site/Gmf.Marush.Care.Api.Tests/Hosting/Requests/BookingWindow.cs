@@ -1,12 +1,14 @@
-﻿namespace Gmf.Marush.Care.Api.Tests.Hosting.Requests;
+﻿using Gmf.Marush.Care.Domain.Models;
+
+namespace Gmf.Marush.Care.Api.Tests.Hosting.Requests;
 
 /// <summary>
-/// Dates relative to the server clock, so the booking-window tests never rot. The validator reads DateTime.Now
-/// (AppointmentRequestValidator), so these dates read it too: the tests share the server's process and clock.
+/// Dates relative to the server clock, so the booking-window tests never rot. The validator takes today in the salon's
+/// time zone (AppointmentRequestValidator), so these dates do too, whatever zone the test machine runs in.
 /// </summary>
 public static class BookingWindow
 {
-    public static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
+    public static DateOnly Today => SalonTimeZone.Today(TimeProvider.System);
 
     public static DateOnly LastDay => Today.AddMonths(1);
 

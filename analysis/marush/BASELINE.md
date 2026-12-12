@@ -35,21 +35,25 @@ There are 54 paths: the root with 3 Accept-Language values, plus 3 locales × 17
 
 ## Behavior Contract coverage
 
-This table is the only place that links a business rule to its tests. Test names describe behavior and carry no rule id (project `testing` and `marush-testing` skills). The rules are the §5 contract of `MODERNIZATION_BRIEF.md`, plus the Wrong-reviewed and extra rules pinned ahead of Phase 5. Fixtures are in `Site/Gmf.Marush.Care.Api.Tests`; specs are beside the code in `Site/Gmf.Marush.Care.App/src`. Brackets give the `TestCaseSource` row count.
+This table is the only place that links a business rule to its tests. Test names describe behavior and carry no rule id (`conventions:testing` and the project `marush-testing` skill). The rules are the §5 contract of `MODERNIZATION_BRIEF.md`, plus the Wrong-reviewed and extra rules pinned ahead of Phase 5. Fixtures are in `Site/Gmf.Marush.Care.Api.Tests`; specs are beside the code in `Site/Gmf.Marush.Care.App/src`. Brackets give the `TestCaseSource` row count.
 
 | Rule | Tests |
 |---|---|
 | RULE-001 | `appointment-page.spec.ts` |
-| RULE-002 | OnlineBookingFixture: StoreRequestEndingAfterDuration. Pins server-local time, not Europe/Belgrade. |
+| RULE-002 | OnlineBookingFixture: StoreRequestEndingAfterDuration. EntryLifecycleFixture: StoreRequestAndEntryAsBelgradeInstants (Europe/Belgrade, whatever the host zone). |
 | RULE-003 | OnlineBookingFixture: StoreSumAndDurationUnchecked [3], RejectSumOutsideMoneyRange [2], EmailDeveloperOnNegativeDuration |
 | RULE-004 | CalendarEntryValidationFixture: RejectMoneyAboveMaximumInSerbian, FormatMoneyMessageInRequestCulture, StoreMoneyWithinLimitsAsSent [4] |
 | RULE-005 | SlotConflictFixture: CountEntryWithoutEndAsHour, ShowEntryWithoutEndAsHour, ShowRequestWithoutEndAsHour |
-| RULE-006 (Wrong) | EntryLifecycleFixture: KeepRequestRequestedForChosenClient (pins the wall-clock storage form) |
+| RULE-006 (fixed in Phase 5) | EntryLifecycleFixture: StoreSalonTimeAsUtcInstant [2] (written-out winter and summer instants), StoreRequestAndEntryAsBelgradeInstants, CreateApprovedSerbianAppointment, KeepRequestRequestedForChosenClient. CustomerCardFixture: AddPerformedKeepListedDeleteRest (whole Belgrade day). The migration's SQL Server round trip is checked by hand (Phase 5 notes below), not by InMemory. |
 | RULE-012 | `appointment-page.spec.ts`, `treatment-selection.spec.ts` |
-| RULE-017 | BookingWindowFixture: AcceptWeekdaysUntilSameDayNextMonth [7]. Also `date-picker.spec.ts`. |
-| RULE-019 (Wrong) | BookingWindowFixture: AcceptQuarterHoursFromNoonTo2045 [5] |
-| RULE-021 (Wrong) | BookingWindowFixture: AcceptHalfAnchoredPhoneUpTo16Characters [6]. Also `request.spec.ts` (browser regex). |
-| RULE-023 (Wrong) | CalendarEntryValidationFixture: AcceptSunday, AcceptFourHoursEndingAtTen, RejectTimesOffGrid [5]. Also `time-interval.spec.ts`. |
+| RULE-014 (fixed 2026-12-10) | ClientInputFixture: AcceptPagesWithinLimits [6] |
+| RULE-017 | BookingWindowFixture: AcceptWeekdaysUntilSameDayNextMonth [7]; SalonDateFixture: CountWindowInSalonDays [4] (fixed clock at 23:30 UTC). Also `date-picker.spec.ts`. |
+| RULE-019 (fixed in Phase 5) | BookingWindowFixture: AcceptQuarterHoursFromNoonToEight [7] |
+| RULE-020 (fixed 2026-12-10) | BookingWindowFixture: RequireNonBlankNameAndSurname [4]. ClientInputFixture: RefuseInvalidCardBeforeSaving (blank name, blank surname) |
+| RULE-021 (fixed in Phase 5) | BookingWindowFixture: AcceptOnlyWholeMobileOrInternationalPhone [6]. Also `request.spec.ts` (browser regex). |
+| RULE-023 (fixed in Phase 5) | CalendarEntryValidationFixture: AcceptFourHoursEndingAtTen, RejectTimesOffGrid [5]. ClosedDayFixture: RejectSunday, RejectDayMarkedNonWorking, AcceptPastWorkingDay, KeepUnmovedEntryEditable, RejectMoveToSunday. Also `time-interval.spec.ts`. |
+| RULE-026 (fixed 2026-12-10) | ClientInputFixture: RefuseInvalidCardBeforeSaving (email of 100 and 101 characters; EF InMemory has no column lengths, so only the validator is proven) |
+| RULE-027 (fixed 2026-12-10) | `clients/edit/request.spec.ts` [4] |
 | RULE-030 | BookingWindowFixture: SkipCaptchaOutsideProduction. LoginFixture: NeedNoCaptchaOutsideProduction. The Production path calls Google and is not tested. |
 | RULE-031 | LoginFixture: IssueConfiguredTokenAndAudit, TreatUnknownUserAsWrongPassword, RefuseWrongPasswordAndAudit |
 | RULE-033 | SlotConflictFixture: RejectOverlapAcceptBackToBack, BlockOnRequestedNotRejectedRequest, NeverCheckPublicBooking |
@@ -61,7 +65,7 @@ This table is the only place that links a business rule to its tests. Test names
 | RULE-042 | AppointmentDecisionFixture: ApproveFromAnonymousAcceptLink (a 302 commits). LoginFixture: RefuseWrongPasswordAndAudit (a 400 commits). No NotFound path leaves pending changes. |
 | RULE-044 | CustomerCardFixture: ListApprovedAndPerformedVisitsOnly, SeedFourStatusesWithFixedIds. OnlineBookingFixture: StoreRequestEndingAfterDuration, StoreRequestInVisitorLanguage [3]. |
 | RULE-045 | OnlineBookingFixture: StoreRequestInVisitorLanguage [3] (en, ru, and de stored as sr) |
-| RULE-046 (Wrong) | BookingNotificationFixture: EmailOwnerBeforeCustomer, SaveNothingWhenCustomerEmailFailsAfterOwners |
+| RULE-046 (fixed in Phase 5) | BookingNotificationFixture: EmailOwnerBeforeCustomer, KeepBookingWhenCustomerEmailFails |
 | RULE-047 | AppointmentDecisionFixture: IgnoreSecondAnswer, ShowErrorPageForUnknownRequest, KeepRequestPendingWhenEmailFails |
 | RULE-048 (extra) | AppointmentDecisionFixture: KeepRequestPendingWhenEmailFails |
 | RULE-049 | EntryLifecycleFixture: CreateApprovedSerbianAppointment, CreateNothingForUnknownClient |
@@ -79,6 +83,16 @@ This table is the only place that links a business rule to its tests. Test names
 - **The hamburger no longer sends its initial `false`.** `received` after 0 clicks is `[]` instead of `[false]`. `menu.ts` already starts `showMobileMenu` at `false`, so the visitor sees no change (checked in a browser at 390 px).
 - **SSR: `description` on the 9 request-sent pages is `""` instead of `null`.** Angular 22 writes the empty meta description as `content=""`, Angular 20 as a bare `content` (production, 2026-12-05); both are the empty string. The snapshot now reads a bare attribute as `""`, so the old output would record the same value.
 
+## Differences after the known-bug fixes (Phase 5, intended)
+
+Every change below was decided in the brief's §7 and is pinned by a test written before the code changed. API tests: 87 → 94.
+
+- **RULE-019:** a 20:15 or 20:45 online start is now 400 (two new rows: 20:00 accepted, 20:15 rejected).
+- **RULE-021:** "0641234567abc" and "abc+38164123456" are now 400 on bookings and client cards.
+- **RULE-023:** a new or moved entry on a Sunday or a NonWorkingDay date is now 409 (`AcceptSunday` removed, `ClosedDayFixture` added). The entry dialog's 409 message now reads "Termin se preklapa sa postojećim terminom ili je dan neradan. Izaberite drugo vreme."
+- **RULE-046:** a failed customer email no longer undoes the booking: the visitor gets 200 and the booking is stored. Emails go out after the commit, from the event queue, so test helpers that read emails right after booking (`PublicSite.Attempt`, `RequestStored`) now drain the queue first.
+- **RULE-006:** stored entry and client-card times are UTC instants of Belgrade time, not wall-clock time at a zero offset (`PlacedAppointment.OnCalendar`, `StoredVisit` expectations). Online requests store the same values as before on a Belgrade host. Migration `20261205234034_StoreAppointmentTimesAsUtcInstants` was run Up and Down on a scratch SQL Server 2022 database (2026-12-06) with a winter entry, a summer entry made from a request, a request without an entry, a whole-day card visit and an entry without an end on the 29 March change-over day. Up moved them to 13:00Z, 12:00Z, unchanged, 2026-10-31T23:00Z–2026-11-01T22:59:59.9999999Z and 09:00Z; Down restored every row exactly.
+
 ## Known limits of this baseline
 
 - **EF Core InMemory, not SQL Server** (owner's choice; SQLite cannot translate the `DateTimeOffset` comparisons). There is no collation, no `decimal(10,2)` or max-length enforcement, LINQ runs in memory, and there are no SQL cascades for rows not being tracked. Matching and search that depend on collation (RULE-032, RULE-036 case) are pinned only for exact-case input.
@@ -91,7 +105,7 @@ This table is the only place that links a business rule to its tests. Test names
 1. **RULE-004:** the money message is formatted in the request culture (English digits inside a Serbian sentence for `Accept-Language: en`).
 2. **RULE-045:** an unsupported `Accept-Language` (for example `de`) is stored as `sr`.
 3. **RULE-036:** booking emails are lower-cased before matching, but client-card emails are stored as typed. Mixed-case card emails match only because of the SQL collation.
-4. **RULE-023 (browser):** `TimeInterval` checks only order and duration. 18:00–22:15 and 14:10–15:10 pass it; only the combobox options keep them out.
+4. **RULE-023 (browser):** `TimeInterval` checks only order and duration; the closed-day rule (Phase 5) is enforced by the API only. 18:00–22:15 and 14:10–15:10 pass it; only the combobox options keep them out.
 5. **RULE-009:** clearing the money field resumes following the total only on the next change to the treatment total.
 6. **RULE-015:** the money pipe has no decimal handling (`1234.5` → `"1.234.5"`); the admin formatter rounds instead.
 7. **SSR metadata:**

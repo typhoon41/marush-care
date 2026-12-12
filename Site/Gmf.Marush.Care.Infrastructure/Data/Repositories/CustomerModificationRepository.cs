@@ -85,10 +85,10 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
         var incomingDates = customer.Appointments.Select(appointment => appointment.Date).ToHashSet();
         var existingByDate = entity.Appointments
             .Where(appointment => appointment.MapToStatus().IsExecuted())
-            .ToDictionary(appointment => DateOnly.FromDateTime(appointment.ScheduledFor.DateTime), appointment => appointment);
+            .ToDictionary(appointment => SalonTimeZone.DayOf(appointment.ScheduledFor), appointment => appointment);
 
         var toRemove = entity.Appointments
-            .Where(a => !incomingDates.Contains(DateOnly.FromDateTime(a.ScheduledFor.DateTime)))
+            .Where(appointment => !incomingDates.Contains(SalonTimeZone.DayOf(appointment.ScheduledFor)))
             .ToList();
 
         foreach (var remove in toRemove)

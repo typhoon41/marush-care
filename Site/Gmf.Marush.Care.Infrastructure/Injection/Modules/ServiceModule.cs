@@ -15,6 +15,7 @@ public class ServiceModule : Module
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        _ = builder.RegisterInstance(TimeProvider.System).As<TimeProvider>();
         _ = builder.Register(context => new CultureResolver(["sr", "en", "ru"])).InstancePerLifetimeScope();
         builder.RegisterSelfLifetimeScope<AuditEventsHandler>();
         builder.SingleInterfaceRegistration<MicrosoftEntraTokenProvider>();

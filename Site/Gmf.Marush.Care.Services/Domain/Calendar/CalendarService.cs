@@ -49,9 +49,10 @@ public class CalendarService(ICalendarRetrievalRepository retrievalRepository,
 
     public async Task<bool> DeleteNote(Guid id) => await modificationRepository.DeleteNote(id);
 
-    // The slot is looked up only for a booking that claims one.
+    // The day and the slot are looked up only for a booking that claims one.
     private async Task Claim(CalendarBooking booking) =>
-        booking.Claim(booking.ClaimsSlot && await retrievalRepository.IsOccupied(booking));
+        booking.Claim(booking.ClaimsSlot && await retrievalRepository.IsNonWorkingDay(booking.Period.Date),
+            booking.ClaimsSlot && await retrievalRepository.IsOccupied(booking));
 
     private async Task AnnounceRescheduling(CalendarBooking booking)
     {
