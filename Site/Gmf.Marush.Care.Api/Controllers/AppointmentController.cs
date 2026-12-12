@@ -1,13 +1,18 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using Gmf.Marush.Care.Api.Initialization;
 using Gmf.Marush.Care.Api.Models;
 using Gmf.Marush.Care.Api.Models.Templates;
 using Gmf.Marush.Care.Api.Resources;
 using Gmf.Marush.Care.Domain.Contracts.Services;
+using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Injection.Configuration;
+using Gmf.Marush.Care.Infrastructure.Services.Decisions;
 using Gmf.Marush.Care.Services.Application.Contracts;
 using Gmf.Marush.Care.Services.Models;
 using Gmf.Net.Core.Common.Security;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Gmf.Marush.Care.Api.Controllers;
 
@@ -15,15 +20,17 @@ namespace Gmf.Marush.Care.Api.Controllers;
 [Produces("application/json")]
 [Consumes("application/json")]
 public class AppointmentController(IAppointmentService appointmentService, ContactSettings contactSettings,
-    INotifyAboutAppointments notificationService) : ControllerBase
+    INotifyAboutAppointments notificationService, AppointmentDecisionLinks decisionLinks) : ControllerBase
 {
     private readonly IAppointmentService _appointmentService = appointmentService;
     private readonly INotifyAboutAppointments _notificationService = notificationService;
 
     [HttpPost]
+    [EnableRateLimiting(RateLimitExtensions.Booking)]
     [ServiceFilter(typeof(ValidateCaptchaAttribute))]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Post([FromBody][Required] AppointmentRequest data)
     {
         var appointmentId = await _appointmentService.Schedule(data.Customer, data.Period(), data.Selection);
@@ -38,31 +45,49 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
     }
 
     [HttpGet("decision")]
-    [ProducesResponseType(StatusCodes.Status302Found)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Decision([FromQuery][Required] AppointmentDecision data)
+    [EnableRateLimiting(RateLimitExtensions.Decision)]
+    [ProducesResponseType<DecisionPreview>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public IActionResult PreviewDecision([FromQuery][Required] DecisionRequest data) =>
+        decisionLinks.Read(data.Token) is { } decision ? Ok(DecisionPreview.Of(decision)) : NotFound();
+
+    [HttpPost("decision")]
+    [EnableRateLimiting(RateLimitExtensions.Decision)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> Decide([FromBody][Required] DecisionRequest data)
     {
-        NotificationDetails notificationDetails()
+        if (decisionLinks.Read(data.Token) is not { } decision)
         {
-            return new()
-            {
-                PrimaryTemplate = ConfirmationTemplate(contactSettings, data),
-                PrimaryTitle = Labels.AppointmentAcceptedTitle,
-                SecondaryTemplate = RejectionTemplate(contactSettings, data),
-                SecondaryTitle = Labels.AppointmentRejectedTitle
-            };
+            return NotFound();
         }
 
-        var result = await _notificationService.SendDecisionNotification(data.Accepted, data.AppointmentId, notificationDetails);
-
-        return result ? Redirect("https://marushcare.com/sr/klijent-obave%C5%A1ten") : Redirect("https://marushcare.com/sr/gre%C5%A1ka/sistemska");
+        var decided = await _notificationService.SendDecisionNotification(decision.Accepted, decision.AppointmentId, DecisionDetails);
+        return decided ? NoContent() : Conflict();
     }
 
-    private static AppointmentRejectionTemplate RejectionTemplate(ContactSettings contactSettings, AppointmentDecision data) => new(contactSettings.PhoneNumber, data.Date);
-    private static AppointmentConfirmationTemplate ConfirmationTemplate(ContactSettings contactSettings, AppointmentDecision data) =>
-        new(contactSettings.PhoneNumber, data.Date);
-    private AppointmentRequestTemplate OwnerTemplateFrom(AppointmentRequest data, Guid appointmentId) =>
-        new(data, $"{Request.Scheme}://{Request.Host}/api/appointment/decision", data.Phone, appointmentId);
+    private NotificationDetails DecisionDetails(DateTimeOffset start)
+    {
+        var date = SalonTimeZone.WallClock(start).ToString("g", CultureInfo.CurrentCulture);
+        return new()
+        {
+            PrimaryTemplate = new AppointmentConfirmationTemplate(contactSettings.PhoneNumber, date),
+            PrimaryTitle = Labels.AppointmentAcceptedTitle,
+            SecondaryTemplate = new AppointmentRejectionTemplate(contactSettings.PhoneNumber, date),
+            SecondaryTitle = Labels.AppointmentRejectedTitle
+        };
+    }
+
+    private AppointmentRequestTemplate OwnerTemplateFrom(AppointmentRequest data, Guid appointmentId)
+    {
+        var start = data.Period().StartDate;
+        return new(data, decisionLinks.LinkFor(appointmentId, true, start), decisionLinks.LinkFor(appointmentId, false, start), data.Phone, appointmentId);
+    }
 
     private AppointmentSubmittedTemplate CustomerTemplateFrom(AppointmentRequest data) => new(data, contactSettings.PhoneNumber);
 }

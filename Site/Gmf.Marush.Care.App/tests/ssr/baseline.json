@@ -143,6 +143,19 @@
       "serverContext": "ssr",
       "serverRendered": true
     },
+    "localhost /sr/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "sr",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "localhost /sr/uloguj-se": {
       "route": "login",
       "status": 200,
@@ -364,6 +377,19 @@
       "serverContext": "ssr",
       "serverRendered": true
     },
+    "localhost /en/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "en",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "localhost /en/uloguj-se": {
       "route": "login",
       "status": 200,
@@ -584,6 +610,19 @@
       "h1": null,
       "serverContext": "ssr",
       "serverRendered": true
+    },
+    "localhost /ru/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "ru",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
     },
     "localhost /ru/uloguj-se": {
       "route": "login",
@@ -845,6 +884,19 @@
       "serverContext": "ssr",
       "serverRendered": true
     },
+    "marushcare.com /sr/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "sr",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "marushcare.com /sr/uloguj-se": {
       "route": "login",
       "status": 200,
@@ -1066,6 +1118,19 @@
       "serverContext": "ssr",
       "serverRendered": true
     },
+    "marushcare.com /en/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "en",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "marushcare.com /en/uloguj-se": {
       "route": "login",
       "status": 200,
@@ -1286,6 +1351,19 @@
       "h1": null,
       "serverContext": "ssr",
       "serverRendered": true
+    },
+    "marushcare.com /ru/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "ru",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
     },
     "marushcare.com /ru/uloguj-se": {
       "route": "login",
@@ -1547,6 +1625,19 @@
       "serverContext": "ssr",
       "serverRendered": true
     },
+    "test.marushcare.com /sr/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "sr",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "test.marushcare.com /sr/uloguj-se": {
       "route": "login",
       "status": 200,
@@ -1768,6 +1859,19 @@
       "serverContext": "ssr",
       "serverRendered": true
     },
+    "test.marushcare.com /en/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "en",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "test.marushcare.com /en/uloguj-se": {
       "route": "login",
       "status": 200,
@@ -1988,6 +2092,19 @@
       "h1": null,
       "serverContext": "ssr",
       "serverRendered": true
+    },
+    "test.marushcare.com /ru/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 200,
+      "location": null,
+      "contentType": "text/html;charset=UTF-8",
+      "lang": "ru",
+      "title": "Marush: Space of Care",
+      "description": "Marush beauty salon: space and place for health and care. Located in center of Belgrade, we offer various cosmetic procedures for skin and face care in our cozy environment.",
+      "canonical": "https://marushcare.com/en/home",
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
     },
     "test.marushcare.com /ru/uloguj-se": {
       "route": "login",
@@ -2249,6 +2366,19 @@
       "serverContext": null,
       "serverRendered": false
     },
+    "evil.example /sr/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 400,
+      "location": null,
+      "contentType": "text/plain",
+      "lang": null,
+      "title": null,
+      "description": null,
+      "canonical": null,
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "evil.example /sr/uloguj-se": {
       "route": "login",
       "status": 400,
@@ -2470,6 +2600,19 @@
       "serverContext": null,
       "serverRendered": false
     },
+    "evil.example /en/odluka-o-terminu": {
+      "route": "appointment-decision",
+      "status": 400,
+      "location": null,
+      "contentType": "text/plain",
+      "lang": null,
+      "title": null,
+      "description": null,
+      "canonical": null,
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
     "evil.example /en/uloguj-se": {
       "route": "login",
       "status": 400,
@@ -2680,6 +2823,19 @@
     },
     "evil.example /ru/klijent-obavešten": {
       "route": "client-notified",
+      "status": 400,
+      "location": null,
+      "contentType": "text/plain",
+      "lang": null,
+      "title": null,
+      "description": null,
+      "canonical": null,
+      "h1": null,
+      "serverContext": null,
+      "serverRendered": false
+    },
+    "evil.example /ru/odluka-o-terminu": {
+      "route": "appointment-decision",
       "status": 400,
       "location": null,
       "contentType": "text/plain",

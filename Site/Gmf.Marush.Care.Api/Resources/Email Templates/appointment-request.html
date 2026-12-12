@@ -35,13 +35,13 @@
         <input type="hidden" name="appointmentId" value="{{appointmentId}}">
         <input type="hidden" name="date" value="{{date}}">
         <div class="action-content shift-right" style="text-align: right;display: table-cell;width: 33.33%;">
-		    <a href="{{endpoint}}/?AppointmentId={{appointmentId}}&Accepted=true&Date={{date}}" style="padding: 12px 32px;border: 2px solid #F5B57B;border-radius: 12px;background-color: #f5b57b;color: #fffbfa;font-family: 'Overpass', 'Arial', 'Helvetica', 'Tahoma';font-size: 15px;line-height: 32px;letter-spacing: 1px;text-transform: uppercase;cursor: pointer;text-decoration:none;display: inline-block;">
+		    <a href="{{accept-link}}" style="padding: 12px 32px;border: 2px solid #F5B57B;border-radius: 12px;background-color: #f5b57b;color: #fffbfa;font-family: 'Overpass', 'Arial', 'Helvetica', 'Tahoma';font-size: 15px;line-height: 32px;letter-spacing: 1px;text-transform: uppercase;cursor: pointer;text-decoration:none;display: inline-block;">
                 <span>Prihvati</span>
             </a>
         </div>
         <div class="action-content" style="display: table-cell;width: 33.33%;"></div>
         <div class="action-content" style="display: table-cell;width: 33.33%;">
-            <a href="{{endpoint}}/?AppointmentId={{appointmentId}}&Accepted=false&Date={{date}}" style="padding: 12px 32px;border: 2px solid #F5B57B;border-radius: 12px;background-color: #fdf1ed;color: #F5B57B;font-family: 'Overpass', 'Arial', 'Helvetica', 'Tahoma';font-size: 15px;line-height: 32px;letter-spacing: 1px;text-transform: uppercase;cursor: pointer;text-decoration:none;display: inline-block;">
+            <a href="{{reject-link}}" style="padding: 12px 32px;border: 2px solid #F5B57B;border-radius: 12px;background-color: #fdf1ed;color: #F5B57B;font-family: 'Overpass', 'Arial', 'Helvetica', 'Tahoma';font-size: 15px;line-height: 32px;letter-spacing: 1px;text-transform: uppercase;cursor: pointer;text-decoration:none;display: inline-block;">
                 <span>Odbij</span>
             </a>
         </div>

@@ -49,17 +49,17 @@ The counts and the false-positive rate cover the judged findings only. If the Wo
 | SEC-001 | **High** | CWE-697 / CWE-804 | Captcha verdict is `!Valid && Score < threshold`, so a valid token with a bot score passes. The expected action came from a client header and was never checked against the token. This covers booking, login and customer writes. | `Packages/Gmf.Net.Core.Common/Security/Response.cs:8`; `ValidateCaptchaAttribute.cs:41,57,64` | **Accepted risk**: the owner keeps the current behavior (RULE-030 confirmed, 2026-11-27); not patched |
 | SEC-002 | **High** | CWE-79 / CWE-80 | Name, surname, treatments, phone and the query-string `Date` are string-replaced raw into HTML email, so anyone can send attacker HTML through the salon's SMTP to any address. `Treatments` has no validator at all. | `Packages/Gmf.Mail.Common/Models/BaseEmailTemplate.cs:14-17`; `Site/Gmf.Marush.Care.Api/Models/Templates/*.cs` | **Patched** |
 | SEC-004 | **High** | CWE-918 | SSR has no host allowlist. Patched `@angular/ssr` without `allowedHosts` would also silently serve client-rendered pages for every public host, which is an SEO regression. | `Site/Gmf.Marush.Care.App/angular.json:57-60`; `src/server.ts:14-26` | **Patched** |
-| SEC-005 | Medium | CWE-306 / CWE-352 | Anonymous `GET api/appointment/decision` accepts or rejects a booking and emails the customer. A link scanner prefetching the owner's email could trigger it, and the free-text `Date` can be spoofed. | `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:40-59` | Open. Signed, expiring decision token; POST; date read from the DB. |
-| SEC-006 | Medium | CWE-644 | The owner's Accept/Reject links are built from `Request.Host`, with `AllowedHosts: *` | `AppointmentController.cs:65`; `Api/appsettings.json:12` | Open. Configured base URL; explicit `AllowedHosts`. |
-| SEC-007 | Medium | CWE-942 | CORS allows any origin, method and header | `Site/Gmf.Marush.Care.Api/Program.cs:52-55` | Open. Site origins only. |
-| SEC-008 | Medium | CWE-307 / CWE-770 | No rate limiting or lockout on login, booking (which sends email) or decision | `Program.cs`; `UserController.cs:15` | Open. `AddRateLimiter` per IP; lockout. |
-| SEC-009 | Medium | CWE-489 | Captcha is bypassed and Swagger is served whenever the environment isn't Production, which includes the public test site. A DEBUG-only anonymous `POST api/user/create` exists. | `ValidateCaptchaAttribute.cs:34-38`; `SwaggerExtensions.cs:15,46`; `UserController.cs:33-41` | Open. Bypass in Development only; protect the test site. |
+| SEC-005 | Medium | CWE-306 / CWE-352 | Anonymous `GET api/appointment/decision` accepts or rejects a booking and emails the customer. A link scanner prefetching the owner's email could trigger it, and the free-text `Date` can be spoofed. | `Site/Gmf.Marush.Care.Api/Controllers/AppointmentController.cs:40-59` | Fixed 2026-12-12: signed token that expires at the appointment start, a confirmation page that decides by POST, date read from the database. |
+| SEC-006 | Medium | CWE-644 | The owner's Accept/Reject links are built from `Request.Host`, with `AllowedHosts: *` | `AppointmentController.cs:65`; `Api/appsettings.json:12` | Fixed 2026-12-12: links built from `Site:Url`; `AllowedHosts` lists marushcare.com, test.marushcare.com and localhost. |
+| SEC-007 | Medium | CWE-942 | CORS allows any origin, method and header | `Site/Gmf.Marush.Care.Api/Program.cs:52-55` | Fixed 2026-12-12: CORS allows only the `Site:Url` origin. |
+| SEC-008 | Medium | CWE-307 / CWE-770 | No rate limiting or lockout on login, booking (which sends email) or decision | `Program.cs`; `UserController.cs:15` | Fixed 2026-12-12: per-address fixed windows, login 5/min, booking 5/10 min, decision 10/min, 429 beyond. No lockout (owner). |
+| SEC-009 | Medium | CWE-489 | Captcha is bypassed and Swagger is served whenever the environment isn't Production, which includes the public test site. A DEBUG-only anonymous `POST api/user/create` exists. | `ValidateCaptchaAttribute.cs:34-38`; `SwaggerExtensions.cs:15,46`; `UserController.cs:33-41` | Accepted 2026-12-12 (owner): the test site keeps the captcha bypass and Swagger. |
 | SEC-010 | Low | CWE-922 | Admin JWT stored in `localStorage` | `Site/Gmf.Marush.Care.App/src/app/shared/services/authentication.ts:19-20` | Open |
 | SEC-011 | Low | CWE-285 | No roles or policies; any valid JWT reads customer health data | `CalendarController.cs:11`; `CustomerController.cs:16` | Open |
 | SEC-012 | Low | CWE-209 / CWE-532 | Stack traces in developer emails; raw usernames logged on failed logins | `Initialization/Exceptions/HandlingExtensions.cs:84`; `Domain/Events/User/UserAuthenticationFailure.cs:20` | Open |
 | SEC-013 | Low | CWE-214 | The migration connection string is passed on the efbundle command line | `Deployment/Templates/update-database.yaml:18` | Open |
-| SEC-014 | Low | CWE-770 | `PageSize` has no upper bound (admin only) | `Packages/Gmf.Net.Core.Common/Requests/PaginatedRequest.cs:7` | Open |
-| SEC-015 | Low | CWE-20 | `Customer.PhoneRegex` `^(06\d{7,8})\|(\+\d{10,13})$` is only half-anchored per branch, so extra characters pass. The phone is now HTML-encoded in email (SEC-002), so this is an input-validation issue only. | `Site/Gmf.Marush.Care.Domain/Models/Customer.cs:7` | Open. `^(?:06\d{7,8}\|\+\d{10,13})$` |
+| SEC-014 | Low | CWE-770 | `PageSize` has no upper bound (admin only) | `Packages/Gmf.Net.Core.Common/Requests/PaginatedRequest.cs:7` | Fixed 2026-12-10 (RULE-014): the client list, the only paginated request, refuses sizes outside 1-100. |
+| SEC-015 | Low | CWE-20 | `Customer.PhoneRegex` `^(06\d{7,8})\|(\+\d{10,13})$` is only half-anchored per branch, so extra characters pass. The phone is now HTML-encoded in email (SEC-002), so this is an input-validation issue only. | `Site/Gmf.Marush.Care.Domain/Models/Customer.cs:7` | Fixed 2026-12-06 (RULE-021): the regex is anchored as recommended. |
 | SEC-016 | Low | CWE-532 | The reCAPTCHA API key is in the query string of a URL logged at Debug (`?key=****`); no timeout on the call | `ValidateCaptchaAttribute.cs:51,76` | Open. Use the `X-goog-api-key` header; don't log the URL. |
 | SEC-017 | Low | CWE-693 | CSP allows `script-src 'unsafe-inline'`; production `connect-src` still lists `http://localhost:*` and `ws://localhost:*`; `X-Frame-Options: SAMEORIGIN` conflicts with `frame-ancestors 'none'`; HSTS applies only when IIS itself sees HTTPS | `Site/Gmf.Marush.Care.Api/web.config:61-67,84-85` | Open |
 | SEC-018 | Low | CWE-209 | Verbose error pages: `customErrors mode="Off"`, `httpErrors errorMode="Detailed"` | `web.config:4,16` | Open |
@@ -137,6 +137,21 @@ The independent security-auditor reviewed the patch in rounds until every hunk p
 | SEC-003 `package.json` | — | — | RESOLVES | **RESOLVES**: same major; `air-datepicker` pin kept |
 | SEC-003 `package-lock.json` | — | — | RESOLVES | **RESOLVES**: spot-checked ssr 20.3.43, platform-server 20.3.35, proxy-addr 2.0.8, body-parser 2.4.0, path-to-regexp 8.4.2, qs 6.17.1 |
 | SEC-004 `angular.json` | — | — | PARTIAL (www unproven; hunk comment contradicted the observed 400) | **RESOLVES** (round 4: www added and comment corrected; `localhost` is an accepted Low residual, needed for the ARR rewrite) |
+
+## Hardening after the uplift (2026-12-12)
+
+The owner chose how to close the Medium findings: a signed link with a confirmation page for SEC-005, restricted hosts
+and origin for SEC-006 and SEC-007, per-address rate limits without lockout for SEC-008, and accepting SEC-009 as it is.
+
+| Finding | Change | Proof |
+|---|---|---|
+| SEC-005 | `AppointmentDecisionLinks` signs (HMAC-SHA256, key derived from the JWT key) the appointment id, the answer and the appointment start. The owner's links open `sr/odluka-o-terminu`; `GET api/appointment/decision` previews the token and only `POST` decides. The client's email takes the start from the stored appointment. | `AppointmentDecisionFixture` (preview decides nothing; expired, other-key, swapped and malformed tokens get 404); `decision-page.spec.ts` |
+| SEC-006 | Links come from `Site:Url` (the pipeline's `applicationUrl`), and `AllowedHosts` replaces `*`. | `AppointmentDecisionFixture.LinkToSiteConfirmationPage`; `SiteBoundaryFixture.AnswerOnlyKnownHosts` |
+| SEC-007 | `UseCors` allows only the `Site:Url` origin (`http://localhost:4200` in Development). | `SiteBoundaryFixture.AllowOnlySiteOrigin` |
+| SEC-008 | `RateLimitExtensions`: fixed windows per client address, 429 beyond. IIS hosts the API in process with no proxy before `api` routes, so the connection address is the client's. | `RateLimitFixture.RefuseRequestsBeyondLimit` |
+
+Deploying: links in owner emails sent before the deploy stop working, and nothing else can decide those requests, so
+deploy when no online request is pending. Rotating the JWT key also invalidates every pending link.
 
 ## Apply
 

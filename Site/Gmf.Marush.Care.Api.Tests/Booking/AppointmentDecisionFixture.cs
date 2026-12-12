@@ -1,129 +1,145 @@
-﻿using System.Net;
+﻿using System.Globalization;
+using System.Net;
+using System.Net.Http.Json;
+using Gmf.Marush.Care.Api.Tests.Booking.Sources;
 using Gmf.Marush.Care.Domain.Enumerations;
 
 namespace Gmf.Marush.Care.Api.Tests.Booking;
 
-/// <summary>GET api/appointment/decision: the owner's accept/reject link (AppointmentController.Decision).</summary>
+/// <summary>
+/// The owner's decision links (AppointmentController.PreviewDecision and Decide): each opens the confirmation page with
+/// a signed token, the page previews it with a GET and decides only on a POST.
+/// </summary>
 public sealed class AppointmentDecisionFixture
 {
+    private static readonly TimeOnly Start = new(18, 15);
+
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
     private readonly PublicSite _site;
     private readonly SalonOwner _owner;
+    private readonly DecisionTokens _tokens;
 
     public AppointmentDecisionFixture()
     {
         _stored = new(_factory);
         _site = new(_factory);
         _owner = new(_factory);
+        _tokens = new(_factory);
     }
+
+    private static DateOnly Day => BookingWindow.Weekday(6);
 
     [OneTimeTearDown]
     public void DisposeHost() => _factory.Dispose();
 
     [Test]
-    public async Task ApproveFromAnonymousAcceptLink()
+    public async Task LinkToSiteConfirmationPage()
     {
-        var (booking, appointmentId) = await RequestAppointment();
-        var links = await _owner.LinksFor(appointmentId);
+        var (_, links) = await RequestAppointment();
 
-        var outcome = await Decide(links.Accept.AbsoluteUri, appointmentId, booking, "Višegradska 25/7");
+        IReadOnlyList<string> pages = [links.Accept.GetLeftPart(UriPartial.Path), links.Reject.GetLeftPart(UriPartial.Path)];
 
-        outcome.ShouldEqual(Approved());
+        pages.ShouldEqual(["https://site.marush.test/sr/odluka-o-terminu", "https://site.marush.test/sr/odluka-o-terminu"]);
     }
 
     [Test]
-    public async Task TakeConfirmationDateFromQuery()
+    public async Task PreviewWithoutDeciding()
     {
-        var (booking, appointmentId) = await RequestAppointment();
+        var (_, links) = await RequestAppointment();
 
-        var outcome = await Decide(ApiRoute.Decision(appointmentId, true, "01.01.2000 any text"), appointmentId, booking, "01.01.2000 any text");
+        var outcome = await Preview(links);
 
-        outcome.ShouldEqual(Approved());
+        outcome.ShouldEqual(new PreviewOutcome(HttpStatusCode.OK, new PreviewBody(true, StartIn(Language.Serbian)), AppointmentStatus.Requested.Value));
     }
 
-    /// <summary>The {{date}} placeholder sits inside the AppointmentRejectedText resource, which is replaced before {{date}} is.</summary>
     [Test]
-    public async Task RejectInStoredLanguageWithQueryDate()
+    public async Task ApproveOnConfirmation()
     {
-        var (booking, appointmentId) = await RequestAppointment(Language.English);
+        var (booking, links) = await RequestAppointment();
 
-        var outcome = await Decide(ApiRoute.Decision(appointmentId, false, "31.12.2099 marker"), appointmentId, booking,
-            "has rejected your request for 31.12.2099 marker");
+        var outcome = await Decide(links.AcceptToken, links, booking, StartIn(Language.Serbian));
 
-        var expected = DecisionOutcome.Redirected(Page.ClientNotified, AppointmentStatus.Rejected.Value) with
-        {
-            NewClientEmailSubjects = [EmailSubject.EnglishRejection],
-            NewClientEmailsMention = true
-        };
-        outcome.ShouldEqual(expected);
+        outcome.ShouldEqual(new DecisionOutcome(HttpStatusCode.NoContent, AppointmentStatus.Approved.Value, [EmailSubject.SerbianApproval], true));
+    }
+
+    /// <summary>The start comes from the stored appointment, formatted in the client's language.</summary>
+    [Test]
+    public async Task RejectInStoredLanguageWithStoredStart()
+    {
+        var (booking, links) = await RequestAppointment(Language.English);
+
+        var outcome = await Decide(links.RejectToken, links, booking, $"has rejected your request for {StartIn(Language.English)}");
+
+        outcome.ShouldEqual(new DecisionOutcome(HttpStatusCode.NoContent, AppointmentStatus.Rejected.Value, [EmailSubject.EnglishRejection], true));
     }
 
     [Test]
     public async Task IgnoreSecondAnswer()
     {
-        var (booking, appointmentId) = await RequestAppointment();
-        var links = await _owner.LinksFor(appointmentId);
-        using var accepted = await _owner.Open(links.Accept.AbsoluteUri);
+        var (booking, links) = await RequestAppointment();
+        using var accepted = await _owner.Confirm(links.AcceptToken);
 
-        var outcome = await Decide(links.Reject.AbsoluteUri, appointmentId, booking);
+        var outcome = await Decide(links.RejectToken, links, booking);
 
-        outcome.ShouldEqual(DecisionOutcome.Redirected(Page.SystemError, AppointmentStatus.Approved.Value));
+        outcome.ShouldEqual(DecisionOutcome.Answered(HttpStatusCode.Conflict, AppointmentStatus.Approved.Value));
+    }
+
+    [TestCaseSource(typeof(RefusedTokenSource), nameof(RefusedTokenSource.Cases))]
+    public async Task RefuseInvalidToken(RefusedTokenData token)
+    {
+        var (booking, links) = await RequestAppointment();
+
+        var outcome = await Decide(token.Token(_tokens, links), links, booking);
+
+        outcome.ShouldEqual(DecisionOutcome.Answered(HttpStatusCode.NotFound, AppointmentStatus.Requested.Value));
     }
 
     [Test]
-    public async Task ShowErrorPageForUnknownRequest()
+    public async Task RefuseEmptyToken()
     {
-        var unknown = Guid.NewGuid();
+        var (booking, links) = await RequestAppointment();
 
-        var outcome = await Decide(ApiRoute.Decision(unknown, true, "01.01.2030"), unknown);
+        var outcome = await Decide(string.Empty, links, booking);
 
-        outcome.ShouldEqual(DecisionOutcome.Redirected(Page.SystemError, null));
+        outcome.ShouldEqual(DecisionOutcome.Answered(HttpStatusCode.BadRequest, AppointmentStatus.Requested.Value));
     }
 
     /// <summary>A failed send detaches the decision, so the request stays Requested and can be decided again.</summary>
     [Test]
     public async Task KeepRequestPendingWhenEmailFails()
     {
-        var (booking, appointmentId) = await RequestAppointment(Language.Russian);
+        var (booking, links) = await RequestAppointment(Language.Russian);
         _factory.Emails.MakeUnreachable(booking.Email);
 
-        var outcome = await Decide(ApiRoute.Decision(appointmentId, true, "01.01.2030"), appointmentId, booking);
+        var outcome = await Decide(links.AcceptToken, links, booking);
 
-        outcome.ShouldEqual(DecisionOutcome.Redirected(Page.SystemError, AppointmentStatus.Requested.Value));
+        outcome.ShouldEqual(DecisionOutcome.Answered(HttpStatusCode.Conflict, AppointmentStatus.Requested.Value));
     }
 
-    [Test]
-    public async Task RefuseLinkWithoutDate()
+    private static string StartIn(string language) => Day.ToDateTime(Start).ToString("g", new CultureInfo(language));
+
+    private async Task<(OnlineBooking Booking, OwnerDecisionLinks Links)> RequestAppointment(string language = Language.Serbian)
     {
-        var (booking, appointmentId) = await RequestAppointment();
-
-        var outcome = await Decide(ApiRoute.DecisionWithoutDate(appointmentId, true), appointmentId, booking);
-
-        var expected = new DecisionOutcome(HttpStatusCode.BadRequest, null, AppointmentStatus.Requested.Value, [], null);
-        outcome.ShouldEqual(expected);
+        var booking = OnlineBooking.On(Day, Start);
+        var appointmentId = await _site.Request(booking, language);
+        return (booking, await _owner.LinksFor(appointmentId));
     }
 
-    private static DecisionOutcome Approved() =>
-        DecisionOutcome.Redirected(Page.ClientNotified, AppointmentStatus.Approved.Value) with
-        {
-            NewClientEmailSubjects = [EmailSubject.SerbianApproval],
-            NewClientEmailsMention = true
-        };
-
-    private async Task<(OnlineBooking Booking, Guid AppointmentId)> RequestAppointment(string language = Language.Serbian)
+    private async Task<PreviewOutcome> Preview(OwnerDecisionLinks links)
     {
-        var booking = OnlineBooking.OnWeekday(6, new TimeOnly(18, 15));
-        return (booking, await _site.Request(booking, language));
+        using var response = await _owner.Preview(links.AcceptToken);
+        var preview = await response.Content.ReadFromJsonAsync<PreviewBody>(TestContext.CurrentContext.CancellationToken);
+        return new PreviewOutcome(response.StatusCode, preview, (await _stored.ById(links.AppointmentId))?.Status.Id);
     }
 
-    private async Task<DecisionOutcome> Decide(string route, Guid appointmentId, OnlineBooking? booking = null, string? mention = null)
+    private async Task<DecisionOutcome> Decide(string token, OwnerDecisionLinks links, OnlineBooking booking, string? mention = null)
     {
         var mark = _factory.Emails.Mark();
-        using var response = await _owner.Open(route);
-        var newEmails = booking is null ? [] : _factory.Emails.DeliveredToSince(mark, booking.Email);
-        return new DecisionOutcome(response.StatusCode, response.Headers.TryGetValues("Location", out var location) ? location.Single() : null,
-            (await _stored.ById(appointmentId))?.Status.Id, [.. newEmails.Select(email => email.Subject)],
+        using var response = await _owner.Confirm(token);
+        var newEmails = _factory.Emails.DeliveredToSince(mark, booking.Email);
+        return new DecisionOutcome(response.StatusCode, (await _stored.ById(links.AppointmentId))?.Status.Id,
+            [.. newEmails.Select(email => email.Subject)],
             mention is null ? null : newEmails.Any(email => email.Content.Contains(mention, StringComparison.Ordinal)));
     }
 }

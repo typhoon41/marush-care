@@ -3,7 +3,7 @@
 namespace Gmf.Marush.Care.Api.Models.Templates;
 
 internal class AppointmentRequestTemplate(AppointmentRequest appointment,
-    string apiLocation, string phoneNumber, Guid appointmentId) : BaseMarushRequestTemplate(appointment, phoneNumber)
+    Uri acceptLink, Uri rejectLink, string phoneNumber, Guid appointmentId) : BaseMarushRequestTemplate(appointment, phoneNumber)
 {
     private readonly AppointmentRequest _appointment = appointment;
 
@@ -13,7 +13,8 @@ internal class AppointmentRequestTemplate(AppointmentRequest appointment,
     {
         { "{{date}}", Appointment.SerbianAppointmentStart },
         { "{{client}}", WebUtility.HtmlEncode(_appointment.FullName) },
-        { "{{endpoint}}", apiLocation },
+        { "{{accept-link}}", WebUtility.HtmlEncode(acceptLink.AbsoluteUri) },
+        { "{{reject-link}}", WebUtility.HtmlEncode(rejectLink.AbsoluteUri) },
         { "{{services}}", GenerateListFrom(Appointment.SerbianTreatments) },
         { "{{appointmentId}}", appointmentId.ToString() }
     };

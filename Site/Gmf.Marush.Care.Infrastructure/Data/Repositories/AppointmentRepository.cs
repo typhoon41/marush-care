@@ -14,7 +14,7 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
     private readonly DbSet<AppointmentDto> _appointments = context.Set<AppointmentDto>();
     private readonly DbContext _context = context ?? throw new ArgumentNullException(nameof(context));
 
-    public (string Email, string Language)? Make(AppointmentDecision decision)
+    public (string Email, string Language, DateTimeOffset Start)? Make(AppointmentDecision decision)
     {
         var newStatus = GetStatus(decision.NewStatus);
         var appointment = _appointments.Include(a => a.Status).SingleOrDefault(u => u.Id == decision.AppointmentId);
@@ -25,7 +25,7 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
         }
 
         appointment!.Status = newStatus;
-        return (appointment.Email ?? string.Empty, appointment.Language ?? string.Empty);
+        return (appointment.Email ?? string.Empty, appointment.Language ?? string.Empty, appointment.ScheduledFor);
     }
 
     public async Task<Guid> ScheduleNew(Customer customer, Period appointment, TreatmentSelection treatments)

@@ -5,6 +5,7 @@ using Gmf.Marush.Care.Api.Initialization;
 using Gmf.Marush.Care.Api.Services;
 using Gmf.Marush.Care.Infrastructure.Data;
 using Gmf.Marush.Care.Infrastructure.Data.Seeding;
+using Gmf.Marush.Care.Infrastructure.Injection.Modules;
 using Gmf.Net.Core.Common;
 using Gmf.Net.Core.Common.Configuration;
 using Gmf.Net.Core.Common.Initialization;
@@ -50,10 +51,12 @@ void FrontEndSetupCallback(WebApplicationBuilder builder, WebApplication applica
 void ApplicationCallback(WebApplicationBuilder builder, WebApplication application)
 {
     _ = application.UseMiddleware<LocalizationMiddleware>();
-    _ = application.UseCors(builder => builder
-        .AllowAnyOrigin()
+    var site = ConfigurationModule.GetSiteSettings(builder.Configuration);
+    _ = application.UseCors(policy => policy
+        .WithOrigins(site.Origin)
         .AllowAnyMethod()
         .AllowAnyHeader());
+    _ = application.UseRateLimiter();
     _ = application.UseAuthentication();
     _ = application.UseAuthorization();
     application.UseSwaggerIn(builder.Environment, swaggerSettings.ApiDetails);
@@ -83,6 +86,7 @@ void ServiceCallback(WebApplicationBuilder builder)
     _ = builder.Services.AddCors();
     _ = builder.Services.AddScoped(provider => new ValidateCaptchaAttribute(provider.GetService<IHttpClientFactory>()!,
             provider.GetService<CaptchaSettings>()!, builder.Environment, provider.GetService<ILogger<ValidateCaptchaAttribute>>()!));
+    builder.AddRateLimits();
     builder.AddAuthentication();
     _ = builder.Services.AddAuthorization();
     _ = builder.Services.AddMvc([], [new DateOnlyJsonConverter()], marushAssembly.Api);

@@ -58,15 +58,15 @@ This table is the only place that links a business rule to its tests. Test names
 | RULE-031 | LoginFixture: IssueConfiguredTokenAndAudit, TreatUnknownUserAsWrongPassword, RefuseWrongPasswordAndAudit |
 | RULE-033 | SlotConflictFixture: RejectOverlapAcceptBackToBack, BlockOnRequestedNotRejectedRequest, NeverCheckPublicBooking |
 | RULE-036 | ReturningClientFixture: KeepStoredNameOnMatch, CreateSecondOnEmailOnlyMatch, CreateSecondOnPhoneOnlyMatch, MatchEmailIgnoringCase |
-| RULE-037 | AppointmentDecisionFixture: ApproveFromAnonymousAcceptLink, TakeConfirmationDateFromQuery, RejectInStoredLanguageWithQueryDate, RefuseLinkWithoutDate |
+| RULE-037 (changed 2026-12-12) | AppointmentDecisionFixture: LinkToSiteConfirmationPage, PreviewWithoutDeciding, ApproveOnConfirmation, RejectInStoredLanguageWithStoredStart, RefuseInvalidToken [4], RefuseEmptyToken. Also `decision-page.spec.ts`. |
 | RULE-038 | TokenValidationFixture: RequireToken [5], AcceptOnlyConfiguredSettings [5] |
 | RULE-039 | CustomerCardFixture: ShowMedicalFieldsToAnyStaff |
 | RULE-041 | LoginFixture: CreateUsersAnonymouslyInDebug (Debug), HideUserCreationInRelease (Release). Both configurations are run. |
-| RULE-042 | AppointmentDecisionFixture: ApproveFromAnonymousAcceptLink (a 302 commits). LoginFixture: RefuseWrongPasswordAndAudit (a 400 commits). No NotFound path leaves pending changes. |
+| RULE-042 | LoginFixture: RefuseWrongPasswordAndAudit (a 400 commits). No NotFound path leaves pending changes. |
 | RULE-044 | CustomerCardFixture: ListApprovedAndPerformedVisitsOnly, SeedFourStatusesWithFixedIds. OnlineBookingFixture: StoreRequestEndingAfterDuration, StoreRequestInVisitorLanguage [3]. |
 | RULE-045 | OnlineBookingFixture: StoreRequestInVisitorLanguage [3] (en, ru, and de stored as sr) |
 | RULE-046 (fixed in Phase 5) | BookingNotificationFixture: EmailOwnerBeforeCustomer, KeepBookingWhenCustomerEmailFails |
-| RULE-047 | AppointmentDecisionFixture: IgnoreSecondAnswer, ShowErrorPageForUnknownRequest, KeepRequestPendingWhenEmailFails |
+| RULE-047 | AppointmentDecisionFixture: IgnoreSecondAnswer, KeepRequestPendingWhenEmailFails |
 | RULE-048 (extra) | AppointmentDecisionFixture: KeepRequestPendingWhenEmailFails |
 | RULE-049 | EntryLifecycleFixture: CreateApprovedSerbianAppointment, CreateNothingForUnknownClient |
 | RULE-050 | EntryLifecycleFixture: KeepRequestRequestedForChosenClient |
@@ -92,6 +92,14 @@ Every change below was decided in the brief's §7 and is pinned by a test writte
 - **RULE-023:** a new or moved entry on a Sunday or a NonWorkingDay date is now 409 (`AcceptSunday` removed, `ClosedDayFixture` added). The entry dialog's 409 message now reads "Termin se preklapa sa postojećim terminom ili je dan neradan. Izaberite drugo vreme."
 - **RULE-046:** a failed customer email no longer undoes the booking: the visitor gets 200 and the booking is stored. Emails go out after the commit, from the event queue, so test helpers that read emails right after booking (`PublicSite.Attempt`, `RequestStored`) now drain the queue first.
 - **RULE-006:** stored entry and client-card times are UTC instants of Belgrade time, not wall-clock time at a zero offset (`PlacedAppointment.OnCalendar`, `StoredVisit` expectations). Online requests store the same values as before on a Belgrade host. Migration `20261205234034_StoreAppointmentTimesAsUtcInstants` was run Up and Down on a scratch SQL Server 2022 database (2026-12-06) with a winter entry, a summer entry made from a request, a request without an entry, a whole-day card visit and an entry without an end on the 29 March change-over day. Up moved them to 13:00Z, 12:00Z, unchanged, 2026-10-31T23:00Z–2026-11-01T22:59:59.9999999Z and 09:00Z; Down restored every row exactly.
+
+## Differences after the security hardening (2026-12-12, intended)
+
+The owner chose these on 2026-12-12 (`SECURITY_FINDINGS.md`, "Hardening after the uplift"):
+- **SEC-005 / RULE-037:** the owner's links open `sr/odluka-o-terminu` with a signed token. `GET api/appointment/decision` previews it and `POST` decides (204, or 404 for an expired, forged, altered or malformed token, 409 when already decided or the client's email failed). The 302 redirects are gone, and the date in the client's email is the stored start in the client's language (`TakeConfirmationDateFromQuery`, `RefuseLinkWithoutDate` and `ShowErrorPageForUnknownRequest` removed).
+- **SEC-006 / SEC-007:** a Host outside `AllowedHosts` gets 400, and CORS answers only the `Site:Url` origin (`SiteBoundaryFixture`).
+- **SEC-008:** login, booking and the decision link answer 429 beyond their per-address limit (`RateLimitFixture`). The test host raises the limits so no other fixture is throttled.
+- **SSR matrix:** the client-rendered `odluka-o-terminu` route adds 12 cases (228 in all), recorded with `npm run test:ssr:record`; no existing case changed.
 
 ## Known limits of this baseline
 

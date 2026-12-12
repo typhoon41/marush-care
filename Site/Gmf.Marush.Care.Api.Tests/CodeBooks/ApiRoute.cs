@@ -12,6 +12,7 @@ public static class ApiRoute
     public const string AllCustomers = "api/customer/get-all";
     public const string Login = "api/user/login";
     public const string CreateUser = "api/user/create";
+    public const string Decision = "api/appointment/decision";
 
     public static string CalendarEntryById(Guid entryId) => $"{CalendarEntry}/{entryId}";
 
@@ -20,8 +21,5 @@ public static class ApiRoute
     public static string CalendarWeek(DateOnly weekStart) =>
         $"api/calendar/week?weekStart={weekStart.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}";
 
-    public static string DecisionWithoutDate(Guid appointmentId, bool accepted) =>
-        $"{Appointment}/decision?appointmentId={appointmentId}&accepted={(accepted ? "true" : "false")}";
-
-    public static string Decision(Guid appointmentId, bool accepted, string date) => $"{DecisionWithoutDate(appointmentId, accepted)}&date={date}";
+    public static string DecisionPreview(string token) => $"{Decision}?token={Uri.EscapeDataString(token)}";
 }
