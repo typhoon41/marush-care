@@ -12,7 +12,8 @@ steps:
 
 - task: CmdLine@2
   displayName: Execute migrations
+  # ContextFactory reads the connection string from this variable, so it never appears on the process command line.
   env:
-    MIGRATION_CONNECTION: $(DatabaseConnectionString)
+    ConnectionStrings__Database: $(DatabaseConnectionString)
   inputs:
-    script: '"$(Pipeline.Workspace)\Migrations\${{ parameters.dbContextName }}-efbundle.exe" --connection "%MIGRATION_CONNECTION%"'
+    script: '"$(Pipeline.Workspace)\Migrations\${{ parameters.dbContextName }}-efbundle.exe"'

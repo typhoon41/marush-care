@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { type IncomingMessage, type OutgoingHttpHeaders, request } from 'node:http';
 import type { PageFacts } from './page-facts.ts';
 import type { RouteRequest } from './route-request.ts';
@@ -37,8 +38,31 @@ export class PageSnapshot {
             canonical: html ? PageSnapshot.tagAttribute('link', { rel: 'canonical' }, 'href', body) : null,
             h1: html ? PageSnapshot.text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u, body) : null,
             serverContext: html ? PageSnapshot.attribute(/<[a-z-]+\b[^>]*\bng-server-context="[^"]*"[^>]*>/u, 'ng-server-context', body) : null,
-            serverRendered: body.includes('ng-server-context="ssr"')
+            serverRendered: body.includes('ng-server-context="ssr"'),
+            inlineScriptHashes: html ? PageSnapshot.inlineScriptHashes(body) : []
         };
+    };
+
+    /** A data block (`application/ld+json`) and an empty script run nothing, so no policy needs to allow them. */
+    private static readonly inlineScriptHashes = (body: string): string[] => [...new Set(
+        [...body.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gu)]
+            .filter(([, attributes, content]) => content !== '' && PageSnapshot.runsAsScript(PageSnapshot.attributesOf(attributes)))
+            .map(([, , content]) => `'sha256-${createHash('sha256').update(content, 'utf8').digest('base64')}'`))].sort();
+
+    /** The HTML Standard's JavaScript MIME type essences: a script whose type matches one of them runs. */
+    private static readonly javaScriptTypes = ['application/ecmascript', 'application/javascript',
+        'application/x-ecmascript', 'application/x-javascript', 'text/ecmascript', 'text/javascript', 'text/javascript1.0',
+        'text/javascript1.1', 'text/javascript1.2', 'text/javascript1.3', 'text/javascript1.4', 'text/javascript1.5',
+        'text/jscript', 'text/livescript', 'text/x-ecmascript', 'text/x-javascript'];
+
+    /** As the HTML Standard reads a script's type: an empty or missing type (or `language`) is classic JavaScript. */
+    private static readonly runsAsScript = (attributes: Record<string, string | undefined>): boolean => {
+        if (attributes['src'] !== undefined) {
+            return false;
+        }
+        const type = (attributes['type'] ?? (attributes['language'] ? `text/${attributes['language']}` : '')).trim().toLowerCase();
+        const essence = type.split(';')[0].trim();
+        return type === '' || type === 'module' || PageSnapshot.javaScriptTypes.includes(essence);
     };
 
     private static readonly decodedLocation = (location: string | undefined): string | null => {

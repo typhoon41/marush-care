@@ -101,6 +101,10 @@ The owner chose these on 2026-12-12 (`SECURITY_FINDINGS.md`, "Hardening after th
 - **SEC-008:** login, booking and the decision link answer 429 beyond their per-address limit (`RateLimitFixture`), and the site shows the new "previše zahteva" error page for it (`error.spec.ts`). The test host raises the limits so no other fixture is throttled; an unusable limit stops the host at startup (`RateLimitConfigurationFixture`).
 - **SSR matrix:** the client-rendered `odluka-o-terminu` route and the `previše-zahteva` error page add 12 cases each (240 in all), recorded with `npm run test:ssr:record`; no existing case changed.
 
+## Differences after the Low findings (2026-12-13, intended)
+
+- **SEC-017:** every SSR case also records `inlineScriptHashes`, the hashes of the scripts the page runs inline (three distinct ones, on the 54 server-rendered pages and the 99 other HTML answers). No other field changed in the re-record. A second SSR test holds `script-src` in `Site/Gmf.Marush.Care.Api/web.config` to exactly their union.
+
 ## Known limits of this baseline
 
 - **EF Core InMemory, not SQL Server** (owner's choice; SQLite cannot translate the `DateTimeOffset` comparisons). There is no collation, no `decimal(10,2)` or max-length enforcement, LINQ runs in memory, and there are no SQL cascades for rows not being tracked. Matching and search that depend on collation (RULE-032, RULE-036 case) are pinned only for exact-case input.

@@ -8,7 +8,7 @@ import type { RouteRequest } from './route-request.ts';
 import { ServerProcess } from './server-process.ts';
 
 type Entry = PageFacts & { readonly route: string };
-type Snapshot = { readonly entries: Record<string, Entry> };
+export type Snapshot = { readonly entries: Record<string, Entry> };
 
 // Captures every route x host answer of the built server, and compares a capture with the recorded baseline.
 export class SsrSnapshot {
@@ -59,6 +59,9 @@ export class SsrSnapshot {
         }
         return byStatus;
     };
+
+    static readonly inlineScriptHashes = ({ entries }: Snapshot): string[] =>
+        [...new Set(Object.values(entries).flatMap(entry => entry.inlineScriptHashes))].sort();
 
     private static readonly keyOf = ({ host, path, acceptLanguage }: RouteRequest): string =>
         `${host} ${path}${acceptLanguage ? ` [accept-language: ${acceptLanguage}]` : ''}`;

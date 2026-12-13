@@ -10,4 +10,6 @@ export type PageFacts = {
     readonly h1: string | null;
     readonly serverContext: string | null;
     readonly serverRendered: boolean;
+    /** The scripts the page runs inline, written as the Content-Security-Policy in web.config must list them. */
+    readonly inlineScriptHashes: readonly string[];
 };

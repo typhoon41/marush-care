@@ -11,7 +11,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost / [accept-language: en]": {
       "route": "root",
@@ -24,7 +25,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost / [accept-language: ru]": {
       "route": "root",
@@ -37,7 +39,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost /sr/": {
       "route": "locale-root",
@@ -50,7 +53,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost /sr/početna": {
       "route": "home",
@@ -63,7 +67,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/početna",
       "h1": "Dobrodošli u Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /sr/galerija": {
       "route": "gallery",
@@ -76,7 +85,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/kontakt": {
       "route": "contact",
@@ -89,7 +101,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/kontakt",
       "h1": "Kontakt podaci",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /sr/usluge": {
       "route": "services",
@@ -102,7 +119,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/usluge",
       "h1": "Sve usluge",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /sr/zakazivanje": {
       "route": "appointment",
@@ -115,7 +137,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/zakazivanje",
       "h1": "Izaberite (do 4) usluge",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /sr/zahtev-poslat": {
       "route": "request-sent",
@@ -128,7 +155,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/zahtev-poslat",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /sr/klijent-obavešten": {
       "route": "client-notified",
@@ -141,7 +173,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /sr/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -154,7 +191,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/uloguj-se": {
       "route": "login",
@@ -167,7 +207,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/admin/klijenti": {
       "route": "clients",
@@ -180,7 +223,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/admin/klijent": {
       "route": "clients-create",
@@ -193,7 +239,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/admin/klijent/1": {
       "route": "clients-edit",
@@ -206,7 +255,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/admin/kalendar": {
       "route": "calendar",
@@ -219,7 +271,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/greška/stranica-nije-pronađena": {
       "route": "error/not-found",
@@ -232,7 +287,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/greška/sistemska": {
       "route": "error/system",
@@ -245,7 +303,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/greška/previše-zahteva": {
       "route": "error/too-many-requests",
@@ -258,7 +319,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/greška/nemate-pristup": {
       "route": "error/unauthorized",
@@ -271,7 +335,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /sr/nepostojeca-stranica": {
       "route": "unknown",
@@ -284,7 +351,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost /en/": {
       "route": "locale-root",
@@ -297,7 +365,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost /en/home": {
       "route": "home",
@@ -310,7 +379,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/home",
       "h1": "Welcome to Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /en/gallery": {
       "route": "gallery",
@@ -323,7 +397,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/contact": {
       "route": "contact",
@@ -336,7 +413,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/contact",
       "h1": "Contact details",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /en/services": {
       "route": "services",
@@ -349,7 +431,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/services",
       "h1": "All services",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /en/appointment": {
       "route": "appointment",
@@ -362,7 +449,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/appointment",
       "h1": "Select (up to 4) services",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /en/request-sent": {
       "route": "request-sent",
@@ -375,7 +467,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/request-sent",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /en/klijent-obavešten": {
       "route": "client-notified",
@@ -388,7 +485,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /en/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -401,7 +503,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/uloguj-se": {
       "route": "login",
@@ -414,7 +519,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/admin/klijenti": {
       "route": "clients",
@@ -427,7 +535,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/admin/klijent": {
       "route": "clients-create",
@@ -440,7 +551,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/admin/klijent/1": {
       "route": "clients-edit",
@@ -453,7 +567,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/admin/kalendar": {
       "route": "calendar",
@@ -466,7 +583,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/error/page-not-found": {
       "route": "error/not-found",
@@ -479,7 +599,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/error/system": {
       "route": "error/system",
@@ -492,7 +615,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/error/too-many-requests": {
       "route": "error/too-many-requests",
@@ -505,7 +631,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/error/user-unauthorized": {
       "route": "error/unauthorized",
@@ -518,7 +647,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /en/nepostojeca-stranica": {
       "route": "unknown",
@@ -531,7 +663,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost /ru/": {
       "route": "locale-root",
@@ -544,7 +677,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "localhost /ru/начальное": {
       "route": "home",
@@ -557,7 +691,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/начальное",
       "h1": "Добро пожаловать в Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /ru/галерея": {
       "route": "gallery",
@@ -570,7 +709,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/контакт": {
       "route": "contact",
@@ -583,7 +725,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/контакт",
       "h1": "Контактные данные",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /ru/услуги": {
       "route": "services",
@@ -596,7 +743,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/услуги",
       "h1": "Все услуги",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /ru/назначение": {
       "route": "appointment",
@@ -609,7 +761,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/назначение",
       "h1": "Выберите (до 4) услуг",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /ru/запрос-отправлен": {
       "route": "request-sent",
@@ -622,7 +779,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/запрос-отправлен",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /ru/klijent-obavešten": {
       "route": "client-notified",
@@ -635,7 +797,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "localhost /ru/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -648,7 +815,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/uloguj-se": {
       "route": "login",
@@ -661,7 +831,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/admin/klijenti": {
       "route": "clients",
@@ -674,7 +847,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/admin/klijent": {
       "route": "clients-create",
@@ -687,7 +863,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/admin/klijent/1": {
       "route": "clients-edit",
@@ -700,7 +879,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/admin/kalendar": {
       "route": "calendar",
@@ -713,7 +895,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/ошибка/страница-не-найдена": {
       "route": "error/not-found",
@@ -726,7 +911,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/ошибка/системная": {
       "route": "error/system",
@@ -739,7 +927,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/ошибка/слишком-много-запросов": {
       "route": "error/too-many-requests",
@@ -752,7 +943,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/ошибка/доступ-ограничен": {
       "route": "error/unauthorized",
@@ -765,7 +959,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "localhost /ru/nepostojeca-stranica": {
       "route": "unknown",
@@ -778,7 +975,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com /": {
       "route": "root",
@@ -791,7 +989,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com / [accept-language: en]": {
       "route": "root",
@@ -804,7 +1003,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com / [accept-language: ru]": {
       "route": "root",
@@ -817,7 +1017,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com /sr/": {
       "route": "locale-root",
@@ -830,7 +1031,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com /sr/početna": {
       "route": "home",
@@ -843,7 +1045,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/početna",
       "h1": "Dobrodošli u Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /sr/galerija": {
       "route": "gallery",
@@ -856,7 +1063,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/kontakt": {
       "route": "contact",
@@ -869,7 +1079,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/kontakt",
       "h1": "Kontakt podaci",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /sr/usluge": {
       "route": "services",
@@ -882,7 +1097,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/usluge",
       "h1": "Sve usluge",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /sr/zakazivanje": {
       "route": "appointment",
@@ -895,7 +1115,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/zakazivanje",
       "h1": "Izaberite (do 4) usluge",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /sr/zahtev-poslat": {
       "route": "request-sent",
@@ -908,7 +1133,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/zahtev-poslat",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /sr/klijent-obavešten": {
       "route": "client-notified",
@@ -921,7 +1151,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /sr/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -934,7 +1169,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/uloguj-se": {
       "route": "login",
@@ -947,7 +1185,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/admin/klijenti": {
       "route": "clients",
@@ -960,7 +1201,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/admin/klijent": {
       "route": "clients-create",
@@ -973,7 +1217,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/admin/klijent/1": {
       "route": "clients-edit",
@@ -986,7 +1233,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/admin/kalendar": {
       "route": "calendar",
@@ -999,7 +1249,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/greška/stranica-nije-pronađena": {
       "route": "error/not-found",
@@ -1012,7 +1265,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/greška/sistemska": {
       "route": "error/system",
@@ -1025,7 +1281,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/greška/previše-zahteva": {
       "route": "error/too-many-requests",
@@ -1038,7 +1297,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/greška/nemate-pristup": {
       "route": "error/unauthorized",
@@ -1051,7 +1313,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /sr/nepostojeca-stranica": {
       "route": "unknown",
@@ -1064,7 +1329,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com /en/": {
       "route": "locale-root",
@@ -1077,7 +1343,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com /en/home": {
       "route": "home",
@@ -1090,7 +1357,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/home",
       "h1": "Welcome to Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /en/gallery": {
       "route": "gallery",
@@ -1103,7 +1375,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/contact": {
       "route": "contact",
@@ -1116,7 +1391,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/contact",
       "h1": "Contact details",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /en/services": {
       "route": "services",
@@ -1129,7 +1409,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/services",
       "h1": "All services",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /en/appointment": {
       "route": "appointment",
@@ -1142,7 +1427,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/appointment",
       "h1": "Select (up to 4) services",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /en/request-sent": {
       "route": "request-sent",
@@ -1155,7 +1445,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/request-sent",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /en/klijent-obavešten": {
       "route": "client-notified",
@@ -1168,7 +1463,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /en/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -1181,7 +1481,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/uloguj-se": {
       "route": "login",
@@ -1194,7 +1497,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/admin/klijenti": {
       "route": "clients",
@@ -1207,7 +1513,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/admin/klijent": {
       "route": "clients-create",
@@ -1220,7 +1529,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/admin/klijent/1": {
       "route": "clients-edit",
@@ -1233,7 +1545,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/admin/kalendar": {
       "route": "calendar",
@@ -1246,7 +1561,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/error/page-not-found": {
       "route": "error/not-found",
@@ -1259,7 +1577,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/error/system": {
       "route": "error/system",
@@ -1272,7 +1593,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/error/too-many-requests": {
       "route": "error/too-many-requests",
@@ -1285,7 +1609,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/error/user-unauthorized": {
       "route": "error/unauthorized",
@@ -1298,7 +1625,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /en/nepostojeca-stranica": {
       "route": "unknown",
@@ -1311,7 +1641,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com /ru/": {
       "route": "locale-root",
@@ -1324,7 +1655,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "marushcare.com /ru/начальное": {
       "route": "home",
@@ -1337,7 +1669,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/начальное",
       "h1": "Добро пожаловать в Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /ru/галерея": {
       "route": "gallery",
@@ -1350,7 +1687,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/контакт": {
       "route": "contact",
@@ -1363,7 +1703,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/контакт",
       "h1": "Контактные данные",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /ru/услуги": {
       "route": "services",
@@ -1376,7 +1721,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/услуги",
       "h1": "Все услуги",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /ru/назначение": {
       "route": "appointment",
@@ -1389,7 +1739,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/назначение",
       "h1": "Выберите (до 4) услуг",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /ru/запрос-отправлен": {
       "route": "request-sent",
@@ -1402,7 +1757,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/запрос-отправлен",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /ru/klijent-obavešten": {
       "route": "client-notified",
@@ -1415,7 +1775,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "marushcare.com /ru/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -1428,7 +1793,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/uloguj-se": {
       "route": "login",
@@ -1441,7 +1809,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/admin/klijenti": {
       "route": "clients",
@@ -1454,7 +1825,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/admin/klijent": {
       "route": "clients-create",
@@ -1467,7 +1841,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/admin/klijent/1": {
       "route": "clients-edit",
@@ -1480,7 +1857,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/admin/kalendar": {
       "route": "calendar",
@@ -1493,7 +1873,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/ошибка/страница-не-найдена": {
       "route": "error/not-found",
@@ -1506,7 +1889,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/ошибка/системная": {
       "route": "error/system",
@@ -1519,7 +1905,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/ошибка/слишком-много-запросов": {
       "route": "error/too-many-requests",
@@ -1532,7 +1921,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/ошибка/доступ-ограничен": {
       "route": "error/unauthorized",
@@ -1545,7 +1937,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "marushcare.com /ru/nepostojeca-stranica": {
       "route": "unknown",
@@ -1558,7 +1953,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com /": {
       "route": "root",
@@ -1571,7 +1967,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com / [accept-language: en]": {
       "route": "root",
@@ -1584,7 +1981,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com / [accept-language: ru]": {
       "route": "root",
@@ -1597,7 +1995,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com /sr/": {
       "route": "locale-root",
@@ -1610,7 +2009,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com /sr/početna": {
       "route": "home",
@@ -1623,7 +2023,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/početna",
       "h1": "Dobrodošli u Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /sr/galerija": {
       "route": "gallery",
@@ -1636,7 +2041,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/kontakt": {
       "route": "contact",
@@ -1649,7 +2057,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/kontakt",
       "h1": "Kontakt podaci",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /sr/usluge": {
       "route": "services",
@@ -1662,7 +2075,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/usluge",
       "h1": "Sve usluge",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /sr/zakazivanje": {
       "route": "appointment",
@@ -1675,7 +2093,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/zakazivanje",
       "h1": "Izaberite (do 4) usluge",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /sr/zahtev-poslat": {
       "route": "request-sent",
@@ -1688,7 +2111,12 @@
       "canonical": "_-_-applicationUrl-_-_/sr/zahtev-poslat",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /sr/klijent-obavešten": {
       "route": "client-notified",
@@ -1701,7 +2129,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /sr/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -1714,7 +2147,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/uloguj-se": {
       "route": "login",
@@ -1727,7 +2163,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/admin/klijenti": {
       "route": "clients",
@@ -1740,7 +2179,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/admin/klijent": {
       "route": "clients-create",
@@ -1753,7 +2195,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/admin/klijent/1": {
       "route": "clients-edit",
@@ -1766,7 +2211,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/admin/kalendar": {
       "route": "calendar",
@@ -1779,7 +2227,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/greška/stranica-nije-pronađena": {
       "route": "error/not-found",
@@ -1792,7 +2243,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/greška/sistemska": {
       "route": "error/system",
@@ -1805,7 +2259,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/greška/previše-zahteva": {
       "route": "error/too-many-requests",
@@ -1818,7 +2275,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/greška/nemate-pristup": {
       "route": "error/unauthorized",
@@ -1831,7 +2291,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /sr/nepostojeca-stranica": {
       "route": "unknown",
@@ -1844,7 +2307,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com /en/": {
       "route": "locale-root",
@@ -1857,7 +2321,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com /en/home": {
       "route": "home",
@@ -1870,7 +2335,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/home",
       "h1": "Welcome to Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /en/gallery": {
       "route": "gallery",
@@ -1883,7 +2353,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/contact": {
       "route": "contact",
@@ -1896,7 +2369,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/contact",
       "h1": "Contact details",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /en/services": {
       "route": "services",
@@ -1909,7 +2387,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/services",
       "h1": "All services",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /en/appointment": {
       "route": "appointment",
@@ -1922,7 +2405,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/appointment",
       "h1": "Select (up to 4) services",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /en/request-sent": {
       "route": "request-sent",
@@ -1935,7 +2423,12 @@
       "canonical": "_-_-applicationUrl-_-_/en/request-sent",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /en/klijent-obavešten": {
       "route": "client-notified",
@@ -1948,7 +2441,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /en/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -1961,7 +2459,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/uloguj-se": {
       "route": "login",
@@ -1974,7 +2475,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/admin/klijenti": {
       "route": "clients",
@@ -1987,7 +2491,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/admin/klijent": {
       "route": "clients-create",
@@ -2000,7 +2507,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/admin/klijent/1": {
       "route": "clients-edit",
@@ -2013,7 +2523,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/admin/kalendar": {
       "route": "calendar",
@@ -2026,7 +2539,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/error/page-not-found": {
       "route": "error/not-found",
@@ -2039,7 +2555,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/error/system": {
       "route": "error/system",
@@ -2052,7 +2571,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/error/too-many-requests": {
       "route": "error/too-many-requests",
@@ -2065,7 +2587,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/error/user-unauthorized": {
       "route": "error/unauthorized",
@@ -2078,7 +2603,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /en/nepostojeca-stranica": {
       "route": "unknown",
@@ -2091,7 +2619,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com /ru/": {
       "route": "locale-root",
@@ -2104,7 +2633,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "test.marushcare.com /ru/начальное": {
       "route": "home",
@@ -2117,7 +2647,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/начальное",
       "h1": "Добро пожаловать в Marush Space of care",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /ru/галерея": {
       "route": "gallery",
@@ -2130,7 +2665,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/контакт": {
       "route": "contact",
@@ -2143,7 +2681,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/контакт",
       "h1": "Контактные данные",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /ru/услуги": {
       "route": "services",
@@ -2156,7 +2699,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/услуги",
       "h1": "Все услуги",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /ru/назначение": {
       "route": "appointment",
@@ -2169,7 +2717,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/назначение",
       "h1": "Выберите (до 4) услуг",
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /ru/запрос-отправлен": {
       "route": "request-sent",
@@ -2182,7 +2735,12 @@
       "canonical": "_-_-applicationUrl-_-_/ru/запрос-отправлен",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /ru/klijent-obavešten": {
       "route": "client-notified",
@@ -2195,7 +2753,12 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": "ssr",
-      "serverRendered": true
+      "serverRendered": true,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='",
+        "'sha256-VM2mZqyEQZoLzoTrp5EigFvzQ0+f1wSeBuoOn95WHCg='",
+        "'sha256-ngPFufFORex6SjK13TiuIBKXKds2o7bw1SdMX0aFdrI='"
+      ]
     },
     "test.marushcare.com /ru/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -2208,7 +2771,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/uloguj-se": {
       "route": "login",
@@ -2221,7 +2787,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/admin/klijenti": {
       "route": "clients",
@@ -2234,7 +2803,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/admin/klijent": {
       "route": "clients-create",
@@ -2247,7 +2819,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/admin/klijent/1": {
       "route": "clients-edit",
@@ -2260,7 +2835,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/admin/kalendar": {
       "route": "calendar",
@@ -2273,7 +2851,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/ошибка/страница-не-найдена": {
       "route": "error/not-found",
@@ -2286,7 +2867,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/ошибка/системная": {
       "route": "error/system",
@@ -2299,7 +2883,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/ошибка/слишком-много-запросов": {
       "route": "error/too-many-requests",
@@ -2312,7 +2899,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/ошибка/доступ-ограничен": {
       "route": "error/unauthorized",
@@ -2325,7 +2915,10 @@
       "canonical": "https://marushcare.com/en/home",
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": [
+        "'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM='"
+      ]
     },
     "test.marushcare.com /ru/nepostojeca-stranica": {
       "route": "unknown",
@@ -2338,7 +2931,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /": {
       "route": "root",
@@ -2351,7 +2945,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example / [accept-language: en]": {
       "route": "root",
@@ -2364,7 +2959,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example / [accept-language: ru]": {
       "route": "root",
@@ -2377,7 +2973,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/": {
       "route": "locale-root",
@@ -2390,7 +2987,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/početna": {
       "route": "home",
@@ -2403,7 +3001,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/galerija": {
       "route": "gallery",
@@ -2416,7 +3015,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/kontakt": {
       "route": "contact",
@@ -2429,7 +3029,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/usluge": {
       "route": "services",
@@ -2442,7 +3043,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/zakazivanje": {
       "route": "appointment",
@@ -2455,7 +3057,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/zahtev-poslat": {
       "route": "request-sent",
@@ -2468,7 +3071,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/klijent-obavešten": {
       "route": "client-notified",
@@ -2481,7 +3085,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -2494,7 +3099,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/uloguj-se": {
       "route": "login",
@@ -2507,7 +3113,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/admin/klijenti": {
       "route": "clients",
@@ -2520,7 +3127,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/admin/klijent": {
       "route": "clients-create",
@@ -2533,7 +3141,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/admin/klijent/1": {
       "route": "clients-edit",
@@ -2546,7 +3155,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/admin/kalendar": {
       "route": "calendar",
@@ -2559,7 +3169,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/greška/stranica-nije-pronađena": {
       "route": "error/not-found",
@@ -2572,7 +3183,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/greška/sistemska": {
       "route": "error/system",
@@ -2585,7 +3197,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/greška/previše-zahteva": {
       "route": "error/too-many-requests",
@@ -2598,7 +3211,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/greška/nemate-pristup": {
       "route": "error/unauthorized",
@@ -2611,7 +3225,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /sr/nepostojeca-stranica": {
       "route": "unknown",
@@ -2624,7 +3239,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/": {
       "route": "locale-root",
@@ -2637,7 +3253,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/home": {
       "route": "home",
@@ -2650,7 +3267,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/gallery": {
       "route": "gallery",
@@ -2663,7 +3281,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/contact": {
       "route": "contact",
@@ -2676,7 +3295,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/services": {
       "route": "services",
@@ -2689,7 +3309,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/appointment": {
       "route": "appointment",
@@ -2702,7 +3323,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/request-sent": {
       "route": "request-sent",
@@ -2715,7 +3337,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/klijent-obavešten": {
       "route": "client-notified",
@@ -2728,7 +3351,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -2741,7 +3365,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/uloguj-se": {
       "route": "login",
@@ -2754,7 +3379,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/admin/klijenti": {
       "route": "clients",
@@ -2767,7 +3393,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/admin/klijent": {
       "route": "clients-create",
@@ -2780,7 +3407,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/admin/klijent/1": {
       "route": "clients-edit",
@@ -2793,7 +3421,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/admin/kalendar": {
       "route": "calendar",
@@ -2806,7 +3435,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/error/page-not-found": {
       "route": "error/not-found",
@@ -2819,7 +3449,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/error/system": {
       "route": "error/system",
@@ -2832,7 +3463,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/error/too-many-requests": {
       "route": "error/too-many-requests",
@@ -2845,7 +3477,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/error/user-unauthorized": {
       "route": "error/unauthorized",
@@ -2858,7 +3491,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /en/nepostojeca-stranica": {
       "route": "unknown",
@@ -2871,7 +3505,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/": {
       "route": "locale-root",
@@ -2884,7 +3519,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/начальное": {
       "route": "home",
@@ -2897,7 +3533,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/галерея": {
       "route": "gallery",
@@ -2910,7 +3547,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/контакт": {
       "route": "contact",
@@ -2923,7 +3561,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/услуги": {
       "route": "services",
@@ -2936,7 +3575,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/назначение": {
       "route": "appointment",
@@ -2949,7 +3589,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/запрос-отправлен": {
       "route": "request-sent",
@@ -2962,7 +3603,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/klijent-obavešten": {
       "route": "client-notified",
@@ -2975,7 +3617,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/odluka-o-terminu": {
       "route": "appointment-decision",
@@ -2988,7 +3631,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/uloguj-se": {
       "route": "login",
@@ -3001,7 +3645,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/admin/klijenti": {
       "route": "clients",
@@ -3014,7 +3659,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/admin/klijent": {
       "route": "clients-create",
@@ -3027,7 +3673,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/admin/klijent/1": {
       "route": "clients-edit",
@@ -3040,7 +3687,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/admin/kalendar": {
       "route": "calendar",
@@ -3053,7 +3701,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/ошибка/страница-не-найдена": {
       "route": "error/not-found",
@@ -3066,7 +3715,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/ошибка/системная": {
       "route": "error/system",
@@ -3079,7 +3729,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/ошибка/слишком-много-запросов": {
       "route": "error/too-many-requests",
@@ -3092,7 +3743,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/ошибка/доступ-ограничен": {
       "route": "error/unauthorized",
@@ -3105,7 +3757,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     },
     "evil.example /ru/nepostojeca-stranica": {
       "route": "unknown",
@@ -3118,7 +3771,8 @@
       "canonical": null,
       "h1": null,
       "serverContext": null,
-      "serverRendered": false
+      "serverRendered": false,
+      "inlineScriptHashes": []
     }
   }
 }
