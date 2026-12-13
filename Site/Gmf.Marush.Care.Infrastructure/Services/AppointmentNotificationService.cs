@@ -24,7 +24,8 @@ public class AppointmentNotificationService(IAppointmentRepository appointmentRe
         integrationEvents.Add(new AppointmentRequested(appointmentId, customer.Email,
             CultureInfo.CurrentCulture.TwoLetterISOLanguageName, notificationDetails));
 
-    public async Task<bool> SendDecisionNotification(bool decision, Guid appointmentId, Func<NotificationDetails> getNotificationDetails)
+    /// <summary>The emails take the start from the stored appointment, formatted in the customer's language.</summary>
+    public async Task<bool> SendDecisionNotification(bool decision, Guid appointmentId, Func<DateTimeOffset, NotificationDetails> getNotificationDetails)
     {
         try
         {
@@ -36,7 +37,7 @@ public class AppointmentNotificationService(IAppointmentRepository appointmentRe
             }
 
             _cultureResolver.SetCulture(appointment.Value.Language);
-            var notificationDetails = getNotificationDetails();
+            var notificationDetails = getNotificationDetails(appointment.Value.Start);
             var template = decision ? notificationDetails.PrimaryTemplate : notificationDetails.SecondaryTemplate;
             var title = decision ? notificationDetails.PrimaryTitle : notificationDetails.SecondaryTitle;
             await _emailService.Send(appointment.Value.Email, template, title);

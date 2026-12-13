@@ -134,8 +134,14 @@
     },
     "RULE-037": {
       "verdict": "confirmed",
-      "at": "2026-11-27T19:01:52+00:00",
-      "title": "Decision link: anonymous GET, date taken from the query, fixed Serbian redirects"
+      "at": "2026-12-12T09:00:00+00:00",
+      "title": "Decision link: signed, expiring token, decided only on the site's confirmation page",
+      "note": "Changed 2026-12-12 by the owner (SEC-005): signed token, confirmation page, date from the database.",
+      "previous": {
+        "verdict": "confirmed",
+        "at": "2026-11-27T19:01:52+00:00",
+        "title": "Decision link: anonymous GET, date taken from the query, fixed Serbian redirects"
+      }
     },
     "RULE-038": {
       "verdict": "confirmed",

@@ -33,6 +33,13 @@ export class ErrorPage {
         title: $localize`:@@routes.error.unauthorized.title:Marush: Space of Care - nemate pravo pristupa`,
         message: $localize`:@@error.unauthorized.description:Dragi posetioče, nemate prava pristupa ovoj stranici.`,
         image: '/assets/images/home/consultations.svg'
+    },
+    {
+        route: $localize`:@@routes.error.too-many-requests:previše-zahteva`,
+        title: $localize`:@@routes.error.too-many-requests.title:Marush: Space of Care - previše zahteva`,
+        // eslint-disable-next-line @stylistic/max-len
+        message: $localize`:@@error.too-many-requests.description:Dragi posetioče, poslali ste previše zahteva u kratkom roku. Pokušajte ponovo za nekoliko minuta.`,
+        image: '/assets/images/errors/decoration.svg'
     }];
 
     protected readonly currentError: { route: string; title: string; message: string; image: string };

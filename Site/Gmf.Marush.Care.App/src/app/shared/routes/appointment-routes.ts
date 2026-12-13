@@ -9,6 +9,9 @@ export class AppointmentRoutes {
                 .then(mod => mod.RequestSentPage)),
         lazyRoute('client-notified', 'klijent-obavešten',
             () => import('@features/appointment/client-notified/client-notified-page')
-                .then(mod => mod.ClientNotifiedPage))
+                .then(mod => mod.ClientNotifiedPage)),
+        lazyRoute('appointment-decision', 'odluka-o-terminu',
+            () => import('@features/appointment/decision/decision-page')
+                .then(mod => mod.DecisionPage))
     ];
 }

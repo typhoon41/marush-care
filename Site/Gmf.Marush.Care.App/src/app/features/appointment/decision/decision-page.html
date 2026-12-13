@@ -1,0 +1,5 @@
+<marush-simple-page [text]="message()">
+    @if (canConfirm()) {
+        <button type="button" class="main-action decision-confirmation" (click)="onConfirm()">{{ confirmLabel() }}</button>
+    }
+</marush-simple-page>

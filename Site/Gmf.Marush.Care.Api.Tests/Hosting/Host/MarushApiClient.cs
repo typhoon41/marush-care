@@ -29,6 +29,10 @@ public sealed class MarushApiClient : IDisposable
     public async Task<HttpResponseMessage> Delete(string route) =>
         await _client.DeleteAsync(Relative(route), TestContext.CurrentContext.CancellationToken);
 
+    /// <summary>Sends a hand-built request, for headers a browser or proxy sets (Host, Origin, a preflight).</summary>
+    public async Task<HttpResponseMessage> Send(HttpRequestMessage request) =>
+        await _client.SendAsync(request, TestContext.CurrentContext.CancellationToken);
+
     public void Dispose() => _client.Dispose();
 
     private static Uri Relative(string route) => new(route, UriKind.RelativeOrAbsolute);
