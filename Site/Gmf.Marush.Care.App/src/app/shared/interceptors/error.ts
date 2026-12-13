@@ -23,6 +23,10 @@ export const error = (request: HttpRequest<unknown>, next: HttpHandlerFn): Obser
                 await router.navigate([new RoutingDefinition().error($localize`:@@routes.error.unauthorized:nemate-pristup`)]);
             }
 
+            else if (errorFound.status === HttpStatusCode.TooManyRequests) {
+                await router.navigate([new RoutingDefinition().error($localize`:@@routes.error.too-many-requests:previše-zahteva`)]);
+            }
+
             else if (errorFound.status !== HttpStatusCode.BadRequest) {
                 await router.navigate([new RoutingDefinition().error($localize`:@@routes.error.system:sistemska`)]);
             }
