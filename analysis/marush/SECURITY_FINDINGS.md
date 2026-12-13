@@ -54,15 +54,15 @@ The counts and the false-positive rate cover the judged findings only. If the Wo
 | SEC-007 | Medium | CWE-942 | CORS allows any origin, method and header | `Site/Gmf.Marush.Care.Api/Program.cs:52-55` | Fixed 2026-12-12: CORS allows only the `Site:Url` origin. |
 | SEC-008 | Medium | CWE-307 / CWE-770 | No rate limiting or lockout on login, booking (which sends email) or decision | `Program.cs`; `UserController.cs:15` | Fixed 2026-12-12: per-address fixed windows, login 5/min, booking 5/10 min, decision 10/min, 429 beyond, shown to the visitor as a "previše zahteva" page. No lockout (owner). |
 | SEC-009 | Medium | CWE-489 | Captcha is bypassed and Swagger is served whenever the environment isn't Production, which includes the public test site. A DEBUG-only anonymous `POST api/user/create` exists. | `ValidateCaptchaAttribute.cs:34-38`; `SwaggerExtensions.cs:15,46`; `UserController.cs:33-41` | Accepted 2026-12-12 (owner): the test site keeps the captcha bypass and Swagger. |
-| SEC-010 | Low | CWE-922 | Admin JWT stored in `localStorage` | `Site/Gmf.Marush.Care.App/src/app/shared/services/authentication.ts:19-20` | Open |
-| SEC-011 | Low | CWE-285 | No roles or policies; any valid JWT reads customer health data | `CalendarController.cs:11`; `CustomerController.cs:16` | Open |
-| SEC-012 | Low | CWE-209 / CWE-532 | Stack traces in developer emails; raw usernames logged on failed logins | `Initialization/Exceptions/HandlingExtensions.cs:84`; `Domain/Events/User/UserAuthenticationFailure.cs:20` | Open |
-| SEC-013 | Low | CWE-214 | The migration connection string is passed on the efbundle command line | `Deployment/Templates/update-database.yaml:18` | Open |
+| SEC-010 | Low | CWE-922 | Admin JWT stored in `localStorage` | `Site/Gmf.Marush.Care.App/src/app/shared/services/authentication.ts:19-20` | Accepted 2026-12-13 (owner): staff stay signed in for long on trusted devices; the stricter CSP (SEC-017) narrows the script attacks that could read the token. |
+| SEC-011 | Low | CWE-285 | No roles or policies; any valid JWT reads customer health data | `CalendarController.cs:11`; `CustomerController.cs:16` | Accepted 2026-12-13 (owner): as designed, every staff member may see every client for now. |
+| SEC-012 | Low | CWE-209 / CWE-532 | Stack traces in developer emails; raw usernames logged on failed logins | `Initialization/Exceptions/HandlingExtensions.cs:84`; `Domain/Events/User/UserAuthenticationFailure.cs:20` | Accepted 2026-12-13 (owner): as designed; logs are kept 30 days. The stack-trace email now lives in GMForce.Bricks. |
+| SEC-013 | Low | CWE-214 | The migration connection string is passed on the efbundle command line | `Deployment/Templates/update-database.yaml:18` | Fixed 2026-12-13: the pipeline passes it as `ConnectionStrings__Database`, which `ContextFactory` reads. |
 | SEC-014 | Low | CWE-770 | `PageSize` has no upper bound (admin only) | `Packages/Gmf.Net.Core.Common/Requests/PaginatedRequest.cs:7` | Fixed 2026-12-10 (RULE-014): the client list, the only paginated request, refuses sizes outside 1-100. |
 | SEC-015 | Low | CWE-20 | `Customer.PhoneRegex` `^(06\d{7,8})\|(\+\d{10,13})$` is only half-anchored per branch, so extra characters pass. The phone is now HTML-encoded in email (SEC-002), so this is an input-validation issue only. | `Site/Gmf.Marush.Care.Domain/Models/Customer.cs:7` | Fixed 2026-12-06 (RULE-021): the regex is anchored as recommended. |
-| SEC-016 | Low | CWE-532 | The reCAPTCHA API key is in the query string of a URL logged at Debug (`?key=****`); no timeout on the call | `ValidateCaptchaAttribute.cs:51,76` | Open. Use the `X-goog-api-key` header; don't log the URL. |
-| SEC-017 | Low | CWE-693 | CSP allows `script-src 'unsafe-inline'`; production `connect-src` still lists `http://localhost:*` and `ws://localhost:*`; `X-Frame-Options: SAMEORIGIN` conflicts with `frame-ancestors 'none'`; HSTS applies only when IIS itself sees HTTPS | `Site/Gmf.Marush.Care.Api/web.config:61-67,84-85` | Open |
-| SEC-018 | Low | CWE-209 | Verbose error pages: `customErrors mode="Off"`, `httpErrors errorMode="Detailed"` | `web.config:4,16` | Open |
+| SEC-016 | Low | CWE-532 | The reCAPTCHA API key is in the query string of a URL logged at Debug (`?key=****`); no timeout on the call | `ValidateCaptchaAttribute.cs:51,76` | Open. Use the `X-goog-api-key` header; don't log the URL. The captcha check now lives in GMForce.Bricks (nbricks), so the fix ships there. |
+| SEC-017 | Low | CWE-693 | CSP allows `script-src 'unsafe-inline'`; production `connect-src` still lists `http://localhost:*` and `ws://localhost:*`; `X-Frame-Options: SAMEORIGIN` conflicts with `frame-ancestors 'none'`; HSTS applies only when IIS itself sees HTTPS | `Site/Gmf.Marush.Care.Api/web.config:61-67,84-85` | Fixed 2026-12-13: `script-src` lists the hashes of Angular's three inline scripts instead of `'unsafe-inline'` (the SSR check fails when they differ), Tag Manager loads by source, no localhost in `connect-src`, `X-Frame-Options: DENY`, HSTS on every answer. |
+| SEC-018 | Low | CWE-209 | Verbose error pages: `customErrors mode="Off"`, `httpErrors errorMode="Detailed"` | `web.config:4,16` | Fixed 2026-12-13: `httpErrors errorMode="Custom"`; the `customErrors` element, which ASP.NET Core ignores, removed. |
 
 ## Dependency CVEs (runtime, `npm audit --omit=dev`)
 
@@ -152,6 +152,22 @@ and origin for SEC-006 and SEC-007, per-address rate limits without lockout for 
 
 Deploying: links in owner emails sent before the deploy stop working, and nothing else can decide those requests, so
 deploy when no online request is pending. Rotating the JWT key also invalidates every pending link.
+
+## Low findings (2026-12-13)
+
+The owner accepted SEC-010 (long-lived sign-in on trusted devices), SEC-011 (no roles needed for now) and SEC-012 (as
+designed, logs kept 30 days). SEC-016 moved with the captcha check into GMForce.Bricks and is fixed there.
+
+| Finding | Change | Proof |
+|---|---|---|
+| SEC-013 | `ContextFactory` also reads environment variables; the migration step sets `ConnectionStrings__Database` and runs the bundle without `--connection`. | A locally built bundle, with `appsettings.json` beside it as the pipeline stages it, tried the server named only in the variable, and failed with "ConnectionString has not been initialized" without it |
+| SEC-017 | `script-src` drops `'unsafe-inline'` for the hashes of the inline scripts Angular writes (event replay contract and bootstrap, critical CSS loader); the Tag Manager loader is a script with a source. `connect-src` drops `localhost`, `X-Frame-Options` is `DENY`, HSTS is a header on every answer. | `server-rendering.spec.ts`: each page's inline script hashes are in the SSR baseline, and web.config must list exactly their union. In a browser behind a proxy adding web.config's headers, booking and home pages hydrated, reCAPTCHA and the Tag Manager container loaded, with no violation; an unhashed inline script was refused |
+| SEC-018 | `httpErrors errorMode="Custom"`; the ignored `customErrors` element removed. | Configuration only |
+
+Deploying: the Tag Manager container fired its page-load tags with no violation. A Custom HTML tag or custom
+JavaScript variable on another trigger would need `'unsafe-inline'` or `'unsafe-eval'` and stop working: check the
+container's tag types before the production deploy.
+After an Angular update, `npm run test:ssr` names the new hashes to put in web.config.
 
 ## Apply
 
