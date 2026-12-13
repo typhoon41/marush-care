@@ -1,5 +1,5 @@
 ﻿using System.Globalization;
-using GMForce.Bricks.Initialization.Exceptions;
+using GMForce.NDDD.Concepts;
 
 namespace Gmf.Marush.Care.Domain.Exceptions;
 
