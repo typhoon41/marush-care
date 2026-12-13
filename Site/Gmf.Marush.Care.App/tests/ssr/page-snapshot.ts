@@ -60,9 +60,9 @@ export class PageSnapshot {
         if (attributes['src'] !== undefined) {
             return false;
         }
-        const type = attributes['type'] ?? (attributes['language'] ? `text/${attributes['language']}` : '');
-        const essence = type.split(';')[0].trim().toLowerCase();
-        return essence === '' || essence === 'module' || PageSnapshot.javaScriptTypes.includes(essence);
+        const type = (attributes['type'] ?? (attributes['language'] ? `text/${attributes['language']}` : '')).trim().toLowerCase();
+        const essence = type.split(';')[0].trim();
+        return type === '' || type === 'module' || PageSnapshot.javaScriptTypes.includes(essence);
     };
 
     private static readonly decodedLocation = (location: string | undefined): string | null => {

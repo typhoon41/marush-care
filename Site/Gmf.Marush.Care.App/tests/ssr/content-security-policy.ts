@@ -18,8 +18,15 @@ export class ContentSecurityPolicy {
             .map(([name, ...sources]) => [name, sources]));
     }
 
-    /** Every `script-src` source letting an inline script run: hashes, nonces and `'unsafe-inline'` itself. */
-    readonly inlineScriptAllowances = (): string[] => (this.directives.get('script-src') ?? [])
-        .filter(source => /^'(sha(256|384|512)-|nonce-|unsafe-inline')/u.test(source))
-        .sort();
+    /**
+     * Every source letting an inline script run (hashes, nonces, `'unsafe-inline'`) in any directive that governs
+     * scripts: `script-src-elem` and `script-src-attr` where present, `script-src`, and `default-src` without it.
+     */
+    readonly inlineScriptAllowances = (): string[] => [...new Set(this.scriptDirectives()
+        .flatMap(name => this.directives.get(name) ?? [])
+        .filter(source => /^'(sha(256|384|512)-|nonce-|unsafe-inline')/u.test(source)))].sort();
+
+    private readonly scriptDirectives = (): string[] => this.directives.has('script-src')
+        ? ['script-src-elem', 'script-src-attr', 'script-src']
+        : ['script-src-elem', 'script-src-attr', 'default-src'];
 }
