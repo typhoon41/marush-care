@@ -864,9 +864,9 @@
       },
       "GMForce.Bricks": {
         "type": "CentralTransitive",
-        "requested": "[0.3.0, )",
-        "resolved": "0.3.0",
-        "contentHash": "bm89yIBigjqv71aXHnxnHm5oyxV4eUCumBhymfCW/LJd0ZYSWj52a4e2glc8xrjaroQ8XFiQmeSp8CX0ri91AA==",
+        "requested": "[0.3.1, )",
+        "resolved": "0.3.1",
+        "contentHash": "SlHMrLDV8R/tGaF6RqHTEIXyBvJfKITfVpwRJikYKoSPgon38QiU4xbr22bqwEttrAzmTQho7X/jg+gdzSRBAA==",
         "dependencies": {
           "Autofac": "8.1.0",
           "Autofac.Extensions.DependencyInjection": "10.0.0",
