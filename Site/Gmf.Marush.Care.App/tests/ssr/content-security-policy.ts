@@ -18,7 +18,8 @@ export class ContentSecurityPolicy {
             .map(([name, ...sources]) => [name, sources]));
     }
 
-    readonly scriptHashes = (): string[] => (this.directives.get('script-src') ?? [])
-        .filter(source => source.startsWith('\'sha256-'))
+    /** Every `script-src` source letting an inline script run: hashes, nonces and `'unsafe-inline'` itself. */
+    readonly inlineScriptAllowances = (): string[] => (this.directives.get('script-src') ?? [])
+        .filter(source => /^'(sha(256|384|512)-|nonce-|unsafe-inline')/u.test(source))
         .sort();
 }

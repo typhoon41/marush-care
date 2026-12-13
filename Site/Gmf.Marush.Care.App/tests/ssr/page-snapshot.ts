@@ -49,8 +49,21 @@ export class PageSnapshot {
             .filter(([, attributes, content]) => content !== '' && PageSnapshot.runsAsScript(PageSnapshot.attributesOf(attributes)))
             .map(([, , content]) => `'sha256-${createHash('sha256').update(content, 'utf8').digest('base64')}'`))].sort();
 
-    private static readonly runsAsScript = (attributes: Record<string, string | undefined>): boolean =>
-        attributes['src'] === undefined && ['', 'text/javascript', 'module'].includes(attributes['type'] ?? '');
+    /** The HTML Standard's JavaScript MIME type essences: a script whose type matches one of them runs. */
+    private static readonly javaScriptTypes = ['application/ecmascript', 'application/javascript',
+        'application/x-ecmascript', 'application/x-javascript', 'text/ecmascript', 'text/javascript', 'text/javascript1.0',
+        'text/javascript1.1', 'text/javascript1.2', 'text/javascript1.3', 'text/javascript1.4', 'text/javascript1.5',
+        'text/jscript', 'text/livescript', 'text/x-ecmascript', 'text/x-javascript'];
+
+    /** As the HTML Standard reads a script's type: an empty or missing type (or `language`) is classic JavaScript. */
+    private static readonly runsAsScript = (attributes: Record<string, string | undefined>): boolean => {
+        if (attributes['src'] !== undefined) {
+            return false;
+        }
+        const type = attributes['type'] ?? (attributes['language'] ? `text/${attributes['language']}` : '');
+        const essence = type.split(';')[0].trim().toLowerCase();
+        return essence === '' || essence === 'module' || PageSnapshot.javaScriptTypes.includes(essence);
+    };
 
     private static readonly decodedLocation = (location: string | undefined): string | null => {
         if (!location) {

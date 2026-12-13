@@ -22,8 +22,8 @@ test('the built server answers every route and host as recorded in the baseline'
 test('web.config allows exactly the inline scripts the server writes', () => {
     const webConfig = ContentSecurityPolicy.webConfigPath(SsrSnapshot.appRoot);
 
-    const allowed = new ContentSecurityPolicy(webConfig).scriptHashes();
+    const allowed = new ContentSecurityPolicy(webConfig).inlineScriptAllowances();
 
     assert.deepEqual(allowed, SsrSnapshot.inlineScriptHashes(actual),
-        `script-src in ${webConfig} must list the hashes of exactly the inline scripts the built server writes.`);
+        `script-src in ${webConfig} must allow inline scripts only by the hashes of exactly those the built server writes.`);
 });
