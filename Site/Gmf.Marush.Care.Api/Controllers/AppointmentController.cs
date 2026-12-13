@@ -26,7 +26,7 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
     private readonly INotifyAboutAppointments _notificationService = notificationService;
 
     [HttpPost]
-    [EnableRateLimiting(RateLimitExtensions.Booking)]
+    [EnableRateLimiting(RateLimitPolicy.Booking)]
     [ServiceFilter(typeof(ValidateCaptchaAttribute))]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -46,7 +46,7 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
 
     /// <summary>A POST, not a GET, so the token stays out of the request line and every log that records it.</summary>
     [HttpPost("decision/preview")]
-    [EnableRateLimiting(RateLimitExtensions.Decision)]
+    [EnableRateLimiting(RateLimitPolicy.Decision)]
     [ProducesResponseType<DecisionPreview>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -55,7 +55,7 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
         decisionLinks.Read(data.Token) is { } decision ? Ok(DecisionPreview.Of(decision)) : NotFound();
 
     [HttpPost("decision")]
-    [EnableRateLimiting(RateLimitExtensions.Decision)]
+    [EnableRateLimiting(RateLimitPolicy.Decision)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

@@ -55,6 +55,20 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
         BaseAddress = new Uri("https://localhost")
     }), language);
 
+    /// <summary>Why this host refuses to start, or an empty text when it starts.</summary>
+    public string StartupFailure()
+    {
+        try
+        {
+            using var client = CreateClient();
+            return string.Empty;
+        }
+        catch (InvalidOperationException failure)
+        {
+            return failure.GetBaseException().Message;
+        }
+    }
+
     public string Setting(string key) =>
         Services.GetRequiredService<IConfiguration>()[key] ?? throw new InvalidOperationException($"{key} is not configured.");
 

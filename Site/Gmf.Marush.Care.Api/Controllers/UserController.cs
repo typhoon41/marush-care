@@ -15,7 +15,7 @@ namespace Gmf.Marush.Care.Api.Controllers;
 public class UserController(IUserService userService) : ControllerBase
 {
     [HttpPost("login")]
-    [EnableRateLimiting(RateLimitExtensions.Login)]
+    [EnableRateLimiting(RateLimitPolicy.Login)]
     [ServiceFilter(typeof(ValidateCaptchaAttribute))]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
