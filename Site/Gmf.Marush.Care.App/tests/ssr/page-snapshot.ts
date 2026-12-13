@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { type IncomingMessage, type OutgoingHttpHeaders, request } from 'node:http';
 import type { PageFacts } from './page-facts.ts';
 import type { RouteRequest } from './route-request.ts';
@@ -37,9 +38,19 @@ export class PageSnapshot {
             canonical: html ? PageSnapshot.tagAttribute('link', { rel: 'canonical' }, 'href', body) : null,
             h1: html ? PageSnapshot.text(/<h1\b[^>]*>([\s\S]*?)<\/h1>/u, body) : null,
             serverContext: html ? PageSnapshot.attribute(/<[a-z-]+\b[^>]*\bng-server-context="[^"]*"[^>]*>/u, 'ng-server-context', body) : null,
-            serverRendered: body.includes('ng-server-context="ssr"')
+            serverRendered: body.includes('ng-server-context="ssr"'),
+            inlineScriptHashes: html ? PageSnapshot.inlineScriptHashes(body) : []
         };
     };
+
+    /** A data block (`application/ld+json`) and an empty script run nothing, so no policy needs to allow them. */
+    private static readonly inlineScriptHashes = (body: string): string[] => [...new Set(
+        [...body.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gu)]
+            .filter(([, attributes, content]) => content !== '' && PageSnapshot.runsAsScript(PageSnapshot.attributesOf(attributes)))
+            .map(([, , content]) => `'sha256-${createHash('sha256').update(content, 'utf8').digest('base64')}'`))].sort();
+
+    private static readonly runsAsScript = (attributes: Record<string, string | undefined>): boolean =>
+        attributes['src'] === undefined && ['', 'text/javascript', 'module'].includes(attributes['type'] ?? '');
 
     private static readonly decodedLocation = (location: string | undefined): string | null => {
         if (!location) {
