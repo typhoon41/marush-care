@@ -52,9 +52,9 @@
       },
       "GMForce.Bricks": {
         "type": "Direct",
-        "requested": "[0.3.0, )",
-        "resolved": "0.3.0",
-        "contentHash": "bm89yIBigjqv71aXHnxnHm5oyxV4eUCumBhymfCW/LJd0ZYSWj52a4e2glc8xrjaroQ8XFiQmeSp8CX0ri91AA==",
+        "requested": "[0.3.1, )",
+        "resolved": "0.3.1",
+        "contentHash": "SlHMrLDV8R/tGaF6RqHTEIXyBvJfKITfVpwRJikYKoSPgon38QiU4xbr22bqwEttrAzmTQho7X/jg+gdzSRBAA==",
         "dependencies": {
           "Autofac": "8.1.0",
           "Autofac.Extensions.DependencyInjection": "10.0.0",
@@ -969,7 +969,7 @@
       "gmf.marush.care.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "GMForce.Bricks": "[0.3.0, )",
+          "GMForce.Bricks": "[0.3.1, )",
           "Gmf.Marush.Care.Domain": "[1.0.0, )",
           "Gmf.Marush.Care.Services": "[1.0.0, )",
           "MicroElements.Swashbuckle.FluentValidation": "[7.2.1, )",

@@ -60,7 +60,7 @@ The counts and the false-positive rate cover the judged findings only. If the Wo
 | SEC-013 | Low | CWE-214 | The migration connection string is passed on the efbundle command line | `Deployment/Templates/update-database.yaml:18` | Fixed 2026-12-13: the pipeline passes it as `ConnectionStrings__Database`, which `ContextFactory` reads. |
 | SEC-014 | Low | CWE-770 | `PageSize` has no upper bound (admin only) | `Packages/Gmf.Net.Core.Common/Requests/PaginatedRequest.cs:7` | Fixed 2026-12-10 (RULE-014): the client list, the only paginated request, refuses sizes outside 1-100. |
 | SEC-015 | Low | CWE-20 | `Customer.PhoneRegex` `^(06\d{7,8})\|(\+\d{10,13})$` is only half-anchored per branch, so extra characters pass. The phone is now HTML-encoded in email (SEC-002), so this is an input-validation issue only. | `Site/Gmf.Marush.Care.Domain/Models/Customer.cs:7` | Fixed 2026-12-06 (RULE-021): the regex is anchored as recommended. |
-| SEC-016 | Low | CWE-532 | The reCAPTCHA API key is in the query string of a URL logged at Debug (`?key=****`); no timeout on the call | `ValidateCaptchaAttribute.cs:51,76` | Open. Use the `X-goog-api-key` header; don't log the URL. The captcha check now lives in GMForce.Bricks (nbricks), so the fix ships there. |
+| SEC-016 | Low | CWE-532 | The reCAPTCHA API key is in the query string of a URL logged at Debug (`?key=****`); no timeout on the call | `ValidateCaptchaAttribute.cs:51,76` | Fixed 2026-12-13 in GMForce.Bricks 0.3.1 (nbricks #4): the key goes in the `X-goog-api-key` header, the URL carries no key, and the call times out after 10 seconds. |
 | SEC-017 | Low | CWE-693 | CSP allows `script-src 'unsafe-inline'`; production `connect-src` still lists `http://localhost:*` and `ws://localhost:*`; `X-Frame-Options: SAMEORIGIN` conflicts with `frame-ancestors 'none'`; HSTS applies only when IIS itself sees HTTPS | `Site/Gmf.Marush.Care.Api/web.config:61-67,84-85` | Fixed 2026-12-13: `script-src` lists the hashes of Angular's three inline scripts instead of `'unsafe-inline'` (the SSR check fails when they differ), Tag Manager loads by source, no localhost in `connect-src`, `X-Frame-Options: DENY`, HSTS on every answer. |
 | SEC-018 | Low | CWE-209 | Verbose error pages: `customErrors mode="Off"`, `httpErrors errorMode="Detailed"` | `web.config:4,16` | Fixed 2026-12-13: `httpErrors errorMode="Custom"`; the `customErrors` element, which ASP.NET Core ignores, removed. |
 
@@ -156,7 +156,7 @@ deploy when no online request is pending. Rotating the JWT key also invalidates 
 ## Low findings (2026-12-13)
 
 The owner accepted SEC-010 (long-lived sign-in on trusted devices), SEC-011 (no roles needed for now) and SEC-012 (as
-designed, logs kept 30 days). SEC-016 moved with the captcha check into GMForce.Bricks and is fixed there.
+designed, logs kept 30 days). SEC-016 moved with the captcha check into GMForce.Bricks and is fixed there in 0.3.1, which Marush now uses.
 
 | Finding | Change | Proof |
 |---|---|---|
