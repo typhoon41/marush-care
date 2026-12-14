@@ -69,6 +69,9 @@ public sealed class MarushApiFactory : WebApplicationFactory<Program>
         }
     }
 
+    /// <summary>What the host's container resolves for a service, for wiring that no request reveals.</summary>
+    public T Service<T>() where T : notnull => Services.GetRequiredService<T>();
+
     public string Setting(string key) =>
         Services.GetRequiredService<IConfiguration>()[key] ?? throw new InvalidOperationException($"{key} is not configured.");
 

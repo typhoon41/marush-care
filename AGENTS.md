@@ -64,7 +64,7 @@ Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Ent
 
 `TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped, the model is invalid or the result carries a status of 300 or more (`BadRequest()`, `NotFound()`). The owner's confirmed decision answers `204` and commits; a refused one (`404`, `409`) saves nothing. A refused login publishes its audit event itself for that reason (`UserService.Validate`). A `DomainConflictException` from an action becomes a `409 Conflict`.
 
-Email goes out through Exchange Online with OAuth2 (`OAuthEmailModule`, `MicrosoftEntraTokenProvider`): an Entra ID app registration with `SMTP.SendAsApp`, configured in `Smtp:Application`. Exchange Online refuses SMTP basic auth (`535 5.7.139`).
+Email goes out with OAuth2 (`OAuthEmailModule`), configured in `Smtp:Application`. With a `TenantId` it goes through Exchange Online (`MicrosoftEntraTokenProvider`): an Entra ID app registration with `SMTP.SendAsApp`. Exchange Online refuses SMTP basic auth (`535 5.7.139`). With no `TenantId` (the test environment) it goes through Gmail (`GoogleTokenProvider` from GMForce.Emails): a Google OAuth client and the `RefreshToken` the Gmail account granted. Gmail rejects an Entra token (`555 5.5.2`).
 
 Key controllers: `AppointmentController`, `CalendarController`, `CustomerController`, `UserController`.
 
