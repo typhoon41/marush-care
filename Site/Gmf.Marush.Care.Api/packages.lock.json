@@ -982,7 +982,7 @@
       "gmf.marush.care.services": {
         "type": "Project",
         "dependencies": {
-          "GMForce.Emails": "[0.0.1, )",
+          "GMForce.Emails": "[0.1.0, )",
           "Gmf.Marush.Care.Domain": "[1.0.0, )",
           "MicroElements.Swashbuckle.FluentValidation": "[7.2.1, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.16, )",
@@ -1017,18 +1017,19 @@
       },
       "GMForce.Emails": {
         "type": "CentralTransitive",
-        "requested": "[0.0.1, )",
-        "resolved": "0.0.1",
-        "contentHash": "5PEJMSUnKFCV3BeSlyNgFYiufHnqoVFQY27soBmgw7D9Sd1uDGkfKXX4uTc3JlyrXCTa1EprGeqt/TRhyWAKwA==",
+        "requested": "[0.1.0, )",
+        "resolved": "0.1.0",
+        "contentHash": "esfK8ChzYwTGkCtK7m7mZPbHjHe+yfRgVjYxOcNi0MeDEIT9GTx3LYY3W72j22pGwmmo2EKd/Vaookv4S2uE1Q==",
         "dependencies": {
           "Autofac": "9.0.0",
-          "GMForce.Bricks": "0.1.1",
+          "GMForce.Bricks": "0.3.0",
           "MailKit": "4.16.0",
-          "MicroElements.Swashbuckle.FluentValidation": "7.1.4",
-          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.1",
+          "MicroElements.Swashbuckle.FluentValidation": "7.2.1",
+          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.16",
           "Microsoft.Extensions.ServiceDiscovery": "10.4.0",
           "MimeKit": "4.16.0",
-          "Swashbuckle.AspNetCore": "10.1.7"
+          "Swashbuckle.AspNetCore": "10.2.3",
+          "System.Security.Cryptography.Pkcs": "10.0.16"
         }
       },
       "GMForce.NDDD": {
