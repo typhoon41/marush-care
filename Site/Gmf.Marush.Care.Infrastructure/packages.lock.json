@@ -532,15 +532,15 @@
       },
       "Microsoft.Extensions.Http": {
         "type": "Transitive",
-        "resolved": "10.0.16",
-        "contentHash": "o2IaIqLtt7jfHueEyTGvC1todnSOdOeEln1sag7Km4dxei6BvRZpJHClF6SB2rRV6GFnk7W/DbHLEh9Oj4dbvg==",
+        "resolved": "10.0.6",
+        "contentHash": "FbWxJqgUUQosm/tZEnjbdS2EfE+kBT5C8AQdWJsOtpgAR82gNGdfnYF4ZyHReGa7wpNltBB/GFKWMr9GlVuZbw==",
         "dependencies": {
-          "Microsoft.Extensions.Configuration.Abstractions": "10.0.16",
-          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.16",
-          "Microsoft.Extensions.Diagnostics": "10.0.16",
-          "Microsoft.Extensions.Logging": "10.0.16",
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
-          "Microsoft.Extensions.Options": "10.0.16"
+          "Microsoft.Extensions.Configuration.Abstractions": "10.0.6",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "10.0.6",
+          "Microsoft.Extensions.Diagnostics": "10.0.6",
+          "Microsoft.Extensions.Logging": "10.0.6",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.6",
+          "Microsoft.Extensions.Options": "10.0.6"
         }
       },
       "Microsoft.Extensions.Http.Diagnostics": {
@@ -1025,7 +1025,7 @@
       "gmf.marush.care.services": {
         "type": "Project",
         "dependencies": {
-          "GMForce.Emails": "[0.1.0, )",
+          "GMForce.Emails": "[0.0.1, )",
           "Gmf.Marush.Care.Domain": "[1.0.0, )",
           "MicroElements.Swashbuckle.FluentValidation": "[7.2.1, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.16, )",
@@ -1061,21 +1061,19 @@
       },
       "GMForce.Emails": {
         "type": "CentralTransitive",
-        "requested": "[0.1.0, )",
-        "resolved": "0.1.0",
-        "contentHash": "esfK8ChzYwTGkCtK7m7mZPbHjHe+yfRgVjYxOcNi0MeDEIT9GTx3LYY3W72j22pGwmmo2EKd/Vaookv4S2uE1Q==",
+        "requested": "[0.0.1, )",
+        "resolved": "0.0.1",
+        "contentHash": "5PEJMSUnKFCV3BeSlyNgFYiufHnqoVFQY27soBmgw7D9Sd1uDGkfKXX4uTc3JlyrXCTa1EprGeqt/TRhyWAKwA==",
         "dependencies": {
           "Autofac": "9.0.0",
-          "GMForce.Bricks": "0.3.0",
+          "GMForce.Bricks": "0.1.1",
           "MailKit": "4.16.0",
-          "MicroElements.Swashbuckle.FluentValidation": "7.2.1",
-          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.16",
-          "Microsoft.Extensions.Http": "10.0.16",
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.16",
+          "MicroElements.Swashbuckle.FluentValidation": "7.1.4",
+          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.1",
+          "Microsoft.Extensions.Logging.Abstractions": "10.0.6",
           "Microsoft.Extensions.ServiceDiscovery": "10.4.0",
           "MimeKit": "4.16.0",
-          "Swashbuckle.AspNetCore": "10.2.3",
-          "System.Security.Cryptography.Pkcs": "10.0.16"
+          "Swashbuckle.AspNetCore": "10.1.7"
         }
       },
       "GMForce.NDDD": {
