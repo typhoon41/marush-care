@@ -2,8 +2,6 @@ variables:
  - group: Test
  - name: applicationUrl
    value: https://test.marushcare.com
- - name: mailTenantId
-   value: ''
  - name: apiUrl
    value: https://test.marushcare.com/api/
  - name: apiLogFileLocation
