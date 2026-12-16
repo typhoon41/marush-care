@@ -4,13 +4,14 @@ import { IComboBoxItem } from '../combobox/item';
 
 /**
  * Decides what a half-typed autocomplete query becomes when the field is left:
- * an exact suggestion is committed, anything else is discarded.
+ * an exact suggestion is committed, anything else is discarded unless the field keeps unmatched text.
  */
 export class SuggestionCommitment {
     constructor(
         private readonly currentControl: () => FormControl,
         private readonly suggestions: Signal<IComboBoxItem[]>,
-        private readonly apply: (item: IComboBoxItem) => void) { }
+        private readonly apply: (item: IComboBoxItem) => void,
+        private readonly keepsUnmatched: () => boolean) { }
 
     readonly settle = (): void => {
         const control = this.currentControl();
@@ -24,7 +25,9 @@ export class SuggestionCommitment {
             return;
         }
 
-        control.setValue('');
+        if (!this.keepsUnmatched()) {
+            control.setValue('');
+        }
         control.markAsPristine();
         control.markAsTouched();
     };

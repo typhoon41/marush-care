@@ -26,15 +26,7 @@
             </p>
         }
 
-        <marush-autocomplete id="client-search" name="query" placeholder="Pretraži klijenta"
-                             [form]="entryForm.clientSelection.searchForm"
-                             [search]="entryForm.clientSelection.search"
-                             [onSelected]="entryForm.clientSelection.select"
-                             [onDismissed]="entryForm.clientSelection.dismissed" />
-
-        @if (entryForm.errors.client()) {
-            <p class="invalid-field-message" aria-live="polite">Izaberite postojećeg klijenta iz liste.</p>
-        }
+        <marush-entry-client [selection]="entryForm.clientSelection" [missingClient]="entryForm.errors.client()" />
 
         <marush-autocomplete id="treatment-search" name="query" placeholder="Pretraži tretmane"
                              [form]="entryForm.treatmentSelection.searchForm"

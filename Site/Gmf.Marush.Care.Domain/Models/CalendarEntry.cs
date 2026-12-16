@@ -20,4 +20,8 @@ public class CalendarEntry(Guid id, Guid? appointmentId, Guid customerId,
     public bool BookedOnline { get; } = bookedOnline;
 
     public CalendarPeriod Period => new(Date, StartTime, EndTime);
+
+    /// <summary>The same entry booked for another client, such as one created together with it.</summary>
+    public CalendarEntry ForCustomer(Guid customerId) => new(Id, AppointmentId, customerId,
+        Date, StartTime, EndTime, Notes, Money, Treatments, ClientName, BookedOnline);
 }

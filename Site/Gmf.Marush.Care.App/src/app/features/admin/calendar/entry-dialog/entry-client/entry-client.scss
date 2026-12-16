@@ -1,0 +1,5 @@
+@use '../entry-form-layout' as layout;
+
+.name-row {
+	@include layout.paired-row('name-field');
+}

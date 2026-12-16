@@ -1,4 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
+using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Concepts;
 
 namespace Gmf.Marush.Care.Domain.Models;
@@ -18,10 +18,6 @@ public class Customer : Entity<Guid>
         {
             throw new ArgumentException("Surname is invalid", nameof(surname));
         }
-        if (string.IsNullOrWhiteSpace(email))
-        {
-            throw new ArgumentException("Email is invalid", nameof(email));
-        }
         if (string.IsNullOrWhiteSpace(phone))
         {
             throw new ArgumentException("Phone is invalid", nameof(phone));
@@ -36,6 +32,7 @@ public class Customer : Entity<Guid>
     public string Name { get; } = string.Empty;
     public string Surname { get; } = string.Empty;
     public string FullName => $"{Name} {Surname}".Trim();
+    /// <summary>Empty for a client created on the calendar, who gave only a phone.</summary>
     public string Email { get; } = string.Empty;
     public string Phone { get; } = string.Empty;
 }

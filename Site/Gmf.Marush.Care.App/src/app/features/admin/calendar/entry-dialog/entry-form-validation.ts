@@ -25,6 +25,7 @@ export class EntryFormValidation {
         return null;
     };
 
+    // The enabled value, so the new-client fields count only while they are shown.
     private static readonly valueOf = (group: AbstractControl): Partial<EntryFormValue> =>
-        group.getRawValue() as Partial<EntryFormValue>;
+        group.value as Partial<EntryFormValue>;
 }

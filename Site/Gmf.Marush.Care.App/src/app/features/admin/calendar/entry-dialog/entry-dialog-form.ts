@@ -68,8 +68,11 @@ export class EntryDialogForm {
         return false;
     };
 
-    readonly toRequest = (): CalendarEntryRequest =>
-        CalendarEntryRequest.from(this.group.getRawValue(), this.treatmentSelection.selectedNames());
+    readonly toRequest = (): CalendarEntryRequest => {
+        const value = this.group.getRawValue();
+        return CalendarEntryRequest.from(value, this.treatmentSelection.selectedNames(),
+            this.group.controls.newClient.enabled ? value.newClient : undefined);
+    };
 
     private readonly show = (value: EntryFormValue, clientName?: string, treatments: string[] = [], money?: number) => {
         this.group.reset(value);

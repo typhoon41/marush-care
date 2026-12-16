@@ -1,0 +1,22 @@
+<marush-autocomplete id="client-search" name="query" placeholder="Pretraži klijenta"
+                     [form]="selection().searchForm"
+                     [search]="selection().search"
+                     [onSelected]="selection().select"
+                     [onDismissed]="selection().dismissed"
+                     [keepsUnmatched]="true" />
+
+@if (missingClient()) {
+    <p class="invalid-field-message" aria-live="polite">Izaberite klijenta iz liste ili unesite novog.</p>
+}
+
+@if (selection().isNew()) {
+    <div class="name-row">
+        <marush-input class="name-field" name="name" placeholder="Ime"
+                      [form]="selection().newClientForm" [validation]="['required', 'maxlength']" />
+        <marush-input class="name-field" name="surname" placeholder="Prezime"
+                      [form]="selection().newClientForm" [validation]="['required', 'maxlength']" />
+    </div>
+    <marush-input name="phone" placeholder="Telefon" customValidation="pattern"
+                  customValidationMessage="Telefon mora biti u formatu 06XXXXXXXX ili +XXXXXXXXXXXX"
+                  [form]="selection().newClientForm" [validation]="['required', 'pattern']" />
+}

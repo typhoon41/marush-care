@@ -1,4 +1,4 @@
-﻿using Gmf.Marush.Care.Domain.Contracts.Repositories;
+using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities;
@@ -26,28 +26,30 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
 
     public async Task Store(CustomerDetails customer, Guid userId)
     {
-        var admin = new UserDto() { Id = userId };
-        context.Set<UserDto>().Attach(admin);
-
         if (customer.Id is null)
         {
-            await Create(customer, admin);
+            _ = await Add(customer, userId);
         }
 
         else
         {
-            Update(customer, customer.Id.Value, admin);
+            Update(customer, customer.Id.Value, Attach(userId));
         }
     }
 
-    private async Task Create(CustomerDetails customer, UserDto user)
+    public async Task<Guid> Add(CustomerDetails customer, Guid userId)
     {
-        var entity = CustomerDto.MapFrom(new CustomerDto(), customer, user);
+        var entity = CustomerDto.MapFrom(new CustomerDto(), customer, Attach(userId));
         SetContactDetailsFor(customer, entity);
         AddAppointmentsFor(customer, entity);
 
         _ = await _customers.AddAsync(entity);
+        return entity.Id;
     }
+
+    private UserDto Attach(Guid userId) =>
+        context.Set<UserDto>().Local.SingleOrDefault(user => user.Id == userId)
+        ?? context.Set<UserDto>().Attach(new UserDto { Id = userId }).Entity;
 
     private void AddAppointmentsFor(CustomerDetails customer, CustomerDto entity)
     {

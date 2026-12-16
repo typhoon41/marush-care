@@ -1,7 +1,8 @@
 import { EntryFormValue } from './entry-dialog/entry-form-value';
+import { NewClient } from './entry-dialog/new-client';
 
 export class CalendarEntryRequest {
-    static readonly from = (formValue: EntryFormValue, treatments: string[]): CalendarEntryRequest =>
+    static readonly from = (formValue: EntryFormValue, treatments: string[], newClient?: NewClient): CalendarEntryRequest =>
         Object.assign(new CalendarEntryRequest(), {
             date: formValue.date,
             startTime: formValue.startTime,
@@ -10,6 +11,7 @@ export class CalendarEntryRequest {
             appointmentId: formValue.appointmentId || undefined,
             notes: formValue.notes || undefined,
             money: formValue.money ?? undefined,
+            newClient,
             treatments
         });
 
@@ -21,4 +23,5 @@ export class CalendarEntryRequest {
     notes?: string;
     money?: number;
     treatments: string[] = [];
+    newClient?: NewClient;
 }

@@ -69,6 +69,7 @@ This table is the only place that links a business rule to its tests. Test names
 | RULE-047 | AppointmentDecisionFixture: IgnoreSecondAnswer, KeepRequestPendingWhenEmailFails |
 | RULE-048 (extra) | AppointmentDecisionFixture: KeepRequestPendingWhenEmailFails |
 | RULE-049 | EntryLifecycleFixture: CreateApprovedSerbianAppointment, CreateNothingForUnknownClient |
+| RULE-049 (extended 2026-12-16: new client from the calendar) | EntryLifecycleFixture: CreateNewClientWithEntry, MoveEntryToNewClient, FindNewClientWithoutEmailInSearch. CalendarEntryValidationFixture: RejectIncompleteNewClient [4]. Also `client-selection.spec.ts`. |
 | RULE-050 | EntryLifecycleFixture: KeepRequestRequestedForChosenClient |
 | RULE-052/053 (extra) | RescheduleFixture: EmailOldAndNewTimeInSerbian, PublishNoEventForNotesOnlyEdit |
 | RULE-054 | EntryLifecycleFixture: DeleteAppointmentWithoutEmailingClient, NotFindUnknownEntryToDelete |

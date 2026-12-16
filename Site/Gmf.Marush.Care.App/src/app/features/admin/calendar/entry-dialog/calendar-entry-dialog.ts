@@ -14,6 +14,7 @@ import { Calendar } from '../calendar';
 import { CalendarEntry } from '../calendar-entry';
 import { CalendarSelection } from '../calendar-selection';
 import { PublicAppointment } from '../public-appointment';
+import { EntryClient } from './entry-client/entry-client';
 import { EntryDialogForm } from './entry-dialog-form';
 
 const newEntryTitle = 'Novi termin';
@@ -22,7 +23,7 @@ const existingEntryTitle = 'Termin';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-calendar-entry-dialog',
-    imports: [Autocomplete, ComboBox, DatePicker, Dialog, Input, ReactiveFormsModule, TreatmentList],
+    imports: [Autocomplete, ComboBox, DatePicker, Dialog, EntryClient, Input, ReactiveFormsModule, TreatmentList],
     templateUrl: './calendar-entry-dialog.html',
     styleUrl: './calendar-entry-dialog.scss'
 })

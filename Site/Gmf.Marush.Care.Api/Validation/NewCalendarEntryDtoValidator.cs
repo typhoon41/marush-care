@@ -32,7 +32,11 @@ public class NewCalendarEntryDtoValidator : AbstractValidator<NewCalendarEntryDt
         _ = RuleFor(x => x.StartTime)
             .Must(t => t.Minute % 15 == 0)
             .WithMessage("Vreme početka mora biti na 15 minuta.");
-        _ = RuleFor(x => x.CustomerId).NotEmpty().When(x => !x.AppointmentId.HasValue);
+        _ = RuleFor(x => x.CustomerId).NotEmpty().When(x => !x.AppointmentId.HasValue && x.NewClient is null)
+            .WithMessage("Izaberite klijenta iz liste ili unesite novog.");
+        _ = RuleFor(x => x.NewClient).Null().When(x => x.CustomerId.HasValue)
+            .WithMessage("Izaberite postojećeg klijenta ili unesite novog, ne oba.");
+        _ = RuleFor(x => x.NewClient!).SetValidator(new NewCalendarClientDtoValidator());
         _ = RuleFor(x => x.Notes).MaximumLength(NotesLength);
         _ = RuleFor(x => x.Money)
             .InclusiveBetween(0, AppointmentConfiguration.MaximumMoney)

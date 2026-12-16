@@ -1,0 +1,97 @@
+/* eslint-disable max-lines-per-function -- One describe per unit. */
+import { TestBed } from '@angular/core/testing';
+import { NonNullableFormBuilder } from '@angular/forms';
+import { IComboBoxItem } from '@shared/components/forms/combobox/item';
+import { Clients } from '../../clients/clients';
+import { ClientSelection } from './client-selection';
+import { buildEntryForm } from './entry-form';
+
+const existingClient: IComboBoxItem = { value: 'client-id', label: 'Jana Ilić' };
+
+const openedSelection = (clientName?: string) => {
+    // The database collation is case-insensitive, so the stub matches the same way.
+    const clients = {
+        searchByName: (query: string) => Promise.resolve(
+            [existingClient].filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase())))
+    };
+    const form = buildEntryForm(TestBed.inject(NonNullableFormBuilder));
+    const selection = TestBed.runInInjectionContext(() => new ClientSelection(
+        TestBed.inject(NonNullableFormBuilder), clients as unknown as Clients, form));
+    selection.reset(clientName);
+    TestBed.tick();
+    return { selection, form };
+};
+
+const leaveFieldWith = async(selection: ClientSelection, typed: string) => {
+    selection.searchForm.controls.query.setValue(typed);
+    await selection.dismissed();
+    TestBed.tick();
+};
+
+const shownNewClient = (selection: ClientSelection) => ({
+    shown: selection.isNew(),
+    enabled: selection.newClientForm.enabled,
+    name: selection.newClientForm.controls.name.value,
+    surname: selection.newClientForm.controls.surname.value
+});
+
+describe('ClientSelection', () => {
+    it.each([
+        { typed: 'Mila Jovanović', name: 'Mila', surname: 'Jovanović' },
+        { typed: '  Mila   Jovanović  Lukić ', name: 'Mila', surname: 'Jovanović Lukić' },
+        { typed: 'Mila', name: 'Mila', surname: '' }
+    ])('asks for a new client named $name $surname when "$typed" matches nobody', async({ typed, name, surname }) => {
+        const { selection } = openedSelection();
+
+        await leaveFieldWith(selection, typed);
+
+        expect(shownNewClient(selection)).toEqual({ shown: true, enabled: true, name, surname });
+    });
+
+    it.each([
+        { typed: 'Jana Ilić', how: 'exactly' },
+        { typed: ' jana ilić ', how: 'in other case and spacing' }
+    ])('picks the existing client typed $how', async({ typed }) => {
+        const { selection, form } = openedSelection();
+
+        await leaveFieldWith(selection, typed);
+
+        expect({ ...shownNewClient(selection), customerId: form.controls.customerId.value })
+            .toEqual({ shown: false, enabled: false, name: '', surname: '', customerId: existingClient.value });
+    });
+
+    it('hides the new client again once an existing client is picked from the list', async() => {
+        const { selection } = openedSelection();
+        await leaveFieldWith(selection, 'Mila Jovanović');
+
+        selection.searchForm.controls.query.setValue(existingClient.label);
+        selection.select(existingClient);
+        TestBed.tick();
+
+        expect(shownNewClient(selection)).toEqual({ shown: false, enabled: false, name: '', surname: '' });
+    });
+
+    it('keeps the client an edited entry or an online request opened with', async() => {
+        const { selection } = openedSelection('Petra Novak');
+
+        await leaveFieldWith(selection, 'Petra Novak');
+
+        expect(shownNewClient(selection)).toEqual({ shown: false, enabled: false, name: '', surname: '' });
+    });
+
+    it('lets an entry without a new client save without a phone', () => {
+        const { form } = openedSelection();
+        form.patchValue({ date: '1.6.2031.', startTime: '11:00', endTime: '12:00', customerId: existingClient.value });
+
+        expect(form.valid).toBe(true);
+    });
+
+    it('requires a phone in the mobile or international format for a new client', async() => {
+        const { selection } = openedSelection();
+        await leaveFieldWith(selection, 'Mila Jovanović');
+
+        selection.newClientForm.controls.phone.setValue('0111234567');
+
+        expect(selection.newClientForm.controls.phone.errors).toEqual({ pattern: expect.anything() });
+    });
+});

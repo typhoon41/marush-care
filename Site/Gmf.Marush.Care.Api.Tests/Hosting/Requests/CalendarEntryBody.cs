@@ -19,9 +19,19 @@ public sealed record CalendarEntryBody
 
     public IReadOnlyList<string> Treatments { get; init; } = [];
 
+    public NewClientBody? NewClient { get; init; }
+
     public static CalendarEntryBody ForCustomer(Guid customerId, DateOnly date, TimeOnly start, TimeOnly end) => new()
     {
         CustomerId = customerId,
+        Date = WireFormat.Date(date),
+        StartTime = WireFormat.Time(start),
+        EndTime = WireFormat.Time(end)
+    };
+
+    public static CalendarEntryBody ForNewClient(NewClientBody client, DateOnly date, TimeOnly start, TimeOnly end) => new()
+    {
+        NewClient = client,
         Date = WireFormat.Date(date),
         StartTime = WireFormat.Time(start),
         EndTime = WireFormat.Time(end)
