@@ -4,9 +4,9 @@
 public static class SalonAddress
 {
     public const string MapLink = "https://maps.google.com/?cid=18145597645445495949";
-    public const string Serbian = "Višegradska 25/7, 11000 Beograd";
-    public const string English = "Višegradska 25/7, 11000 Belgrade";
-    public const string Russian = "Вишеградская 25/7, 11000 Белград";
+    public const string Serbian = "Višegradska 25/7, 11129 Beograd";
+    public const string English = "Višegradska street 25/7, 11129 Belgrade";
+    public const string Russian = "Вышеградская 25/7, 11129 Белград";
 
     public static string LinkedAs(string address) => $"href=\"{MapLink}\">{address}</a>";
 }

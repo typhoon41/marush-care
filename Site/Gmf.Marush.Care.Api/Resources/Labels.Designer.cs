@@ -178,7 +178,7 @@ namespace Gmf.Marush.Care.Api.Resources {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to Višegradska 25/7, 11000 Beograd.
+        ///   Looks up a localized string similar to Višegradska 25/7, 11129 Beograd.
         /// </summary>
         internal static string SalonAddress {
             get {
