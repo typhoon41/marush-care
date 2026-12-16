@@ -50,7 +50,8 @@ The secret is the only thing that expires. Repeat these steps only for a new app
 
    # ObjectId: entra.microsoft.com → Enterprise applications (not App registrations) → the app → Object ID
    New-ServicePrincipal -AppId <client id> -ObjectId <enterprise app object id> -DisplayName "Marush SMTP"
-   Add-MailboxPermission -Identity <mailUsername> -User <enterprise app object id> -AccessRights FullAccess
+   $servicePrincipal = Get-ServicePrincipal | Where-Object AppId -eq '<client id>'
+   Add-MailboxPermission -Identity <mailUsername> -User $servicePrincipal.Identity -AccessRights FullAccess
 
    Disconnect-ExchangeOnline
    ```
