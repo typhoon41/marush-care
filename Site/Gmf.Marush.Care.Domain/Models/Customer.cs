@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Concepts;
 
 namespace Gmf.Marush.Care.Domain.Models;

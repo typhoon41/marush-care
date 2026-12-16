@@ -31,10 +31,9 @@ public static class ValidatorExtensions
         _ = validator.SetupValidationFor(request => request.Name);
         _ = validator.SetupValidationFor(request => request.Surname);
 
+        // A client created on the calendar gives only a phone, so emails may be empty.
         _ = validator.RuleFor(request => request.Emails)
             .NotNull()
-            .WithMessage(Labels.ValidationRequired)
-            .Must(emails => emails.Any())
             .WithMessage(Labels.ValidationRequired);
 
         _ = validator.RuleForEach(request => request.Emails)

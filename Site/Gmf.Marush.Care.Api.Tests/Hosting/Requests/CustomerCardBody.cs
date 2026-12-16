@@ -25,5 +25,5 @@ public sealed record CustomerCardBody
 
     public string? Remarks { get; init; } = string.Empty;
 
-    public string Email => Emails[0];
+    public string Email => Emails.Count > 0 ? Emails[0] : string.Empty;
 }

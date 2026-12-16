@@ -55,6 +55,31 @@ public sealed class CustomerCardFixture
     }
 
     [Test]
+    public async Task ClearVisitEmailWithLastEmail()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var card = new CustomerCardBody { Phones = ["0653330001"] };
+        var visit = await desk.ScheduleNewClient(card, new DateOnly(2031, 6, 12), SalonHours.Noon, SalonHours.OneHourAfterNoon);
+
+        var status = await desk.Save(card with { Id = visit.ClientId, Emails = [] });
+
+        new VisitEmail(status, (await _stored.ById(visit.AppointmentId))?.Email).ShouldEqual(new VisitEmail(HttpStatusCode.NoContent, null));
+    }
+
+    [Test]
+    public async Task StoreHistoryVisitWithoutEmail()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var card = new CustomerCardBody { Emails = [], Phones = ["0653330002"], Appointments = [CustomerCardVisit.On(new DateOnly(2026, 9, 1), "Facial")] };
+
+        using var response = await desk.SendNewClient(card);
+
+        var client = (await new ClientCards(_factory).AllIdsForPhone("0653330002")).Single();
+        var stored = (await _stored.ForCustomer(client)).Single();
+        new VisitEmail(response.StatusCode, stored.Email).ShouldEqual(new VisitEmail(HttpStatusCode.Created, null));
+    }
+
+    [Test]
     public async Task SeedFourStatusesWithFixedIds()
     {
         var statuses = await _factory.QueryDatabase(async context => await context.Set<AppointmentStatusDto>()

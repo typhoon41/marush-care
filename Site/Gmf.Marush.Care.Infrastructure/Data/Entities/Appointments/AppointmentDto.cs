@@ -78,7 +78,7 @@ public record AppointmentDto : EntityDto
         {
             Language = "sr",
             Phone = entity.Phones.First().PhoneNumber ?? string.Empty,
-            Email = entity.Emails.FirstOrDefault()?.Email ?? string.Empty,
+            Email = entity.Emails.FirstOrDefault()?.Email,
             Description = appointment.Description,
             Customer = entity,
             Status = status,

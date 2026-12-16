@@ -1,4 +1,4 @@
-using Gmf.Marush.Care.Domain.Contracts.Repositories;
+﻿using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities;
@@ -146,6 +146,15 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
         }
 
         var emailsToRemove = entity.Emails.Where(e => !incomingEmails.Contains(e.Email)).ToList();
+        var remainingEmail = entity.Emails.FirstOrDefault(e => incomingEmails.Contains(e.Email));
+        var emailsRemoved = emailsToRemove.Select(e => e.Email).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        // A visit keeps a remaining email, or none once the client has no email left.
+        foreach (var appointment in entity.Appointments.Where(a => a.Email is not null && emailsRemoved.Contains(a.Email)))
+        {
+            appointment.Email = remainingEmail?.Email;
+            appointment.CustomerEmail = remainingEmail;
+        }
 
         foreach (var remove in emailsToRemove)
         {
