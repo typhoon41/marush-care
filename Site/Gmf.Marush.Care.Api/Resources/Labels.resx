@@ -171,6 +171,9 @@
   <data name="Location" xml:space="preserve">
     <value>Lokacija:</value>
   </data>
+  <data name="SalonAddress" xml:space="preserve">
+    <value>Višegradska 25/7, 11000 Beograd</value>
+  </data>
   <data name="AppointmentTime" xml:space="preserve">
     <value>Vreme:</value>
   </data>

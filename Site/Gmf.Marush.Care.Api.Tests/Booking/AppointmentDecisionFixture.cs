@@ -64,6 +64,17 @@ public sealed class AppointmentDecisionFixture
         outcome.ShouldEqual(new DecisionOutcome(HttpStatusCode.NoContent, AppointmentStatus.Approved.Value, [EmailSubject.SerbianApproval], true));
     }
 
+    /// <summary>The address names Belgrade and links to the salon, so no mail app maps it to another Višegradska.</summary>
+    [TestCaseSource(typeof(ApprovalAddressSource), nameof(ApprovalAddressSource.Cases))]
+    public async Task LinkApprovalToSalonInBelgrade(ApprovalAddressData approval)
+    {
+        var (booking, links) = await RequestAppointment(approval.Language);
+
+        var outcome = await Decide(links.AcceptToken, links, booking, SalonAddress.LinkedAs(approval.ExpectedAddress));
+
+        outcome.ShouldEqual(new DecisionOutcome(HttpStatusCode.NoContent, AppointmentStatus.Approved.Value, [approval.ExpectedSubject], true));
+    }
+
     /// <summary>The start comes from the stored appointment, formatted in the client's language.</summary>
     [Test]
     public async Task RejectInStoredLanguageWithStoredStart()

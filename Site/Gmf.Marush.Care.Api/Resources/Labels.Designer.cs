@@ -176,6 +176,15 @@ namespace Gmf.Marush.Care.Api.Resources {
                 return ResourceManager.GetString("Location", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Višegradska 25/7, 11000 Beograd.
+        /// </summary>
+        internal static string SalonAddress {
+            get {
+                return ResourceManager.GetString("SalonAddress", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to u terminu:.
