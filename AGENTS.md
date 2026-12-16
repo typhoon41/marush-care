@@ -69,6 +69,8 @@ Key controllers: `AppointmentController`, `CalendarController`, `CustomerControl
 
 DI uses **Autofac**; JWT auth and Swagger are configured in `Site/Gmf.Marush.Care.Api/Program.cs`.
 
+Behavior that looks wrong but is the owner's decision (unchecked booking prices, no roles, hard deletes, the captcha verdict) is listed in `DECISIONS.md`. Don't "fix" it without a new decision.
+
 ### Global Build Settings
 
 - `Directory.Build.props`: `Nullable=enable`, `TreatWarningsAsErrors=true`, targets .NET 10.0.

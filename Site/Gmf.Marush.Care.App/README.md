@@ -10,5 +10,7 @@ Install the packages once with `npm ci`.
 | `npm run start-en` / `npm run start-ru` | Dev server, English / Russian locale |
 | `npm run build` | Production build into `dist/` |
 | `npm run test` | Unit tests |
+| `npm run test:ssr` | SSR snapshot check of the built app against `tests/ssr/baseline.json`, and of the CSP's inline-script hashes in the API's `web.config` |
+| `npm run test:ssr:record` | Re-record the SSR baseline after an intended change |
 | `npm run lint` | ESLint + Stylelint with auto-fix |
 | `npm run translate` | Extract i18n strings and sort the locale files |
