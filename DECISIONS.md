@@ -18,10 +18,12 @@ decision, never as a drive-by fix. The tests pin most of them.
   date. A date holds one note per type, and a later save replaces it.
 - **Deleting a calendar entry hard-deletes its appointment,** online requests included, without emailing the client
   and without keeping a cancelled status.
-- **Saving the client card rewrites the client's history:** the listed visits become Performed, and every other
-  appointment of that client is deleted, whatever its status.
-- **Events are best effort.** Reschedule emails and login audits go out after the commit on a background worker; an
-  event lost to a restart is an accepted risk (no outbox).
+- **Saving the client card rewrites the client's history:** every appointment of that client on a date the card no
+  longer lists is deleted, whatever its status. A listed visit keeps its status and takes the card's description; a
+  newly added one is created as Performed.
+- **Events are best effort.** Reschedule emails and successful-login audits go out after the commit on a background
+  worker (a failed login, which commits nothing, publishes its audit itself); an event lost to a restart is an accepted
+  risk (no outbox).
 
 ## Security
 
@@ -36,7 +38,8 @@ decision, never as a drive-by fix. The tests pin most of them.
 
 ## Operations
 
-- **Deploying or rotating the JWT key invalidates pending decision links,** since they are signed with a key derived
-  from it. Deploy when no online request waits for the owner's answer.
+- **Changing the JWT key invalidates pending decision links,** since they are signed with a key derived from it.
+  Rotate it when no online request waits for the owner's answer; a deploy that keeps the key leaves the links working.
 - **The CSP allows inline scripts only by hash** (`Site/Gmf.Marush.Care.Api/web.config`). After an Angular update,
-  `npm run test:ssr` fails and names the hashes to put there. A Google Tag Manager Custom HTML tag would be blocked.
+  `npm run test:ssr` fails and names the hashes to put there. Inline JavaScript in a Google Tag Manager Custom HTML
+  tag or custom JavaScript variable would be blocked.
