@@ -15,7 +15,7 @@ export class ContactPageMetadata extends PageMetadata {
             latitude: '44.8007025',
             longitude: '20.4560413'
         };
-        salonEntity['hasMap'] = 'https://www.google.com/maps/place/44.800722,20.455944';
+        salonEntity['hasMap'] = 'https://maps.google.com/?cid=18145597645445495949';
         salonEntity['containedInPlace'] = {
             '@type': 'Place',
             name: 'Belgrade',
