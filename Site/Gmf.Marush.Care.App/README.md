@@ -1,6 +1,6 @@
 # Marush frontend
 
-Angular 20 app (zoneless, SSR). Locally it runs as the `marush-care-app` resource of the Aspire host at http://localhost:4200, and talks to the API at https://localhost:7251. See the [root README](../../README.md) for running everything together.
+Angular 22 app (zoneless, SSR). Locally it runs as the `marush-care-app` resource of the Aspire host at http://localhost:4200, and talks to the API at https://localhost:7251. See the [root README](../../README.md) for running everything together.
 
 Install the packages once with `npm ci`.
 

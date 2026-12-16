@@ -53,7 +53,6 @@ Site/
   Gmf.Marush.Care.Infrastructure/  # EF Core DbContext, repositories, notification service, Autofac modules
   Gmf.Marush.Care.Services/     # Business logic (UserService, appointment and calendar services)
 Deployment/                     # Azure Pipelines CI/CD
-analysis/marush/                # Modernization analysis and the approved Angular 22 uplift plan
 ```
 
 ### Backend Data Flow
