@@ -53,7 +53,6 @@ Site/
   Gmf.Marush.Care.Infrastructure/  # EF Core DbContext, repositories, notification service, Autofac modules
   Gmf.Marush.Care.Services/     # Business logic (UserService, appointment and calendar services)
 Deployment/                     # Azure Pipelines CI/CD
-analysis/marush/                # Modernization analysis and the approved Angular 22 uplift plan
 ```
 
 ### Backend Data Flow
@@ -69,6 +68,8 @@ Email goes out through Exchange Online with OAuth2 (`OAuthEmailModule`, `Microso
 Key controllers: `AppointmentController`, `CalendarController`, `CustomerController`, `UserController`.
 
 DI uses **Autofac**; JWT auth and Swagger are configured in `Site/Gmf.Marush.Care.Api/Program.cs`.
+
+Behavior that looks wrong but is the owner's decision (unchecked booking prices, no roles, hard deletes, the captcha verdict) is listed in `DECISIONS.md`. Don't "fix" it without a new decision.
 
 ### Global Build Settings
 

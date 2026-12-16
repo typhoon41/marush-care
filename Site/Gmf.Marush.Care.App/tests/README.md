@@ -22,7 +22,7 @@ npm run test -- --include=src/app/shared/pipes/money.spec.ts
 
 To add a case, follow the `testing` and `vitest` skills of the toolkit `conventions` plugin:
 - put the spec next to the unit it covers;
-- give the `it` title the behavior, with no rule id (the rule-to-test map lives in `analysis/marush/BASELINE.md`);
+- give the `it` title the behavior, with no rule id;
 - keep each test a short Arrange-Act-Assert with literal inputs and outputs.
 
 Specs share the app's ESLint rules. The only suppression a spec takes is the one-line header for `no-magic-numbers` and `max-lines-per-function`.

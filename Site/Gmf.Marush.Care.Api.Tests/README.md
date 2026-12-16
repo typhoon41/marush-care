@@ -1,8 +1,8 @@
 # Gmf.Marush.Care.Api.Tests
 
-Characterization and contract tests for the backend. They pin what the API does **today**, known quirks included, so later
-modernization phases can prove nothing changed. A test that fails after a change means behavior changed. Either the change is
-a regression, or it is an intended difference that is listed and accepted in `analysis/marush/`. Never edit a test just to make it green.
+Contract tests for the backend. They pin what the API does, known quirks included. A test that fails after a change means
+behavior changed: either the change is a regression, or it is intended and the test changes with it in the same commit.
+Never edit a test just to make it green.
 
 ## Run
 
@@ -60,4 +60,4 @@ Whatever depends on these needs a SQL Server run.
 
 ## Add a case
 
-How a test is shaped, named and kept free of duplication is in the `testing` and `nunit` skills of the toolkit `conventions` plugin and the project skill `marush-testing` (`.claude/skills/`). The rule → test map lives in `analysis/marush/BASELINE.md`.
+How a test is shaped, named and kept free of duplication is in the `testing` and `nunit` skills of the toolkit `conventions` plugin and the project skill `marush-testing` (`.claude/skills/`).
