@@ -1,19 +1,18 @@
 import { Signal, computed, effect, signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder } from '@angular/forms';
 import { IComboBoxItem } from '@shared/components/forms/combobox/item';
 import { Clients } from '../../clients/clients';
 import { EntryForm } from './entry-form';
 import { NewClient } from './new-client';
 import { NewClientForm } from './new-client-form';
-import { SearchForm, buildSearchForm } from './search-form';
+import { SearchForm } from './search-form';
 
 /** The entry's client: one picked from the list or typed exactly, or a new one when the typed name matches nobody. */
 export class ClientSelection {
     private static readonly sameName = (first: string, second: string) =>
         first.trim().toLowerCase() === second.trim().toLowerCase();
 
-    readonly searchForm: SearchForm;
+    readonly searchForm = new SearchForm();
     readonly newClientForm: NewClientForm;
     readonly selectedItem = signal<IComboBoxItem | undefined>(undefined);
     readonly interacted = signal(false);
@@ -26,11 +25,7 @@ export class ClientSelection {
     /** Updated only when the field is left, so the new-client fields don't flicker while a name is typed. */
     private readonly settledName = signal('');
 
-    constructor(
-        formBuilder: NonNullableFormBuilder,
-        private readonly clients: Clients,
-        private readonly entryForm: EntryForm) {
-        this.searchForm = buildSearchForm(formBuilder);
+    constructor(private readonly clients: Clients, private readonly entryForm: EntryForm) {
         this.newClientForm = entryForm.controls.newClient;
         this.queryValue = toSignal(this.searchForm.controls.query.valueChanges, { initialValue: '' });
         this.isNew = computed(() => {

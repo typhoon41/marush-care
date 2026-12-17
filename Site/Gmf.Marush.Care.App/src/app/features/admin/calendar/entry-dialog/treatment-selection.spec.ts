@@ -1,11 +1,9 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
-import { TestBed } from '@angular/core/testing';
-import { NonNullableFormBuilder } from '@angular/forms';
 import { TreatmentSelection } from './treatment-selection';
 
 const retiredTreatment = 'Povučen tretman';
 const selectionOf = (...names: string[]) => {
-    const selection = new TreatmentSelection(TestBed.inject(NonNullableFormBuilder));
+    const selection = new TreatmentSelection();
     names.forEach(name => selection.select({ value: name, label: name }));
     return selection;
 };

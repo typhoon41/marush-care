@@ -1,7 +1,7 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Dialog } from '@shared/components/dialog/dialog';
 import { DialogOperation } from '@shared/components/dialog/dialog-operation';
 import { Autocomplete } from '@shared/components/forms/autocomplete/autocomplete';
@@ -29,7 +29,6 @@ const existingEntryTitle = 'Termin';
 })
 export class CalendarEntryDialog {
     private readonly calendarService = inject(Calendar);
-    private readonly formBuilder = inject(NonNullableFormBuilder);
     private readonly clients = inject(Clients);
 
     readonly saved = output<void>();
@@ -44,7 +43,7 @@ export class CalendarEntryDialog {
     protected readonly isEditing = computed(() => this.editingEntry() !== null);
     protected readonly title = computed(() => this.isEditing() ? existingEntryTitle : newEntryTitle);
     protected readonly operation = new DialogOperation(this.dialog);
-    protected readonly entryForm = new EntryDialogForm(this.formBuilder, this.clients, this.editingEntry);
+    protected readonly entryForm = new EntryDialogForm(this.clients, this.editingEntry);
 
     protected readonly slotUnavailable = computed(() => this.operation.failureStatus() === HttpStatusCode.Conflict);
 

@@ -1,13 +1,12 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers, max-lines-per-function -- Characterization specs pin literal legacy values in one describe per unit. */
 import { signal, type WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { NonNullableFormBuilder } from '@angular/forms';
-import { buildEntryForm } from './entry-form';
+import { EntryForm } from './entry-form';
 import { MoneySynchronization } from './money-synchronization';
 
 const synchronizedWith = (initialTotal: number) => {
     const total = signal(initialTotal);
-    const form = buildEntryForm(TestBed.inject(NonNullableFormBuilder));
+    const form = new EntryForm();
     const synchronization = TestBed.runInInjectionContext(() => new MoneySynchronization(total, form));
     TestBed.tick();
     return { total, money: form.controls.money, synchronization };

@@ -1,10 +1,9 @@
 /* eslint-disable max-lines-per-function -- One describe per unit. */
 import { TestBed } from '@angular/core/testing';
-import { NonNullableFormBuilder } from '@angular/forms';
 import { IComboBoxItem } from '@shared/components/forms/combobox/item';
 import { Clients } from '../../clients/clients';
 import { ClientSelection } from './client-selection';
-import { buildEntryForm } from './entry-form';
+import { EntryForm } from './entry-form';
 
 const existingClient: IComboBoxItem = { value: 'client-id', label: 'Jana Ilić' };
 
@@ -14,9 +13,8 @@ const openedSelection = (clientName?: string) => {
         searchByName: (query: string) => Promise.resolve(
             [existingClient].filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase())))
     };
-    const form = buildEntryForm(TestBed.inject(NonNullableFormBuilder));
-    const selection = TestBed.runInInjectionContext(() => new ClientSelection(
-        TestBed.inject(NonNullableFormBuilder), clients as unknown as Clients, form));
+    const form = new EntryForm();
+    const selection = TestBed.runInInjectionContext(() => new ClientSelection(clients as unknown as Clients, form));
     selection.reset(clientName);
     TestBed.tick();
     return { selection, form };
