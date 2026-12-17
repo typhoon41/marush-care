@@ -3,13 +3,13 @@
 /// <summary>The body the public booking page posts to api/appointment. Each booking gets its own email address.</summary>
 public sealed record OnlineBooking
 {
-    public string Name { get; init; } = "Ana";
+    public string Name { get; init; } = ClientName.Ana.Name;
 
-    public string Surname { get; init; } = "Petrović";
+    public string Surname { get; init; } = ClientName.Ana.Surname;
 
     public string Email { get; init; } = $"client-{Guid.NewGuid():N}@marush.test";
 
-    public string Phone { get; init; } = "0641234567";
+    public string Phone { get; init; } = PhoneNumber.Unique();
 
     public IReadOnlyList<string> Treatments { get; init; } = ["Dermapen"];
 

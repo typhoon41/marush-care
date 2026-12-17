@@ -25,7 +25,7 @@ public sealed class CustomerCardFixture
     public async Task AddPerformedKeepListedDeleteRest()
     {
         using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody { Phones = ["0653334444"] };
+        var card = new CustomerCardBody();
         var calendarVisit = new DateOnly(2031, 6, 10);
         var historyVisit = new DateOnly(2026, 11, 1);
         var client = await ClientWithAVisitAndARequest(desk, card, calendarVisit, BookingWindow.Weekday(10));
@@ -44,7 +44,7 @@ public sealed class CustomerCardFixture
     public async Task ListApprovedAndPerformedVisitsOnly()
     {
         using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody { Phones = ["0655556666"], Appointments = [CustomerCardVisit.On(new DateOnly(2026, 10, 1), "Massage")] };
+        var card = new CustomerCardBody { Appointments = [CustomerCardVisit.On(new DateOnly(2026, 10, 1), "Massage")] };
         var client = await ClientWithAVisitAndARequest(desk, card, new DateOnly(2031, 6, 11), BookingWindow.Weekday(11));
 
         var record = await ClientRecord.Load(desk.Staff, client);
@@ -58,7 +58,7 @@ public sealed class CustomerCardFixture
     public async Task ClearVisitEmailWithLastEmail()
     {
         using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody { Phones = ["0653330001"] };
+        var card = new CustomerCardBody();
         var visit = await desk.ScheduleNewClient(card, new DateOnly(2031, 6, 12), SalonHours.Noon, SalonHours.OneHourAfterNoon);
 
         var status = await desk.Save(card with { Id = visit.ClientId, Emails = [] });
@@ -70,11 +70,11 @@ public sealed class CustomerCardFixture
     public async Task StoreHistoryVisitWithoutEmail()
     {
         using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody { Emails = [], Phones = ["0653330002"], Appointments = [CustomerCardVisit.On(new DateOnly(2026, 9, 1), "Facial")] };
+        var card = new CustomerCardBody { Emails = [], Appointments = [CustomerCardVisit.On(new DateOnly(2026, 9, 1), "Facial")] };
 
         using var response = await desk.SendNewClient(card);
 
-        var client = (await new ClientCards(_factory).AllIdsForPhone("0653330002")).Single();
+        var client = (await new ClientCards(_factory).AllIdsForPhone(card.Phones[0])).Single();
         var stored = (await _stored.ForCustomer(client)).Single();
         new VisitEmail(response.StatusCode, stored.Email).ShouldEqual(new VisitEmail(HttpStatusCode.Created, null));
     }

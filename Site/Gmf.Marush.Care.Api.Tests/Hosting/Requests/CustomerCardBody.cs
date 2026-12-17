@@ -5,13 +5,13 @@ public sealed record CustomerCardBody
 {
     public Guid? Id { get; init; }
 
-    public string Name { get; init; } = "Jana";
+    public string Name { get; init; } = ClientName.Jana.Name;
 
-    public string Surname { get; init; } = "Ilić";
+    public string Surname { get; init; } = ClientName.Jana.Surname;
 
     public IReadOnlyList<string> Emails { get; init; } = [$"card-{Guid.NewGuid():N}@marush.test"];
 
-    public IReadOnlyList<string> Phones { get; init; } = ["0651234567"];
+    public IReadOnlyList<string> Phones { get; init; } = [PhoneNumber.Unique()];
 
     public IReadOnlyList<CustomerCardVisit> Appointments { get; init; } = [];
 

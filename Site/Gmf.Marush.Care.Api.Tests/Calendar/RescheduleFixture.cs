@@ -45,9 +45,10 @@ public sealed class RescheduleFixture
     {
         using var desk = await SalonDesk.SignIn(_factory);
         var day = new DateOnly(2031, 8, 7);
-        var entry = CalendarEntryBody.ForNewClient(new NewClientBody("Lana", "Kostić", "0653330003"), day, SalonHours.Eleven, SalonHours.Noon);
+        var newClient = NewClientBody.For(ClientName.Lana);
+        var entry = CalendarEntryBody.ForNewClient(newClient, day, SalonHours.Eleven, SalonHours.Noon);
         await desk.Schedule(entry);
-        var client = (await new ClientCards(_factory).AllIdsForPhone("0653330003")).Single();
+        var client = (await new ClientCards(_factory).AllIdsForPhone(newClient.Phone)).Single();
         var stored = await new StoredAppointments(_factory).SingleEntryForCustomer(client);
         var eventsBefore = _factory.PublishedEvents.Count<AppointmentRescheduled>();
 
