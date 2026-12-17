@@ -69,6 +69,18 @@ describe('ClientSelection', () => {
         expect(shownNewClient(selection)).toEqual({ shown: false, enabled: false, name: '', surname: '' });
     });
 
+    it('picks an existing client again when a picked client is retyped before the field is left', async() => {
+        const { selection, form } = openedSelection();
+        selection.searchForm.controls.query.setValue(existingClient.label);
+        selection.select(existingClient);
+        TestBed.tick();
+
+        await leaveFieldWith(selection, ' jana ilić ');
+
+        expect({ ...shownNewClient(selection), customerId: form.controls.customerId.value })
+            .toEqual({ shown: false, enabled: false, name: '', surname: '', customerId: existingClient.value });
+    });
+
     it('keeps the client an edited entry or an online request opened with', async() => {
         const { selection } = openedSelection('Petra Novak');
 

@@ -32,14 +32,7 @@ export class ClientSelection {
             const settled = this.settledName();
             return !!settled && !this.selectedItem() && !ClientSelection.sameName(settled, this.openedName());
         });
-        effect(() => {
-            const query = this.queryValue();
-            const selected = this.selectedItem();
-            if (selected && query !== selected.label) {
-                this.selectedItem.set(undefined);
-                this.entryForm.patchValue({ customerId: '' });
-            }
-        });
+        effect(() => this.dropStalePick(this.queryValue()));
         effect(() => {
             const typedName = this.isNew() ? this.settledName() : undefined;
             untracked(() => this.showNewClient(typedName));
@@ -56,6 +49,7 @@ export class ClientSelection {
     // The suggestions may not have loaded when the field is left, so an exact name is looked up here as well.
     readonly dismissed = async() => {
         this.interacted.set(true);
+        this.dropStalePick(this.searchForm.controls.query.value);
         const typed = this.searchForm.controls.query.value.trim();
         if (typed && !this.selectedItem() && !ClientSelection.sameName(typed, this.openedName())) {
             const match = (await this.clients.searchByName(typed)).find(item => ClientSelection.sameName(item.label, typed));
@@ -74,6 +68,15 @@ export class ClientSelection {
         this.interacted.set(false);
         this.openedName.set(clientName ?? '');
         this.settledName.set(clientName ?? '');
+    };
+
+    // Also called when the field is left: the effect runs on the next change detection, which may come after blur.
+    private readonly dropStalePick = (query: string | undefined) => {
+        const selected = this.selectedItem();
+        if (selected && query !== selected.label) {
+            this.selectedItem.set(undefined);
+            this.entryForm.patchValue({ customerId: '' });
+        }
     };
 
     // The typed name refills the first name and surname; a phone already entered is kept.
