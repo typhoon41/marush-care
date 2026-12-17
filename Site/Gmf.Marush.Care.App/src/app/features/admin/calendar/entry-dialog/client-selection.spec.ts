@@ -7,11 +7,16 @@ import { EntryForm } from './entry-form';
 
 const existingClient: IComboBoxItem = { value: 'client-id', label: 'Jana Ilić' };
 
+/** A full search page of other clients containing the name, so the exact client is found only beyond it. */
+const firstSearchPage: IComboBoxItem[] = Array.from({ length: Clients.searchPageSize },
+    (_, index) => ({ value: `other-${index}`, label: `Jana Ilić-${index}` }));
+
 const openedSelection = (clientName?: string) => {
     // The database collation is case-insensitive, so the stub matches the same way.
     const clients = {
-        searchByName: (query: string) => Promise.resolve(
-            [existingClient].filter(item => item.label.toLowerCase().includes(query.trim().toLowerCase())))
+        searchByName: () => Promise.resolve(firstSearchPage),
+        findByFullName: (fullName: string) => Promise.resolve(
+            [existingClient].filter(item => item.label.toLowerCase() === fullName.toLowerCase()))
     };
     const form = new EntryForm();
     const selection = TestBed.runInInjectionContext(() => new ClientSelection(clients as unknown as Clients, form));

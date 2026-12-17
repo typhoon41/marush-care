@@ -14,6 +14,7 @@ export class Clients {
     private readonly http = inject(HttpClient);
     static readonly customerEndpoint = `${environment.apiUrl}customer`;
     static readonly searchPageSize = 8;
+    private static readonly toItem = (client: Record<string, string>): IComboBoxItem => ({ value: client['id'], label: client['fullName'] });
     readonly data = signal<PaginatedRequest>(new PaginatedRequest('fullName'));
 
     readonly getById = (id: Signal<string | undefined>) => httpResource<Client>(() => id() ?
@@ -39,7 +40,14 @@ export class Clients {
         request.pageSize.set(Clients.searchPageSize);
         const response = await lastValueFrom(this.http.post<PaginatedResponse>(`${Clients.customerEndpoint}/get-all`,
             request.toJson(), { headers: this.headers() }));
-        return response.items.map(client => ({ value: client['id'], label: client['fullName'] }));
+        return response.items.map(Clients.toItem);
+    };
+
+    /** Clients named exactly so, however many others contain the name: a search page could leave them out. */
+    readonly findByFullName = async(fullName: string): Promise<IComboBoxItem[]> => {
+        const clients = await lastValueFrom(this.http.post<Record<string, string>[]>(`${Clients.customerEndpoint}/find-by-name`,
+            { fullName }, { headers: this.headers() }));
+        return clients.map(Clients.toItem);
     };
 
     readonly storeChanges = async(data: Client, id: string | undefined, captchaToken: string, captchaAction: string) => {

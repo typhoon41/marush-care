@@ -46,13 +46,13 @@ export class ClientSelection {
         this.entryForm.patchValue({ customerId: item.value });
     };
 
-    // The suggestions may not have loaded when the field is left, so an exact name is looked up here as well.
+    // The suggestions may not have loaded when the field is left, and hold one page only, so the exact name is looked up.
     readonly dismissed = async() => {
         this.interacted.set(true);
         this.dropStalePick(this.searchForm.controls.query.value);
         const typed = this.searchForm.controls.query.value.trim();
         if (typed && !this.selectedItem() && !ClientSelection.sameName(typed, this.openedName())) {
-            const match = (await this.clients.searchByName(typed)).find(item => ClientSelection.sameName(item.label, typed));
+            const [match] = await this.clients.findByFullName(typed.split(/\s+/u).join(' '));
             if (match) {
                 this.searchForm.controls.query.setValue(match.label);
                 this.select(match);

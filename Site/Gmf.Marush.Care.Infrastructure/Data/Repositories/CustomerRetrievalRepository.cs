@@ -45,6 +45,18 @@ public class CustomerRetrievalRepository(DbContext context) : ICustomerRetrieval
         return (paginatedResult.Select(dto => dto.MapToCustomer()), entities.Count());
     }
 
+    // SQL Server's collation makes the comparison ignore case, as the client search does.
+    public async Task<IReadOnlyList<Customer>> FindByFullName(string fullName)
+    {
+        var matches = await _customers
+            .Include(customer => customer.Phones)
+            .Include(customer => customer.Emails)
+            .Where(customer => customer.Name + " " + customer.Surname == fullName)
+            .OrderBy(customer => customer.Name).ThenBy(customer => customer.Surname)
+            .ToListAsync();
+        return [.. matches.Select(match => match.MapToCustomer())];
+    }
+
     public async Task<CustomerDetails?> GetById(Guid id)
     {
         var customerFound = await _customers

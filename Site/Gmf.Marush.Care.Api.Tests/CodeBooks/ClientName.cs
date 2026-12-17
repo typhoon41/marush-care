@@ -5,6 +5,9 @@ public static class ClientName
 {
     public static PersonName Jana => new("Jana", "Ilić");
 
+    /// <summary>A client whose full name contains <see cref="Jana"/>'s, so a search finds both and an exact lookup only one.</summary>
+    public static PersonName Janaina => new("Janaina", "Ilić");
+
     public static PersonName Ana => new("Ana", "Petrović");
 
     /// <summary>The same client as <see cref="Ana"/>, giving a pet name on a later booking.</summary>
