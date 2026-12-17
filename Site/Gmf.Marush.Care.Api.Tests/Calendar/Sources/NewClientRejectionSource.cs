@@ -1,14 +1,16 @@
-namespace Gmf.Marush.Care.Api.Tests.Calendar.Sources;
+﻿namespace Gmf.Marush.Care.Api.Tests.Calendar.Sources;
 
 public static class NewClientRejectionSource
 {
-    private const string PhoneMessage = "Telefon mora biti u formatu 06XXXXXXXX ili +XXXXXXXXXXXX.";
-
     public static IEnumerable<TestCaseData> Cases =>
     [
-        new(new NewClientRejectionData("landline phone", new("Mila", "Lukić", "0111234567"), WithChosenClient: false, Field: "newClient.phone", Messages: [PhoneMessage])),
-        new(new NewClientRejectionData("blank phone", new("Mila", "Lukić", ""), WithChosenClient: false, Field: "newClient.phone", Messages: ["Telefon je obavezan.", PhoneMessage])),
-        new(new NewClientRejectionData("blank surname", new("Mila", " ", "0651234567"), WithChosenClient: false, Field: "newClient.surname", Messages: ["Prezime je obavezno."])),
-        new(new NewClientRejectionData("chosen client too", new("Mila", "Lukić", "0651234567"), WithChosenClient: true, Field: "newClient", Messages: ["Izaberite postojećeg klijenta ili unesite novog, ne oba."]))
+        new(new NewClientRejectionData("landline phone", NewClientBody.For(ClientName.Mila) with { Phone = PhoneNumber.Landline }, WithChosenClient: false,
+            Field: "newClient.phone", Messages: [ValidationMessage.Phone])),
+        new(new NewClientRejectionData("blank phone", NewClientBody.For(ClientName.Mila) with { Phone = string.Empty }, WithChosenClient: false,
+            Field: "newClient.phone", Messages: [ValidationMessage.Required, ValidationMessage.Phone])),
+        new(new NewClientRejectionData("blank surname", NewClientBody.For(ClientName.Mila) with { Surname = " " }, WithChosenClient: false,
+            Field: "newClient.surname", Messages: [ValidationMessage.Required])),
+        new(new NewClientRejectionData("chosen client too", NewClientBody.For(ClientName.Mila), WithChosenClient: true,
+            Field: "newClient", Messages: ["Izaberite postojećeg klijenta ili unesite novog, ne oba."]))
     ];
 }
