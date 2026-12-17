@@ -7,6 +7,9 @@ import { EntryForm } from './entry-form';
 
 const existingClient: IComboBoxItem = { value: 'client-id', label: 'Jana Ilić' };
 
+/** Stored names are kept as typed on the client card, inner spaces included. */
+const spacedClient: IComboBoxItem = { value: 'spaced-id', label: 'Petra  Novak' };
+
 /** A full search page of other clients containing the name, so the exact client is found only beyond it. */
 const firstSearchPage: IComboBoxItem[] = Array.from({ length: Clients.searchPageSize },
     (_, index) => ({ value: `other-${index}`, label: `Jana Ilić-${index}` }));
@@ -16,7 +19,7 @@ const openedSelection = (clientName?: string) => {
     const clients = {
         searchByName: () => Promise.resolve(firstSearchPage),
         findByFullName: (fullName: string) => Promise.resolve(
-            [existingClient].filter(item => item.label.toLowerCase() === fullName.toLowerCase()))
+            [existingClient, spacedClient].filter(item => item.label.toLowerCase() === fullName.toLowerCase()))
     };
     const form = new EntryForm();
     const selection = TestBed.runInInjectionContext(() => new ClientSelection(clients as unknown as Clients, form));
@@ -61,6 +64,15 @@ describe('ClientSelection', () => {
 
         expect({ ...shownNewClient(selection), customerId: form.controls.customerId.value })
             .toEqual({ shown: false, enabled: false, name: '', surname: '', customerId: existingClient.value });
+    });
+
+    it('picks a client stored with a double space when typed the same way', async() => {
+        const { selection, form } = openedSelection();
+
+        await leaveFieldWith(selection, ` ${spacedClient.label} `);
+
+        expect({ shown: selection.isNew(), customerId: form.controls.customerId.value })
+            .toEqual({ shown: false, customerId: spacedClient.value });
     });
 
     it('hides the new client again once an existing client is picked from the list', async() => {

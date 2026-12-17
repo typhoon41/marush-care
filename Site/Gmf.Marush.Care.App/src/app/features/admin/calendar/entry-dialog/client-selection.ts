@@ -52,7 +52,7 @@ export class ClientSelection {
         this.dropStalePick(this.searchForm.controls.query.value);
         const typed = this.searchForm.controls.query.value.trim();
         if (typed && !this.selectedItem() && !ClientSelection.sameName(typed, this.openedName())) {
-            const [match] = await this.clients.findByFullName(typed.split(/\s+/u).join(' '));
+            const [match] = await this.clients.findByFullName(typed);
             if (match) {
                 this.searchForm.controls.query.setValue(match.label);
                 this.select(match);
