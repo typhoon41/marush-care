@@ -1,8 +1,8 @@
 import { FormControl } from '@angular/forms';
-import { phonePattern } from './request';
+import { PhoneNumber } from '@shared/models/phone-number';
 import { PhoneSource } from './sources/phone.source';
 
-const accepts = (phone: string) => new FormControl(phone, phonePattern).valid;
+const accepts = (phone: string) => new FormControl(phone, PhoneNumber.pattern).valid;
 
 describe('Booking phone pattern', () => {
     it.each(PhoneSource.accepted)('accepts $phone: $reason', ({ phone }) => {

@@ -17,6 +17,6 @@
                       [form]="selection().newClientForm" [validation]="['required', 'maxlength']" />
     </div>
     <marush-input name="phone" placeholder="Telefon" customValidation="pattern"
-                  customValidationMessage="Telefon mora biti u formatu 06XXXXXXXX ili +XXXXXXXXXXXX"
+                  [customValidationMessage]="phoneValidationMessage"
                   [form]="selection().newClientForm" [validation]="['required', 'pattern']" />
 }

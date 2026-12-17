@@ -13,7 +13,7 @@
         {
         <div class="row column-12">
             <marush-input class="grow-nested-block" placeholder="Telefon" customValidation="pattern"
-                customValidationMessage="Telefon mora biti u formatu 06XXXXXXXX ili +XXXXXXXXXXXX" [form]="clientForm"
+                [customValidationMessage]="phoneValidationMessage" [form]="clientForm"
                 [control]="phone" [validation]="['required', 'pattern']" />
             @if($count > 1)
             {
