@@ -15,7 +15,7 @@ public class Service(IAppointmentRepository appointmentRepository, ICustomerRetr
 
         if (existingCustomer != null)
         {
-            var customerFound = new ExistingCustomer(existingCustomer, customer.Email, customer.Phone);
+            var customerFound = new ExistingCustomer(existingCustomer, customer);
             return await _appointmentRepository.ScheduleExisting(customerFound, appointment, treatments);
         }
 
