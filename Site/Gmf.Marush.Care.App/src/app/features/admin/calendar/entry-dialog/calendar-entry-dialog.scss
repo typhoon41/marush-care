@@ -1,5 +1,6 @@
 @use 'variables';
 @use '../calendar-variables' as calendar;
+@use './entry-form-layout' as layout;
 
 $form-width: 480px;
 $form-vertical-padding: 20px;
@@ -8,16 +9,14 @@ $warning-padding: 8px 12px;
 $warning-font-size: 14px;
 
 .entry-form {
-	display: flex;
-	flex-direction: column;
-	gap: variables.$field-spacing;
+	@include layout.field-column();
 	max-width: $form-width;
 	margin: 0 auto;
 	padding: $form-vertical-padding 0;
+}
 
-	> .invalid-field-message {
-		margin-top: variables.$validation-spacing - variables.$field-spacing;
-	}
+.entry-client {
+	@include layout.field-column();
 }
 
 .form-row {
@@ -28,12 +27,7 @@ $warning-font-size: 14px;
 }
 
 .time-row {
-	flex-direction: row;
-	gap: variables.$field-spacing;
-
-	.time-field {
-		flex: 1;
-	}
+	@include layout.paired-row('time-field');
 }
 
 .reschedule-warning {

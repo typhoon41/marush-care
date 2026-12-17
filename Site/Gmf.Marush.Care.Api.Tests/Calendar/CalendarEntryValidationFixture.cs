@@ -73,6 +73,20 @@ public sealed class CalendarEntryValidationFixture
         answer.ShouldEqual(ValidationAnswer.Rejected(time.Messages));
     }
 
+    [TestCaseSource(typeof(NewClientRejectionSource), nameof(NewClientRejectionSource.Cases))]
+    public async Task RejectIncompleteNewClient(NewClientRejectionData rejection)
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var entry = CalendarEntryBody.ForNewClient(rejection.Client, new DateOnly(2031, 3, 7), SalonHours.Noon, SalonHours.OneHourAfterNoon) with
+        {
+            CustomerId = rejection.WithChosenClient ? await desk.NewClient() : null
+        };
+
+        var answer = await desk.Validate(entry, rejection.Field);
+
+        answer.ShouldEqual(ValidationAnswer.Rejected(rejection.Messages));
+    }
+
     private static async Task<CalendarEntryBody> AtNoon(SalonDesk desk, DateOnly day) =>
         CalendarEntryBody.ForCustomer(await desk.NewClient(), day, SalonHours.Noon, SalonHours.OneHourAfterNoon);
 

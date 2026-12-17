@@ -10,4 +10,5 @@ export class CalendarEntry {
     clientName: string = '';
     treatmentTitles: string[] = [];
     bookedOnline = false;
+    clientHasEmail = false;
 }

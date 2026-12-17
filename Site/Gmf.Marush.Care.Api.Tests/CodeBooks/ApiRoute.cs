@@ -10,6 +10,7 @@ public static class ApiRoute
     public const string CalendarNote = "api/calendar/note";
     public const string Customer = "api/customer";
     public const string AllCustomers = "api/customer/get-all";
+    public const string CustomersByName = "api/customer/find-by-name";
     public const string Login = "api/user/login";
     public const string CreateUser = "api/user/create";
     public const string Decision = "api/appointment/decision";

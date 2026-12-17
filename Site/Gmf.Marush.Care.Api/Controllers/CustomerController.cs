@@ -34,13 +34,20 @@ public class CustomerController(ICustomerModificationRepository customerModifica
     public async Task<ActionResult<PaginatedResponse<CustomerListItemDto>>> GetAll(CustomerFilteredPagination data)
     {
         var customers = await customerRetievalRepository.GetAll(data.Filter, data);
-        var items = customers.Results.Select(customer => new CustomerListItemDto { Id = customer.Id, ContactNumber = customer.Phone, FullName = customer.FullName });
         return Ok(new PaginatedResponse<CustomerListItemDto>(data.PageSize)
         {
-            Items = items,
+            Items = customers.Results.Select(CustomerListItemDto.From),
             TotalCount = customers.TotalCount
         });
     }
+
+    /// <summary>The clients whose full name is exactly the one given, so a typed name is never missed beyond a search page.</summary>
+    [HttpPost("find-by-name")]
+    [ProducesResponseType(typeof(IEnumerable<CustomerListItemDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<IEnumerable<CustomerListItemDto>>> FindByName(ClientNameLookup lookup) =>
+        Ok((await customerRetievalRepository.FindByFullName(lookup.FullName)).Select(CustomerListItemDto.From));
 
     [HttpPost]
     [ServiceFilter(typeof(ValidateCaptchaAttribute))]

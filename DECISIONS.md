@@ -10,8 +10,9 @@ decision, never as a drive-by fix. The tests pin most of them.
   sum). The owner confirms every online request before it counts.
 - **Home-page promotions are display-only.** Their prices and end date are hardcoded and updated by hand; they never
   change a booking total.
-- **A returning client is matched only by email and phone together.** Anything else creates a new client, and on a
-  match the stored name wins over the submitted one.
+- **A returning client is matched by email and phone together,** or by phone alone when the stored client has no email
+  (one created from the calendar entry dialog), who then keeps the email booked with. Anything else creates a new
+  client, and on a match the stored name wins over the submitted one.
 - **Back-to-back entries are allowed; overlapping ones are not** (409). The overlap check applies to entries staff
   save in the calendar, not to online requests.
 - **A non-working day blocks admin entries, not online booking.** Online requests stay open on a `NonWorkingDay` note

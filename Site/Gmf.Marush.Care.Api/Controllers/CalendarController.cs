@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Gmf.Marush.Care.Api.Models.Calendar;
 using Gmf.Marush.Care.Domain.Contracts.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -9,7 +10,7 @@ namespace Gmf.Marush.Care.Api.Controllers;
 [Produces("application/json")]
 [Consumes("application/json")]
 [Authorize]
-public class CalendarController(ICalendarService calendarService) : ControllerBase
+public class CalendarController(ICalendarService calendarService, IUserService userService) : ControllerBase
 {
     [HttpGet("week")]
     [ProducesResponseType(typeof(CalendarWeekDto), StatusCodes.Status200OK)]
@@ -25,7 +26,8 @@ public class CalendarController(ICalendarService calendarService) : ControllerBa
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateEntry(NewCalendarEntryDto request) =>
-        await calendarService.CreateEntry(request.ToDomain(Guid.NewGuid())) ? Created() : NotFound();
+        await calendarService.CreateEntry(request.ToDomain(Guid.NewGuid()), request.NewClient?.ToDomain(), UserId())
+            ? Created() : NotFound();
 
     [HttpPut("entry/{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -34,7 +36,8 @@ public class CalendarController(ICalendarService calendarService) : ControllerBa
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateEntry(Guid id, NewCalendarEntryDto request) =>
-        await calendarService.UpdateEntry(id, request.ToDomain(id)) ? NoContent() : NotFound();
+        await calendarService.UpdateEntry(id, request.ToDomain(id), request.NewClient?.ToDomain(), UserId())
+            ? NoContent() : NotFound();
 
     [HttpDelete("entry/{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -59,4 +62,7 @@ public class CalendarController(ICalendarService calendarService) : ControllerBa
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteNote(Guid id) =>
         await calendarService.DeleteNote(id) ? NoContent() : NotFound();
+
+    private Guid UserId() => userService.GetUserIdFrom(
+        HttpContext.User.Identity as ClaimsIdentity ?? throw new InvalidOperationException("Identity is missing"));
 }

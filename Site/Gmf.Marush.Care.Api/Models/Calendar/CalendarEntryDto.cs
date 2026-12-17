@@ -11,9 +11,10 @@ public record CalendarEntryDto(
     decimal? Money,
     IEnumerable<string> Treatments,
     string ClientName,
-    bool BookedOnline)
+    bool BookedOnline,
+    bool ClientHasEmail)
 {
     public static CalendarEntryDto MapFrom(CalendarEntry entry) => new(entry.Id, entry.AppointmentId!.Value,
         entry.Date, entry.StartTime, entry.EndTime, entry.Notes, entry.Money, entry.Treatments, entry.ClientName,
-        entry.BookedOnline);
+        entry.BookedOnline, entry.ClientHasEmail);
 }

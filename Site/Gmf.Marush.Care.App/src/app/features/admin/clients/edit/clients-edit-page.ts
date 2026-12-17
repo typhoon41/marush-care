@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { DatePicker } from '@shared/components/forms/date-picker/date-picker';
 import { FieldGroup } from '@shared/components/forms/group/field-group';
 import { Input } from '@shared/components/forms/input/input';
+import { PhoneNumber } from '@shared/models/phone-number';
 import { Captcha } from '@shared/services/captcha';
 import { Clients } from '../clients';
 import { Appointment } from './appointment';
@@ -33,6 +34,7 @@ export class ClientsEditPage {
     // eslint-disable-next-line @typescript-eslint/no-magic-numbers
     protected readonly averageClientAge = new Date(2000, 0, 1);
     protected readonly today = new Date();
+    protected readonly phoneValidationMessage = PhoneNumber.validationMessage;
 
     private readonly clientFetch = this.clients.getById(this.id);
 
@@ -81,9 +83,7 @@ export class ClientsEditPage {
         }
     };
 
-    protected readonly goBack = async() => {
-        await this.router.navigate(['/admin/klijenti']);
-    };
+    protected readonly goBack = (): Promise<boolean> => this.router.navigate(['/admin/klijenti']);
 
     protected get appointments(): FormArray<FormGroup> {
         return this.form()?.get('appointments') as FormArray<FormGroup>;

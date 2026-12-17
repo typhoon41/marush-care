@@ -26,15 +26,22 @@ public static class ValidatorExtensions
                 .WithMessage(Labels.ValidationLength);
     }
 
+    public static IRuleBuilderOptions<T, string> MustBePhoneNumber<T>(this IRuleBuilder<T, string> rule) =>
+        rule.NotEmpty()
+            .WithMessage(Labels.ValidationRequired)
+            .MaximumLength(PhonesConfiguration.PhoneLength)
+            .WithMessage(Labels.ValidationLength)
+            .Matches(Customer.PhoneRegex)
+            .WithMessage(Labels.ValidationPhone);
+
     public static void SetupCustomerRules<T>(this AbstractValidator<T> validator) where T : NewCustomerDto
     {
         _ = validator.SetupValidationFor(request => request.Name);
         _ = validator.SetupValidationFor(request => request.Surname);
 
+        // A client created on the calendar gives only a phone, so emails may be empty.
         _ = validator.RuleFor(request => request.Emails)
             .NotNull()
-            .WithMessage(Labels.ValidationRequired)
-            .Must(emails => emails.Any())
             .WithMessage(Labels.ValidationRequired);
 
         _ = validator.RuleForEach(request => request.Emails)
@@ -51,16 +58,12 @@ public static class ValidatorExtensions
             .Must(phones => phones.Any())
             .WithMessage(Labels.ValidationRequired);
 
-        _ = validator.RuleForEach(request => request.Phones)
-            .NotEmpty()
-            .WithMessage(Labels.ValidationRequired)
-            .Matches(Customer.PhoneRegex)
-            .WithMessage(Labels.ValidationPhone);
+        _ = validator.RuleForEach(request => request.Phones).MustBePhoneNumber();
 
         _ = validator.RuleForEach(request => request.Appointments)
             .NotNull()
             .WithMessage(Labels.ValidationRequired)
-            .ChildRules(appointment => appointment.RuleFor(a => a.Description)
+            .ChildRules(appointment => appointment.RuleFor(visit => visit.Description)
                     .NotEmpty()
                     .WithMessage(Labels.ValidationRequired));
 

@@ -4,6 +4,7 @@ import { ComboBox } from '@shared/components/forms/combobox/combobox';
 import { IComboBoxItem } from '@shared/components/forms/combobox/item';
 import { DatePicker } from '@shared/components/forms/date-picker/date-picker';
 import { Input } from '@shared/components/forms/input/input';
+import { PhoneNumber } from '@shared/models/phone-number';
 
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,7 +20,7 @@ export class CustomerDetails {
     protected readonly surnamePlaceholder = $localize`:@@appointment.customer.surname:Prezime`;
     protected readonly phonePlaceholder = $localize`:@@appointment.customer.phone:Telefon`;
     protected readonly emailPlaceholder = $localize`:@@email:Email`;
-    protected readonly phoneValidationMessage = $localize`:@@validation.phone.pattern:Telefon mora biti u formatu 06XXXXXXXX ili +XXXXXXXXXXXX`;
+    protected readonly phoneValidationMessage = PhoneNumber.validationMessage;
     protected readonly datePlaceholder = $localize`:@@appointment.customer.date:Datum`;
     protected readonly timePlaceholder = $localize`:@@appointment.customer.time:Vreme`;
 

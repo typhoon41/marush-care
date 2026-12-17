@@ -27,6 +27,12 @@ public sealed class ClientCards(MarushApiFactory factory)
             .Select(row => row.CustomerId)
             .ToListAsync(TestContext.CurrentContext.CancellationToken));
 
+    public async Task<IReadOnlyList<Guid>> AllIdsForPhone(string phone) =>
+        await factory.QueryDatabase(async context => await context.Set<CustomerPhoneDto>()
+            .Where(row => row.PhoneNumber == phone)
+            .Select(row => row.CustomerId)
+            .ToListAsync(TestContext.CurrentContext.CancellationToken));
+
     public async Task<CustomerDto?> Stored(Guid id) =>
         await factory.QueryDatabase(async context => await context.Set<CustomerDto>()
             .AsNoTracking()

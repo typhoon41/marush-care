@@ -1,4 +1,4 @@
-<!-- eslint-disable @angular-eslint/template/cyclomatic-complexity -->
+ 
 @if(form(); as clientForm)
 {
 <form class="clients-edit-form row offset-tablet-2 column-tablet-8 offset-desktop-3 column-desktop-6"
@@ -13,7 +13,7 @@
         {
         <div class="row column-12">
             <marush-input class="grow-nested-block" placeholder="Telefon" customValidation="pattern"
-                customValidationMessage="Telefon mora biti u formatu 06XXXXXXXX ili +XXXXXXXXXXXX" [form]="clientForm"
+                [customValidationMessage]="phoneValidationMessage" [form]="clientForm"
                 [control]="phone" [validation]="['required', 'pattern']" />
             @if($count > 1)
             {
@@ -32,13 +32,10 @@
         <div class="row column-12">
             <marush-input class="grow-nested-block" placeholder="Email" [form]="clientForm" [control]="email"
                 [validation]="['required', 'email', 'maxlength']" />
-            @if($count > 1)
-            {
             <button class="main-action delete-action clients-delete-action " type="button"
                 (click)="removeEmail($index)">
                 <img class="icon" alt="Ukloni email" src="/assets/images/actions/trash-can.svg">
             </button>
-            }
         </div>
         }
     </marush-field-group>

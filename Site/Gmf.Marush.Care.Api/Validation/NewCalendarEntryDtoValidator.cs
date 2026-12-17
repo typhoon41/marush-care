@@ -1,9 +1,10 @@
-using FluentValidation;
+﻿using FluentValidation;
 using Gmf.Marush.Care.Api.Models.Calendar;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Configurations.Appointments;
 
 namespace Gmf.Marush.Care.Api.Validation;
+
 public class NewCalendarEntryDtoValidator : AbstractValidator<NewCalendarEntryDto>
 {
     private const int TreatmentNameLength = AppointmentTreatmentConfiguration.NameLength;
@@ -16,12 +17,12 @@ public class NewCalendarEntryDtoValidator : AbstractValidator<NewCalendarEntryDt
 
     public NewCalendarEntryDtoValidator()
     {
-        _ = RuleFor(x => x.Date).NotEmpty();
-        _ = RuleFor(x => x.StartTime)
-            .Must(t => t >= CalendarStart && t < CalendarEnd)
+        _ = RuleFor(entry => entry.Date).NotEmpty();
+        _ = RuleFor(entry => entry.StartTime)
+            .Must(start => start >= CalendarStart && start < CalendarEnd)
             .WithMessage("Vreme početka mora biti između 11:00 i 22:00.");
-        _ = RuleFor(x => x.EndTime)
-            .Must(t => t > CalendarStart && t <= CalendarEnd)
+        _ = RuleFor(entry => entry.EndTime)
+            .Must(end => end > CalendarStart && end <= CalendarEnd)
             .WithMessage("Vreme kraja mora biti između 11:00 i 22:00.")
             .Must((request, end) => end > request.StartTime)
             .WithMessage("Vreme kraja mora biti posle vremena početka.")
@@ -29,18 +30,24 @@ public class NewCalendarEntryDtoValidator : AbstractValidator<NewCalendarEntryDt
             .WithMessage("Trajanje mora biti na 15 minuta.")
             .Must((request, end) => (end - request.StartTime).TotalHours <= MaximumDurationInHours)
             .WithMessage($"Termin ne može trajati duže od {MaximumDurationInHours} sata.");
-        _ = RuleFor(x => x.StartTime)
-            .Must(t => t.Minute % 15 == 0)
+        _ = RuleFor(entry => entry.StartTime)
+            .Must(start => start.Minute % 15 == 0)
             .WithMessage("Vreme početka mora biti na 15 minuta.");
-        _ = RuleFor(x => x.CustomerId).NotEmpty().When(x => !x.AppointmentId.HasValue);
-        _ = RuleFor(x => x.Notes).MaximumLength(NotesLength);
-        _ = RuleFor(x => x.Money)
+        _ = RuleFor(entry => entry.CustomerId).NotEmpty().When(entry => !entry.AppointmentId.HasValue && entry.NewClient is null)
+            .WithMessage("Izaberite klijenta iz liste ili unesite novog.");
+        _ = RuleFor(entry => entry.NewClient).Null().When(entry => entry.CustomerId.HasValue)
+            .WithMessage("Izaberite postojećeg klijenta ili unesite novog, ne oba.");
+#pragma warning disable CS8620 // FluentValidation never passes a null child to its validator, so an optional child needs no nullable one.
+        _ = RuleFor(entry => entry.NewClient).SetValidator(new NewCalendarClientDtoValidator());
+#pragma warning restore CS8620
+        _ = RuleFor(entry => entry.Notes).MaximumLength(NotesLength);
+        _ = RuleFor(entry => entry.Money)
             .InclusiveBetween(0, AppointmentConfiguration.MaximumMoney)
-            .When(x => x.Money.HasValue)
+            .When(entry => entry.Money.HasValue)
             .WithMessage($"Iznos mora biti između 0 i {AppointmentConfiguration.MaximumMoney:N2} RSD.");
-        _ = RuleForEach(x => x.Treatments).NotEmpty().MaximumLength(TreatmentNameLength)
+        _ = RuleForEach(entry => entry.Treatments).NotEmpty().MaximumLength(TreatmentNameLength)
             .WithMessage($"Naziv tretmana mora imati između 1 i {TreatmentNameLength} karaktera.");
-        _ = RuleFor(x => x.Treatments)
+        _ = RuleFor(entry => entry.Treatments)
             .Cascade(CascadeMode.Stop)
             .NotNull()
             .Must(treatments => treatments.Count() <= MaximumTreatments)

@@ -17,7 +17,7 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
     public (string Email, string Language, DateTimeOffset Start)? Make(AppointmentDecision decision)
     {
         var newStatus = GetStatus(decision.NewStatus);
-        var appointment = _appointments.Include(a => a.Status).SingleOrDefault(u => u.Id == decision.AppointmentId);
+        var appointment = _appointments.Include(stored => stored.Status).SingleOrDefault(stored => stored.Id == decision.AppointmentId);
 
         if (AppointmentDecision.MadeOnOutdated(appointment?.Status.Id))
         {
@@ -43,11 +43,13 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
     public async Task<Guid> ScheduleExisting(ExistingCustomer customer, Period appointment, TreatmentSelection treatments)
     {
         var statusRequested = GetStatus();
-        var oldCustomerEntity = GetFetchedEntity<CustomerDto>(x => x.Id == customer.Id)!;
-        var previouslyUsedEmail = oldCustomerEntity.Emails.FirstOrDefault(e => e.Email == customer.GivenMail)
-            ?? GetFetchedEntity<CustomerEmailDto>(e => e.CustomerId == customer.Id && e.Email == customer.GivenMail);
-        var previouslyUsedPhone = oldCustomerEntity.Phones.FirstOrDefault(p => p.PhoneNumber == customer.GivenPhone)
-            ?? GetFetchedEntity<CustomerPhoneDto>(p => p.CustomerId == customer.Id && p.PhoneNumber == customer.GivenPhone);
+        // FindCustomerBy loaded the matched client into this context, with its emails and phones.
+        var oldCustomerEntity = GetFetchedEntity<CustomerDto>(stored => stored.Id == customer.Id)
+            ?? throw new InvalidOperationException($"Client {customer.Id} was matched but is not loaded.");
+        var previouslyUsedEmail = oldCustomerEntity.Emails.FirstOrDefault(email => email.Email == customer.Email)
+            ?? GetFetchedEntity<CustomerEmailDto>(email => email.CustomerId == customer.Id && email.Email == customer.Email);
+        var previouslyUsedPhone = oldCustomerEntity.Phones.FirstOrDefault(phone => phone.PhoneNumber == customer.Phone)
+            ?? GetFetchedEntity<CustomerPhoneDto>(phone => phone.CustomerId == customer.Id && phone.PhoneNumber == customer.Phone);
 
         return await Create(customer, appointment, treatments, statusRequested, oldCustomerEntity, previouslyUsedEmail, previouslyUsedPhone);
     }
@@ -99,7 +101,7 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
 
     private T? GetFetchedEntity<T>(Func<T, bool> expression) =>
         _context.ChangeTracker.Entries()
-                .Select(e => e.Entity)
+                .Select(entry => entry.Entity)
                 .OfType<T>()
                 .SingleOrDefault(expression);
 }

@@ -12,6 +12,9 @@ public record NewCalendarEntryDto
     public decimal? Money { get; init; }
     public IEnumerable<string> Treatments { get; init; } = [];
 
+    /// <summary>A first-time client to create and book the entry for, instead of an existing <see cref="CustomerId"/>.</summary>
+    public NewCalendarClientDto? NewClient { get; init; }
+
     public CalendarEntry ToDomain(Guid id) => new(id, AppointmentId, CustomerId ?? Guid.Empty,
         Date, StartTime, EndTime, Notes, Money, [.. Treatments], string.Empty);
 }

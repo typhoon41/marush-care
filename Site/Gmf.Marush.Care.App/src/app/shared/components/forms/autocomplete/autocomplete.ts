@@ -27,6 +27,9 @@ export class Autocomplete extends Field {
   readonly minimumQueryLength = input<number>(Autocomplete.defaultMinimumQueryLength);
   readonly onSelected = input<((item: IComboBoxItem) => void) | undefined>(undefined);
   readonly onDismissed = input<(() => void) | undefined>(undefined);
+
+  /** Leaves text matching no suggestion in the field when it is left, instead of clearing it. */
+  readonly keepsUnmatched = input(false);
   private readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('inputElement');
   private readonly suggestionElements = viewChildren<ElementRef<HTMLLIElement>>('suggestion');
   private readonly query = signal('');
@@ -59,7 +62,7 @@ export class Autocomplete extends Field {
     this.inputElement, this.suggestionElements, item => this.select(item), () => this.closeSuggestions());
 
   private readonly commitment = new SuggestionCommitment(
-    () => this.resolvedControl, this.suggestions, item => this.applySelection(item));
+    () => this.resolvedControl, this.suggestions, item => this.applySelection(item), this.keepsUnmatched);
 
   protected readonly onInput = (event: Event) => {
     const value = (event.target as HTMLInputElement).value.trim();

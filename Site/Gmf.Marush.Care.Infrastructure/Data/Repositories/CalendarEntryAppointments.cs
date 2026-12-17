@@ -71,8 +71,11 @@ public class CalendarEntryAppointments(DbContext context)
         return appointment;
     }
 
+    // A client created together with the entry is not saved yet, so it is found among the tracked ones first.
     private async Task<CustomerDto?> FindCustomer(Guid customerId) =>
-        await context.Set<CustomerDto>()
+        context.Set<CustomerDto>().Local.SingleOrDefault(customer => customer.Id == customerId
+            && context.Entry(customer).State == EntityState.Added)
+        ?? await context.Set<CustomerDto>()
             .Include(customer => customer.Phones)
             .Include(customer => customer.Emails)
             .SingleOrDefaultAsync(customer => customer.Id == customerId);

@@ -10,11 +10,13 @@ public sealed class EntryLifecycleFixture
     private readonly MarushApiFactory _factory = new();
     private readonly StoredAppointments _stored;
     private readonly PublicSite _site;
+    private readonly ClientCards _cards;
 
     public EntryLifecycleFixture()
     {
         _stored = new(_factory);
         _site = new(_factory);
+        _cards = new(_factory);
     }
 
     [OneTimeTearDown]
@@ -24,15 +26,58 @@ public sealed class EntryLifecycleFixture
     public async Task CreateApprovedSerbianAppointment()
     {
         using var desk = await SalonDesk.SignIn(_factory);
-        var card = new CustomerCardBody { Phones = ["0651111111", "0652222222"] };
+        var card = new CustomerCardBody { Phones = [PhoneNumber.Unique(), PhoneNumber.Unique()] };
         var client = await desk.NewClient(card);
         var day = new DateOnly(2031, 5, 6);
 
         var status = await desk.Place(CalendarEntryBody.ForCustomer(client, day, SalonHours.Eleven, SalonHours.Noon));
 
-        var expected = PlacedAppointment.OnCalendar(AppointmentStatus.Approved.Value, client, "0651111111", day, SalonHours.Eleven, SalonHours.Noon);
+        var expected = PlacedAppointment.OnCalendar(AppointmentStatus.Approved.Value, client, card.Phones[0], day, SalonHours.Eleven, SalonHours.Noon);
         var placed = await _stored.Placement(status, await _stored.SingleForEmail(card.Email));
         placed.ShouldEqual(expected);
+    }
+
+    [Test]
+    public async Task CreateNewClientWithEntry()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var client = NewClientBody.For(ClientName.Mila);
+        var day = new DateOnly(2031, 5, 12);
+
+        var status = await desk.Place(CalendarEntryBody.ForNewClient(client, day, SalonHours.Eleven, SalonHours.Noon));
+
+        var clients = await _cards.AllIdsForPhone(client.Phone);
+        var expected = new BookedNewClient(1, client.Name, client.Surname, 0,
+            PlacedAppointment.OnCalendar(AppointmentStatus.Approved.Value, clients[0], client.Phone, day, SalonHours.Eleven, SalonHours.Noon));
+        (await Booked(status, clients)).ShouldEqual(expected);
+    }
+
+    [Test]
+    public async Task MoveEntryToNewClient()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var day = new DateOnly(2031, 5, 13);
+        var visit = await desk.ScheduleNewClient(new CustomerCardBody(), day, SalonHours.Eleven, SalonHours.Noon);
+        var client = NewClientBody.For(ClientName.Sara);
+
+        var status = await desk.Edit(visit.EntryId, visit.Entry with { CustomerId = null, NewClient = client });
+
+        var newClient = (await _cards.AllIdsForPhone(client.Phone)).Single();
+        var expected = new PlacedAppointment(HttpStatusCode.NoContent, AppointmentStatus.Approved.Value, newClient, "sr", false, client.Phone,
+            StoredTime.Of(day, SalonHours.Eleven), StoredTime.Of(day, SalonHours.Noon), 1);
+        (await _stored.Placement(status, await _stored.ById(visit.AppointmentId))).ShouldEqual(expected);
+    }
+
+    [Test]
+    public async Task FindNewClientWithoutEmailInSearch()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var client = NewClientBody.For(ClientName.Tea);
+        await desk.Schedule(CalendarEntryBody.ForNewClient(client, new DateOnly(2031, 5, 14), SalonHours.Eleven, SalonHours.Noon));
+
+        var search = await ClientSearch.For(desk.Staff, client.Surname);
+
+        search.ShouldEqual(new ClientSearch(HttpStatusCode.OK, [$"{ClientName.Tea.FullName} {client.Phone}"]));
     }
 
     [Test]
@@ -115,6 +160,13 @@ public sealed class EntryLifecycleFixture
         var status = await desk.Delete(Guid.NewGuid());
 
         status.ShouldEqual(HttpStatusCode.NotFound);
+    }
+
+    private async Task<BookedNewClient> Booked(HttpStatusCode status, IReadOnlyList<Guid> clients)
+    {
+        var stored = await _cards.Stored(clients[0]);
+        var appointment = (await _stored.ForCustomer(clients[0])).SingleOrDefault();
+        return new BookedNewClient(clients.Count, stored?.Name, stored?.Surname, stored?.Emails.Count ?? 0, await _stored.Placement(status, appointment));
     }
 
     private async Task<string?> StartOf(Guid appointmentId) => await _stored.ById(appointmentId) is { } stored ? StoredTime.Text(stored.ScheduledFor) : null;

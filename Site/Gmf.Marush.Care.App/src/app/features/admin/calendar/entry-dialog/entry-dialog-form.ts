@@ -1,6 +1,5 @@
 import { Signal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder } from '@angular/forms';
 import { IComboBoxItem } from '@shared/components/forms/combobox/item';
 import { Clients } from '../../clients/clients';
 import { CalendarDate } from '../calendar-date';
@@ -11,7 +10,7 @@ import { CalendarTimeSlots } from '../calendar-time-slots';
 import { PublicAppointment } from '../public-appointment';
 import { ClientSelection } from './client-selection';
 import { EntryErrors } from './entry-errors';
-import { EntryForm, buildEntryForm } from './entry-form';
+import { EntryForm } from './entry-form';
 import { EntryFormValue } from './entry-form-value';
 import { MoneySynchronization } from './money-synchronization';
 import { RescheduleWarning } from './reschedule-warning';
@@ -34,17 +33,15 @@ export class EntryDialogForm {
     readonly pickerDate = signal<Date | undefined>(undefined);
     readonly saveAttempted = signal(false);
 
-    readonly group: EntryForm;
+    readonly group = new EntryForm();
     readonly clientSelection: ClientSelection;
-    readonly treatmentSelection: TreatmentSelection;
+    readonly treatmentSelection = new TreatmentSelection();
     readonly errors: EntryErrors;
     readonly rescheduleWarning: RescheduleWarning;
     private readonly moneySynchronization: MoneySynchronization;
 
-    constructor(formBuilder: NonNullableFormBuilder, clients: Clients, editingEntry: Signal<CalendarEntry | null>) {
-        this.group = buildEntryForm(formBuilder);
-        this.clientSelection = new ClientSelection(formBuilder, clients, this.group);
-        this.treatmentSelection = new TreatmentSelection(formBuilder);
+    constructor(clients: Clients, editingEntry: Signal<CalendarEntry | null>) {
+        this.clientSelection = new ClientSelection(clients, this.group);
         this.moneySynchronization = new MoneySynchronization(this.treatmentSelection.priceTotal, this.group);
 
         const values = toSignal(this.group.valueChanges, { initialValue: this.group.value });
@@ -68,8 +65,11 @@ export class EntryDialogForm {
         return false;
     };
 
-    readonly toRequest = (): CalendarEntryRequest =>
-        CalendarEntryRequest.from(this.group.getRawValue(), this.treatmentSelection.selectedNames());
+    readonly toRequest = (): CalendarEntryRequest => {
+        const value = this.group.getRawValue();
+        return CalendarEntryRequest.from(value, this.treatmentSelection.selectedNames(),
+            this.group.controls.newClient.enabled ? value.newClient : undefined);
+    };
 
     private readonly show = (value: EntryFormValue, clientName?: string, treatments: string[] = [], money?: number) => {
         this.group.reset(value);

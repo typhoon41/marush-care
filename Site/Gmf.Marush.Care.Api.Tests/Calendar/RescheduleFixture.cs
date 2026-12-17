@@ -40,6 +40,27 @@ public sealed class RescheduleFixture
         outcome.ShouldEqual(RescheduleOutcome.Unannounced());
     }
 
+    [Test]
+    public async Task AnnounceNothingForClientWithoutEmail()
+    {
+        using var desk = await SalonDesk.SignIn(_factory);
+        var day = new DateOnly(2031, 8, 7);
+        var newClient = NewClientBody.For(ClientName.Lana);
+        var entry = CalendarEntryBody.ForNewClient(newClient, day, SalonHours.Eleven, SalonHours.Noon);
+        await desk.Schedule(entry);
+        var client = (await new ClientCards(_factory).AllIdsForPhone(newClient.Phone)).Single();
+        var stored = await new StoredAppointments(_factory).SingleEntryForCustomer(client);
+        var eventsBefore = _factory.PublishedEvents.Count<AppointmentRescheduled>();
+
+        var status = await desk.Edit(stored.Id, entry with { NewClient = null, AppointmentId = stored.AppointmentId, StartTime = WireFormat.Time(new TimeOnly(16, 0)), EndTime = WireFormat.Time(new TimeOnly(17, 0)) });
+
+        await _events.Drain();
+        var listed = (await CalendarWeekView.Load(desk.Staff, day)).Entries
+            .Single(item => item.GetProperty("id").GetGuid() == stored.Id).GetProperty("clientHasEmail").GetBoolean();
+        var move = new RescheduleOutcome(status, _factory.PublishedEvents.Count<AppointmentRescheduled>() - eventsBefore, [], null);
+        new UnreachableClientMove(listed, move).ShouldEqual(new UnreachableClientMove(false, RescheduleOutcome.Unannounced()));
+    }
+
     private async Task<RescheduleOutcome> Edit(SalonDesk desk, Guid entryId, CalendarEntryBody entry, string email, params string[] timesInEmail)
     {
         var eventsBefore = _factory.PublishedEvents.Count<AppointmentRescheduled>();

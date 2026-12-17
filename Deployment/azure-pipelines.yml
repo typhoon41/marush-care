@@ -13,7 +13,7 @@ pool:
   vmImage: windows-latest
 
 variables:
-  applicationVersion: 0.10.0
+  applicationVersion: 0.10.1
   isMain: $[eq(variables['Build.SourceBranch'], 'refs/heads/main')]
 
 name: $(applicationVersion).$(Rev:r)

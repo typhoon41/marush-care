@@ -1,13 +1,13 @@
 /* eslint-disable @typescript-eslint/no-magic-numbers */
 import { FormControl, FormGroup, NonNullableFormBuilder, Validators } from '@angular/forms';
-import { phonePattern } from '@features/appointment/request';
+import { PhoneNumber } from '@shared/models/phone-number';
 import { Appointment } from './appointment';
 
 export class Client {
     id: string = '';
     name: string = '';
     surname: string = '';
-    emails: string[] = [''];
+    emails: string[] = [];
     phones: string[] = [''];
     birthday: string = '';
     city: string = '';
@@ -28,7 +28,7 @@ export const createEmailControl = (formBuilder: NonNullableFormBuilder, value: s
 );
 
 export const createPhoneControl = (formBuilder: NonNullableFormBuilder, value: string): FormControl<string> =>
-    formBuilder.control(value, { validators: [Validators.required, phonePattern] }
+    formBuilder.control(value, { validators: [Validators.required, PhoneNumber.pattern] }
 );
 
 export const requestFormWith = (formBuilder: NonNullableFormBuilder, values: Client) => formBuilder.group({

@@ -1,8 +1,8 @@
-import { FormControl, FormGroup, NonNullableFormBuilder } from '@angular/forms';
+import { FormControl, FormGroup } from '@angular/forms';
 
-export type SearchForm = FormGroup<{ query: FormControl<string> }>;
-
-export const buildSearchForm = (formBuilder: NonNullableFormBuilder): SearchForm =>
-    formBuilder.group({
-        query: new FormControl('', { nonNullable: true, updateOn: 'change' })
-    });
+/** A search field that suggests while typing, so it updates on every change rather than on blur. */
+export class SearchForm extends FormGroup<{ query: FormControl<string> }> {
+    constructor() {
+        super({ query: new FormControl('', { nonNullable: true, updateOn: 'change' }) });
+    }
+}

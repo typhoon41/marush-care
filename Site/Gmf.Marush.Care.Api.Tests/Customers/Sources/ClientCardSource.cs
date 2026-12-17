@@ -8,6 +8,7 @@ public static class ClientCardSource
     public static IEnumerable<TestCaseData> Cases =>
     [
         Row(new ClientCardData(Case: "valid card", Card: new CustomerCardBody(), Expected: HttpStatusCode.Created)),
+        Row(new ClientCardData(Case: "no email", Card: new CustomerCardBody { Emails = [] }, Expected: HttpStatusCode.Created)),
         Row(new ClientCardData(Case: "blank name", Card: new CustomerCardBody { Name = "   " }, Expected: HttpStatusCode.BadRequest)),
         Row(new ClientCardData(Case: "blank surname", Card: new CustomerCardBody { Surname = "   " }, Expected: HttpStatusCode.BadRequest)),
         Row(new ClientCardData(Case: "email of 100 characters", Card: CardWithEmailOf(100), Expected: HttpStatusCode.Created)),

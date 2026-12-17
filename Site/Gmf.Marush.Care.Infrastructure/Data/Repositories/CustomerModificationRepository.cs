@@ -26,28 +26,30 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
 
     public async Task Store(CustomerDetails customer, Guid userId)
     {
-        var admin = new UserDto() { Id = userId };
-        context.Set<UserDto>().Attach(admin);
-
         if (customer.Id is null)
         {
-            await Create(customer, admin);
+            _ = await Add(customer, userId);
         }
 
         else
         {
-            Update(customer, customer.Id.Value, admin);
+            Update(customer, customer.Id.Value, Attach(userId));
         }
     }
 
-    private async Task Create(CustomerDetails customer, UserDto user)
+    public async Task<Guid> Add(CustomerDetails customer, Guid userId)
     {
-        var entity = CustomerDto.MapFrom(new CustomerDto(), customer, user);
+        var entity = CustomerDto.MapFrom(new CustomerDto(), customer, Attach(userId));
         SetContactDetailsFor(customer, entity);
         AddAppointmentsFor(customer, entity);
 
         _ = await _customers.AddAsync(entity);
+        return entity.Id;
     }
+
+    private UserDto Attach(Guid userId) =>
+        context.Set<UserDto>().Local.SingleOrDefault(user => user.Id == userId)
+        ?? context.Set<UserDto>().Attach(new UserDto { Id = userId }).Entity;
 
     private void AddAppointmentsFor(CustomerDetails customer, CustomerDto entity)
     {
@@ -100,8 +102,8 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
         var statusId = newStatus.Id;
         var statusSet = context.Set<AppointmentStatusDto>();
 
-        var status = statusSet.Local.FirstOrDefault(s => s.Id == statusId)
-            ?? entity.Appointments.Select(a => a.Status).FirstOrDefault(s => s.Id == statusId)
+        var status = statusSet.Local.FirstOrDefault(tracked => tracked.Id == statusId)
+            ?? entity.Appointments.Select(appointment => appointment.Status).FirstOrDefault(loaded => loaded.Id == statusId)
             ?? statusSet.Attach(newStatus).Entity;
 
         foreach (var incoming in customer.Appointments)
@@ -122,12 +124,12 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
     {
         var incomingPhones = customer.Phones.ToHashSet(StringComparer.Ordinal);
         var incomingEmails = customer.Emails.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var phonesToRemove = entity.Phones.Where(p => !incomingPhones.Contains(p.PhoneNumber)).ToList();
+        var phonesToRemove = entity.Phones.Where(stored => !incomingPhones.Contains(stored.PhoneNumber)).ToList();
 
         var remainingPhoneNumber =
-            entity.Phones.Where(p => incomingPhones.Contains(p.PhoneNumber)).Select(p => p.PhoneNumber).FirstOrDefault()
+            entity.Phones.Where(stored => incomingPhones.Contains(stored.PhoneNumber)).Select(stored => stored.PhoneNumber).FirstOrDefault()
             ?? incomingPhones.First();
-        var phoneNumbersToRemove = phonesToRemove.Select(p => p.PhoneNumber).ToHashSet();
+        var phoneNumbersToRemove = phonesToRemove.Select(removed => removed.PhoneNumber).ToHashSet();
 
         foreach (var appointment in entity.Appointments)
         {
@@ -143,7 +145,16 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
             context.Remove(remove);
         }
 
-        var emailsToRemove = entity.Emails.Where(e => !incomingEmails.Contains(e.Email)).ToList();
+        var emailsToRemove = entity.Emails.Where(stored => !incomingEmails.Contains(stored.Email)).ToList();
+        var remainingEmail = entity.Emails.FirstOrDefault(stored => incomingEmails.Contains(stored.Email));
+        var emailsRemoved = emailsToRemove.Select(removed => removed.Email).ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        // A visit keeps a remaining email, or none once the client has no email left.
+        foreach (var appointment in entity.Appointments.Where(visit => visit.Email is not null && emailsRemoved.Contains(visit.Email)))
+        {
+            appointment.Email = remainingEmail?.Email;
+            appointment.CustomerEmail = remainingEmail;
+        }
 
         foreach (var remove in emailsToRemove)
         {
@@ -153,7 +164,7 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
 
         foreach (var phone in incomingPhones)
         {
-            if (entity.Phones.Any(p => p.PhoneNumber == phone))
+            if (entity.Phones.Any(stored => stored.PhoneNumber == phone))
             {
                 continue;
             }
@@ -165,7 +176,7 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
 
         foreach (var email in incomingEmails)
         {
-            if (entity.Emails.Any(e => string.Equals(e.Email, email, StringComparison.OrdinalIgnoreCase)))
+            if (entity.Emails.Any(stored => string.Equals(stored.Email, email, StringComparison.OrdinalIgnoreCase)))
             {
                 continue;
             }

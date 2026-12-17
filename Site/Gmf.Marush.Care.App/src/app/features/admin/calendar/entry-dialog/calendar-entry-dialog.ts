@@ -1,7 +1,7 @@
 import { HttpStatusCode } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, output, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule } from '@angular/forms';
 import { Dialog } from '@shared/components/dialog/dialog';
 import { DialogOperation } from '@shared/components/dialog/dialog-operation';
 import { Autocomplete } from '@shared/components/forms/autocomplete/autocomplete';
@@ -14,6 +14,7 @@ import { Calendar } from '../calendar';
 import { CalendarEntry } from '../calendar-entry';
 import { CalendarSelection } from '../calendar-selection';
 import { PublicAppointment } from '../public-appointment';
+import { EntryClient } from './entry-client/entry-client';
 import { EntryDialogForm } from './entry-dialog-form';
 
 const newEntryTitle = 'Novi termin';
@@ -22,13 +23,12 @@ const existingEntryTitle = 'Termin';
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
     selector: 'marush-calendar-entry-dialog',
-    imports: [Autocomplete, ComboBox, DatePicker, Dialog, Input, ReactiveFormsModule, TreatmentList],
+    imports: [Autocomplete, ComboBox, DatePicker, Dialog, EntryClient, Input, ReactiveFormsModule, TreatmentList],
     templateUrl: './calendar-entry-dialog.html',
     styleUrl: './calendar-entry-dialog.scss'
 })
 export class CalendarEntryDialog {
     private readonly calendarService = inject(Calendar);
-    private readonly formBuilder = inject(NonNullableFormBuilder);
     private readonly clients = inject(Clients);
 
     readonly saved = output<void>();
@@ -43,7 +43,7 @@ export class CalendarEntryDialog {
     protected readonly isEditing = computed(() => this.editingEntry() !== null);
     protected readonly title = computed(() => this.isEditing() ? existingEntryTitle : newEntryTitle);
     protected readonly operation = new DialogOperation(this.dialog);
-    protected readonly entryForm = new EntryDialogForm(this.formBuilder, this.clients, this.editingEntry);
+    protected readonly entryForm = new EntryDialogForm(this.clients, this.editingEntry);
 
     protected readonly slotUnavailable = computed(() => this.operation.failureStatus() === HttpStatusCode.Conflict);
 

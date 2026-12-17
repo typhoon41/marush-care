@@ -1,0 +1,22 @@
+@use 'variables';
+
+// Shared by the entry dialog and the client part it renders, whose encapsulated styles can't reach each other.
+@mixin field-column {
+	display: flex;
+	flex-direction: column;
+	gap: variables.$field-spacing;
+
+	> .invalid-field-message {
+		margin-top: variables.$validation-spacing - variables.$field-spacing;
+	}
+}
+
+@mixin paired-row($field-class) {
+	display: flex;
+	flex-direction: row;
+	gap: variables.$field-spacing;
+
+	.#{$field-class} {
+		flex: 1;
+	}
+}

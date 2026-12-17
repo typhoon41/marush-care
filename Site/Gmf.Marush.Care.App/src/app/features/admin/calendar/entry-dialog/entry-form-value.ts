@@ -2,6 +2,7 @@ import { CalendarDate } from '../calendar-date';
 import { CalendarEntry } from '../calendar-entry';
 import { CalendarSelection } from '../calendar-selection';
 import { PublicAppointment } from '../public-appointment';
+import { NewClient } from './new-client';
 
 /** The values the entry form holds, in the shapes its controls use. */
 export class EntryFormValue {
@@ -28,9 +29,9 @@ export class EntryFormValue {
             money: request.money ?? null
         });
 
-    /** An entry needs either a chosen client or the public appointment it was created from. */
+    /** An entry needs a chosen client, a new client to create, or the public appointment it was created from. */
     static readonly lacksClient = (value: Partial<EntryFormValue>): boolean =>
-        !value.customerId && !value.appointmentId;
+        !value.customerId && !value.appointmentId && !value.newClient;
 
     date = '';
     startTime = '';
@@ -39,4 +40,7 @@ export class EntryFormValue {
     appointmentId = '';
     notes = '';
     money: number | null = null;
+
+    /** Present only while the typed client matches no existing one. */
+    newClient?: Partial<NewClient>;
 }

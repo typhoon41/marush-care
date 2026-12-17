@@ -16,6 +16,7 @@ public record CalendarEntryDto : EntityDto
         Appointment.Money,
         Appointment.TreatmentNames(),
         $"{Appointment.Customer.Name} {Appointment.Customer.Surname}".Trim(),
-            Appointment.BookedOnline);
+            Appointment.BookedOnline,
+            !string.IsNullOrWhiteSpace(Appointment.Email));
     }
 }
