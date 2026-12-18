@@ -1,0 +1,42 @@
+# Code analysis with free tools from toolkit analysis/ (analysis/docs/ADOPTING.md in typhoon41/toolkit).
+
+trigger: none
+pr: none
+
+schedules:
+  - cron: '0 2 * * 1-6'
+    displayName: Daily
+    branches:
+      include: [ main ]
+    always: false                  # skipped when main has no commit since the last successful scheduled run
+  - cron: '0 2 * * 0'
+    displayName: Weekly
+    branches:
+      include: [ main ]
+    always: true                   # the Change gate stage skips a week without code commits
+
+resources:
+  repositories:
+    - repository: toolkit
+      type: github
+      name: typhoon41/toolkit
+      endpoint: typhoon41
+
+stages:
+  - template: analysis/templates/stages/code-analysis.yml@toolkit
+    parameters:
+      dotnet:
+        # The Aspire host needs the Aspire CLI to build and never ships, so CI builds the filter without it.
+        solution: MarushCare.Ci.slnf
+        version: 10.0.x
+        testProjects: [ Site/Gmf.Marush.Care.Api.Tests ]
+      node:
+        path: Site/Gmf.Marush.Care.App
+        version: 26.x
+      siteUrl: https://test.marushcare.com/
+      sonarCloud:
+        organization: typhoon41
+        projectKey: typhoon41_marush-care
+      changePaths: [ Site, Directory.Build.props, Directory.Packages.props, MarushCare.slnx ]
+      pool:
+        vmImage: windows-latest
