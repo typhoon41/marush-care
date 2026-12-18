@@ -33,6 +33,8 @@ stages:
       node:
         path: Site/Gmf.Marush.Care.App
         version: 26.x
+        coverageCommand: npm run test -- --coverage
+        coverageDirectory: coverage/marush   # the Angular builder adds the project name
       siteUrl: https://test.marushcare.com/
       sonarCloud:
         organization: typhoon41
