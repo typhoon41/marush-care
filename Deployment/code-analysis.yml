@@ -39,6 +39,6 @@ stages:
       sonarCloud:
         organization: typhoon41
         projectKey: typhoon41_marush-care
-      changePaths: [ Site, Directory.Build.props, Directory.Packages.props, MarushCare.slnx ]
+      changePaths: [ Site, Directory.Build.props, Directory.Packages.props, MarushCare.slnx, MarushCare.Ci.slnf ]
       pool:
         vmImage: windows-latest
