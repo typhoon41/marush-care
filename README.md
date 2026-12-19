@@ -53,6 +53,10 @@ Stop the host, delete the `sql` container and its volume from Docker Desktop (th
 
 **The host fails after 2 minutes with `TimeoutRejectedException` in `KubernetesService.EnsureKubernetesAsync`.** Visual Studio or the terminal is running as Administrator. Aspire's orchestrator (DCP) refuses to write its files from an elevated process and exits, and the host then times out waiting for it. Start Visual Studio (or the terminal) without "Run as administrator", and check that its shortcut or `devenv.exe` has no "Run this program as an administrator" compatibility setting.
 
+## Code analysis
+
+`Deployment/code-analysis.yml` runs the shared [toolkit analysis](https://github.com/typhoon41/toolkit/blob/main/analysis/README.md) on a schedule. Findings are in [GitHub code scanning](https://github.com/typhoon41/marush-care/security/code-scanning), and each Azure DevOps run has a summary, the test coverage and the other reports. The one-time setup is in [ADOPTING](https://github.com/typhoon41/toolkit/blob/main/analysis/docs/ADOPTING.md).
+
 ## Migrations
 
 See [MigrationCommands](Site/Gmf.Marush.Care.Infrastructure/MigrationCommands.md).

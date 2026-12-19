@@ -48,6 +48,7 @@
     "@typhoon41/eslint-config-angular": "1.2.0",
     "@typhoon41/scss-solutions": "0.2.4",
     "@typhoon41/stylelint-config": "1.2.0",
+    "@vitest/coverage-v8": "4.1.12",
     "copyfiles": "2.4.1",
     "jsdom": "31.0.1",
     "json-sort-cli": "4.0.10",
