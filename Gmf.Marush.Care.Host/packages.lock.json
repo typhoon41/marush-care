@@ -1445,17 +1445,12 @@
         "resolved": "9.0.18",
         "contentHash": "pxuHw/tQXaHMRXEaKzzgpoGO8VeTPIzHbnp0KclXp6js5wPHn7VaqSCa8yRTAsZDcZ2XuIEnXGM2MbRDJFLBog=="
       },
-      "YamlDotNet": {
-        "type": "Transitive",
-        "resolved": "18.1.0",
-        "contentHash": "5K+9KFg2TdTl7VXv88Qzi/0lqK6JFoNP3lRuImPYGRV7K/QYklDyTrj4+A+KAki1JsQi6qKY+hDyY7d6WRqjrw=="
-      },
       "gmf.marush.care.api": {
         "type": "Project",
         "dependencies": {
           "Aspire.Hosting.SqlServer": "[17.0.0, )",
           "Aspire.Microsoft.EntityFrameworkCore.SqlServer": "[17.0.0, )",
-          "GMForce.Bricks": "[0.2.0, )",
+          "GMForce.Bricks": "[0.3.1, )",
           "Gmf.Marush.Care.Infrastructure": "[1.0.0, )",
           "MicroElements.Swashbuckle.FluentValidation": "[7.2.1, )",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "[10.0.16, )",
@@ -1470,14 +1465,13 @@
       "gmf.marush.care.domain": {
         "type": "Project",
         "dependencies": {
-          "GMForce.Bricks": "[0.2.0, )",
           "GMForce.NDDD": "[0.2.0, )"
         }
       },
       "gmf.marush.care.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "GMForce.Bricks": "[0.2.0, )",
+          "GMForce.Bricks": "[0.3.1, )",
           "Gmf.Marush.Care.Domain": "[1.0.0, )",
           "Gmf.Marush.Care.Services": "[1.0.0, )",
           "MicroElements.Swashbuckle.FluentValidation": "[7.2.1, )",
@@ -1555,17 +1549,17 @@
       },
       "GMForce.Bricks": {
         "type": "CentralTransitive",
-        "requested": "[0.2.0, )",
-        "resolved": "0.2.0",
-        "contentHash": "1TZuI0ZlHlwaQI8vQkXoILS/I7m0oG//KqpiPJKTlrLx3rVshY3xL/2nocwHLnt7W5RZRBEyMgQA1PfwJu/swA==",
+        "requested": "[0.3.1, )",
+        "resolved": "0.3.1",
+        "contentHash": "SlHMrLDV8R/tGaF6RqHTEIXyBvJfKITfVpwRJikYKoSPgon38QiU4xbr22bqwEttrAzmTQho7X/jg+gdzSRBAA==",
         "dependencies": {
           "Autofac": "8.1.0",
           "Autofac.Extensions.DependencyInjection": "10.0.0",
           "FluentValidation.AspNetCore": "11.3.1",
-          "GMForce.NDDD": "0.1.0",
+          "GMForce.NDDD": "0.2.0",
           "MicroElements.Swashbuckle.FluentValidation": "7.2.1",
-          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.15",
-          "Microsoft.Extensions.Hosting": "10.0.15",
+          "Microsoft.EntityFrameworkCore.SqlServer": "10.0.16",
+          "Microsoft.Extensions.Hosting": "10.0.16",
           "Microsoft.Extensions.Http.Resilience": "10.5.0",
           "Microsoft.Extensions.ServiceDiscovery": "10.4.0",
           "OpenTelemetry.Exporter.OpenTelemetryProtocol": "1.15.3",
@@ -1578,7 +1572,7 @@
           "Serilog.Sinks.File": "7.0.0",
           "Serilog.Sinks.OpenTelemetry": "4.2.0",
           "Swashbuckle.AspNetCore": "10.2.3",
-          "System.Security.Cryptography.Pkcs": "10.0.15"
+          "System.Security.Cryptography.Pkcs": "10.0.16"
         }
       },
       "GMForce.Emails": {
@@ -1812,6 +1806,12 @@
         "requested": "[10.0.16, )",
         "resolved": "10.0.16",
         "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
+      },
+      "YamlDotNet": {
+        "type": "CentralTransitive",
+        "requested": "[18.1.2, )",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
       }
     }
   }
