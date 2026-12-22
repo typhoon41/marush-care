@@ -100,6 +100,6 @@ In Development the API migrates on startup (`DevelopmentDatabaseMigrator`), and 
 
 ## CI/CD
 
-Azure Pipelines (`Deployment/azure-pipelines.yml`): build (lint, unit, SSR and API contract tests) → test environment deploy → **manual approval gate** → production deploy. The build uses `MarushCare.Ci.slnf`, which holds every project but the Aspire host, the API tests included.
+Azure Pipelines (`Deployment/azure-pipelines.yml`): build (lint, unit, SSR and API contract tests) → test environment deploy → **manual approval gate** → production deploy. The build uses `MarushCare.Ci.slnf`, which holds every .NET project but the Aspire host, the API tests included. The frontend `.esproj` stays out too: npm steps build the app, and `dotnet list package` fails on it.
 
 Code analysis (`Deployment/code-analysis.yml`) only configures the shared template in [toolkit `analysis/`](https://github.com/typhoon41/toolkit/blob/main/analysis/README.md), which documents the tools, the parameters and where results show. It runs daily when `main` changed and weekly when code changed in the last 7 days; change a tool or its version in toolkit, not here.
