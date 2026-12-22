@@ -36,9 +36,13 @@ stages:
         coverageCommand: npm run test -- --coverage
         coverageDirectory: coverage/marush   # the Angular builder adds the project name
       siteUrl: https://test.marushcare.com/
-      sonarCloud:
-        organization: typhoon41
-        projectKey: typhoon41_marush-care
+      # The free SonarQube Cloud plan answers 403 for any branch but main, which fails the quality gate step.
+      ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+        sonarCloud:
+          organization: typhoon41
+          projectKey: typhoon41_marush-care
+          # Without it the scan starts above both checkouts: no Git history, and toolkit and node_modules included.
+          properties: sonar.projectBaseDir=$(System.DefaultWorkingDirectory)
       changePaths: [ Site, Directory.Build.props, Directory.Packages.props, MarushCare.slnx, MarushCare.Ci.slnf ]
       pool:
         vmImage: windows-latest
