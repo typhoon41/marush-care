@@ -1,0 +1,15 @@
+{
+  "stryker-config": {
+    "project": "Gmf.Marush.Care.Api.csproj",
+    "since": {
+      "enabled": false,
+      "ignore-changes-in": [ "**/Gmf.Marush.Care.Api.Tests/**" ]
+    },
+    "ignore-mutations": [ "string" ],
+    "mutate": [
+      "**/*.cs",
+      "!**/Program.cs",
+      "!**/Initialization/**/*.cs"
+    ]
+  }
+}

@@ -30,6 +30,8 @@ stages:
         solution: MarushCare.Ci.slnf
         version: 10.0.x
         testProjects: [ Site/Gmf.Marush.Care.Api.Tests ]
+        mutationWindowDays: 7
+        mutationTimeoutMinutes: 20
       node:
         path: Site/Gmf.Marush.Care.App
         version: 26.x
