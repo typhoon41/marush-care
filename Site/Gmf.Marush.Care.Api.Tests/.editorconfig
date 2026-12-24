@@ -3,3 +3,6 @@ root = false
 [*.{cs,csx,vb,vbx}]
 # NUnit discovers only public test fixtures.
 dotnet_diagnostic.CA1515.severity = none # CA1515: Consider making public types internal
+# ShouldEqual compares outcomes, and JSON serialization reads request bodies, by reflection.
+resharper_not_accessed_positional_property_global_highlighting = none
+resharper_unused_auto_property_accessor_global_highlighting = none
