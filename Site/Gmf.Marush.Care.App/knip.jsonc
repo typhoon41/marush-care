@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // ESLint and Stylelint arrive through the shared @typhoon41 configurations, so package.json doesn't list them.
+  "stylelint": true,
+  "ignoreBinaries": ["eslint", "stylelint"],
+  "ignoreDependencies": [
+    // Used in eslint.config.js, which knip reads only when package.json lists eslint.
+    "@typhoon41/eslint-config-angular",
+    // Reached through includePaths in angular.json, as 'scss-solutions/...'.
+    "@typhoon41/scss-solutions"
+  ]
+}
