@@ -2,6 +2,7 @@
 using GMForce.NDDD.Concepts;
 
 namespace Gmf.Marush.Care.Domain.Models;
+
 public class Customer : Entity<Guid>
 {
     public const string PhoneRegex = @"^(?:06\d{7,8}|\+\d{10,13})$";
@@ -29,10 +30,10 @@ public class Customer : Entity<Guid>
         Phone = phone;
     }
 
-    public string Name { get; } = string.Empty;
-    public string Surname { get; } = string.Empty;
+    public string Name { get; }
+    public string Surname { get; }
     public string FullName => $"{Name} {Surname}".Trim();
     /// <summary>Empty for a client created on the calendar, who gave only a phone.</summary>
-    public string Email { get; } = string.Empty;
-    public string Phone { get; } = string.Empty;
+    public string Email { get; }
+    public string Phone { get; }
 }

@@ -10,10 +10,6 @@ namespace Gmf.Marush.Care.Infrastructure.Data;
 /// </summary>
 public class ContextFactory : IDesignTimeDbContextFactory<MarushCareContext>
 {
-    public ContextFactory()
-    {
-    }
-
     public MarushCareContext CreateDbContext(string[] args)
     {
         var configuration = new ConfigurationBuilder()

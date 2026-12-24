@@ -60,7 +60,7 @@ public record AppointmentDto : EntityDto
         var email = customer.Emails.FirstOrDefault();
         CustomerId = customer.Id;
         Customer = customer;
-        Phone = phone.PhoneNumber ?? string.Empty;
+        Phone = phone.PhoneNumber;
         Email = email?.Email;
         CustomerPhone = phone;
         CustomerEmail = email;
@@ -77,7 +77,7 @@ public record AppointmentDto : EntityDto
         var visit = new AppointmentDto
         {
             Language = "sr",
-            Phone = entity.Phones.First().PhoneNumber ?? string.Empty,
+            Phone = entity.Phones.First().PhoneNumber,
             Email = entity.Emails.FirstOrDefault()?.Email,
             Description = appointment.Description,
             Customer = entity,

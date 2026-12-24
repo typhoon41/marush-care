@@ -3,7 +3,6 @@ using Gmf.Marush.Care.Api.Models;
 using Gmf.Marush.Care.Api.Resources;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Configurations.Appointments;
-using Gmf.Marush.Care.Infrastructure.Data.Configurations.Customers;
 
 namespace Gmf.Marush.Care.Api.Validation;
 

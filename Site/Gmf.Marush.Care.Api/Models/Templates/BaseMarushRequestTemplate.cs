@@ -6,7 +6,7 @@ namespace Gmf.Marush.Care.Api.Models.Templates;
 internal abstract class BaseMarushRequestTemplate(AppointmentRequest appointment, string phoneNumber) : BaseMarushTemplate
 {
     protected AppointmentRequest Appointment { get; } = appointment;
-    protected override IDictionary<string, string> Replacements => CommonReplacements.Union(AdditionalReplacements()).ToDictionary(x => x.Key, x => x.Value);
+    protected override IDictionary<string, string> Replacements => CommonReplacements.Concat(AdditionalReplacements()).ToDictionary(x => x.Key, x => x.Value);
 
     protected abstract IEnumerable<KeyValuePair<string, string>> AdditionalReplacements();
 

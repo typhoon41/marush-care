@@ -48,8 +48,8 @@ public class NodeJsRunnerService(ILogger<NodeJsRunnerService> logger) : Backgrou
 
             _nodeProcess = new Process { StartInfo = processStartInfo };
 
-            _nodeProcess.OutputDataReceived += (sender, args) => Console.WriteLine($"Node Output: {args.Data}");
-            _nodeProcess.ErrorDataReceived += (sender, args) => Console.Error.WriteLine($"Node Error: {args.Data}");
+            _nodeProcess.OutputDataReceived += (_, args) => Console.Out.WriteLine($"Node Output: {args.Data}");
+            _nodeProcess.ErrorDataReceived += (_, args) => Console.Error.WriteLine($"Node Error: {args.Data}");
 
             _ = _nodeProcess.Start();
             _nodeProcess.BeginOutputReadLine();

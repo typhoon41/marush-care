@@ -1,9 +1,9 @@
 ﻿using GMForce.NDDD.Persistance;
-using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 
 namespace Gmf.Marush.Care.Infrastructure.Data.Entities.Customers;
+
 public record CustomerDto : EntityDto
 {
     public string Name { get; set; } = string.Empty;
@@ -46,8 +46,9 @@ public record CustomerDto : EntityDto
             .Select(appointmentDto => new CustomerAppointment(SalonTimeZone.DayOf(appointmentDto.ScheduledFor), appointmentDto.Description))
             .OrderByDescending(appointments => appointments.Date)
             .ToList();
-        return new CustomerDetails(Id, Name, Surname, Phones.Select(phone => phone.PhoneNumber).OrderBy(phone => phone),
-            Emails.Select(email => email.Email).OrderBy(email => email), properties?.DateOfBirth,
+        return new CustomerDetails(Id, Name, Surname,
+            Phones.Select(phone => phone.PhoneNumber).OrderBy(phone => phone, StringComparer.CurrentCulture),
+            Emails.Select(email => email.Email).OrderBy(email => email, StringComparer.CurrentCulture), properties?.DateOfBirth,
             properties?.PlaceOfResidence, properties?.Diagnosis, properties?.Allergies, properties?.Comments, properties?.Notes, appointments);
     }
 }
