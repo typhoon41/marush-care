@@ -68,7 +68,7 @@ public static class ValidatorExtensions
                     .WithMessage(Labels.ValidationRequired));
 
         _ = validator.RuleFor(request => request.Birthday)
-            .Must((request, date) => new Period(DateTime.UtcNow.AddYears(-100), DateTime.UtcNow).Contains(date?.ToDateTime(new TimeOnly(0)) ?? DateTime.UtcNow.AddYears(-50)))
+            .Must(date => new Period(DateTime.UtcNow.AddYears(-100), DateTime.UtcNow).Contains(date?.ToDateTime(new TimeOnly(0)) ?? DateTime.UtcNow.AddYears(-50)))
             .WithMessage(Labels.ValidationInterval);
 
         _ = validator.SetupValidationFor(request => request.City!, false);

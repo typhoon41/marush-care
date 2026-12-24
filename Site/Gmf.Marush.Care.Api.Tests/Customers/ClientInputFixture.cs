@@ -1,5 +1,4 @@
-﻿using System.Net;
-using Gmf.Marush.Care.Api.Tests.Customers.Sources;
+﻿using Gmf.Marush.Care.Api.Tests.Customers.Sources;
 
 namespace Gmf.Marush.Care.Api.Tests.Customers;
 

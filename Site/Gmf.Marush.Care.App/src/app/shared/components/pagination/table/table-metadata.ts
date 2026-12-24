@@ -7,7 +7,7 @@ export interface TableMetadata {
     onRowClick?: (id: string) => void;
 }
 
-export interface Column {
+interface Column {
     name: string;
     displayName: string;
     className?: string;

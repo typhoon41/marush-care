@@ -89,6 +89,6 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
             .Where(appointment => appointment.Id == appointmentId)
             .Select(appointment => new { appointment.Email, appointment.Language })
             .SingleOrDefaultAsync();
-        return string.IsNullOrWhiteSpace(result?.Email) ? null : (result!.Email!, result.Language ?? "sr");
+        return result is null || string.IsNullOrWhiteSpace(result.Email) ? null : (result.Email, result.Language ?? "sr");
     }
 }
