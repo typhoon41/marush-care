@@ -30,15 +30,21 @@ stages:
         solution: MarushCare.Ci.slnf
         version: 10.0.x
         testProjects: [ Site/Gmf.Marush.Care.Api.Tests ]
+        mutationWindowDays: 7
+        mutationTimeoutMinutes: 20
       node:
         path: Site/Gmf.Marush.Care.App
         version: 26.x
         coverageCommand: npm run test -- --coverage
         coverageDirectory: coverage/marush   # the Angular builder adds the project name
       siteUrl: https://test.marushcare.com/
-      sonarCloud:
-        organization: typhoon41
-        projectKey: typhoon41_marush-care
+      # The free SonarQube Cloud plan answers 403 for any branch but main, which fails the quality gate step.
+      ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/main') }}:
+        sonarCloud:
+          organization: typhoon41
+          projectKey: typhoon41_marush-care
+          # Without it the scan starts above both checkouts: no Git history, and toolkit and node_modules included.
+          properties: sonar.projectBaseDir=$(System.DefaultWorkingDirectory)
       changePaths: [ Site, Directory.Build.props, Directory.Packages.props, MarushCare.slnx, MarushCare.Ci.slnf ]
       pool:
         vmImage: windows-latest
