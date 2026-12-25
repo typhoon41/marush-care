@@ -1,6 +1,6 @@
 ---
 name: marush-testing
-description: Marush-only test facts on top of conventions:testing, conventions:nunit and conventions:vitest - where the API test project keeps its host, actors, readers, requests, outcomes and code books, the in-memory API host and what EF InMemory cannot prove, testhost.xml, the SSR snapshot check. Apply whenever writing, refactoring or reviewing a test in Site/Gmf.Marush.Care.Api.Tests or a *.spec.ts / tests/ file under Site/Gmf.Marush.Care.App.
+description: Marush-only test facts on top of conventions:testing, conventions:nunit and conventions:vitest - where the API test project keeps its host, actors, readers, requests, outcomes and code books, the in-memory API host and what EF InMemory cannot prove, the SSR snapshot check. Apply whenever writing, refactoring or reviewing a test in Site/Gmf.Marush.Care.Api.Tests or a *.spec.ts / tests/ file under Site/Gmf.Marush.Care.App.
 ---
 
 # Marush testing
@@ -27,7 +27,6 @@ Integration tests through an in-memory API host. Fixtures sit in feature folders
 - **One `MarushApiFactory` per fixture**, fixtures in parallel. Each factory has its own InMemory database, email pickup folder and log file.
 - Environment `Test`: captcha is skipped (it runs only in Production), the Node SSR process is not started, and email is captured by a recording decorator over `EmailClientStub`. Configuration lives in the test project's `appsettings.Test.json`, with fake values only.
 - **EF Core InMemory, not SQL Server.** It has no collation, no `decimal(10,2)` or max-length enforcement, no SQL cascades for untracked rows, and LINQ runs in memory. A rule that depends on any of these can't be proven here: say so in a `/// <remarks>` on the test.
-- Swagger loads `<entry assembly>.xml`. Under VSTest that is `testhost`, so the csproj copies the documentation file to `testhost.xml` after each build.
 - The booking window is relative to the server clock (`BookingWindow`), so booking dates are weekdays counted from today; calendar tests use fixed 2031 dates no other test in the fixture uses.
 
 ## Front end (`Site/Gmf.Marush.Care.App`)

@@ -4,7 +4,7 @@ Guidance for coding agents and contributors working in this repository.
 
 ## Project Overview
 
-**Marush: Space of Care** is a beauty salon management web app at [marushcare.com](https://marushcare.com). It is full-stack: an ASP.NET Core 10 API backend and an Angular 22 frontend, orchestrated locally with .NET Aspire.
+**Marush: Space of Care** is a beauty salon management web app at [marushcare.com](https://marushcare.com). It is full-stack: an ASP.NET Core 11 API backend and an Angular 22 frontend, orchestrated locally with .NET Aspire.
 
 ## Commands
 
@@ -59,7 +59,7 @@ Deployment/                     # Azure Pipelines CI/CD
 
 HTTP request → `TransactionFilter` wraps the call → `Controller` (FluentValidation on the model) → `Services/` → `Domain/` → `Infrastructure/` (EF Core).
 
-Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period, DomainConflictException), `GMForce.Bricks` (BaseDbContext, ApiRunner, transaction and domain-conflict filters, Autofac helpers, Swagger) and `GMForce.Emails` (MailKit email, OAuth2 SMTP, pickup-directory stub). Their sources live in github.com/typhoon41/nddd, nbricks and nmails.
+Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Entity<T>, ValueObject, Enumeration<T>, EntityDto, Period, DomainConflictException), `GMForce.Bricks` (BaseDbContext, ApiRunner, transaction and domain-conflict filters, Autofac helpers, FluentValidation filter, OpenAPI) and `GMForce.Emails` (MailKit email, OAuth2 SMTP, pickup-directory stub). Their sources live in github.com/typhoon41/nddd, nbricks and nmails.
 
 `TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped, the model is invalid or the result carries a status of 300 or more (`BadRequest()`, `NotFound()`). The owner's confirmed decision answers `204` and commits; a refused one (`404`, `409`) saves nothing. A refused login publishes its audit event itself for that reason (`UserService.Validate`). A `DomainConflictException` from an action becomes a `409 Conflict`.
 
@@ -67,13 +67,13 @@ Email goes out through Exchange Online with OAuth2 (`OAuthEmailModule`, `Microso
 
 Key controllers: `AppointmentController`, `CalendarController`, `CustomerController`, `UserController`.
 
-DI uses **Autofac**; JWT auth and Swagger are configured in `Site/Gmf.Marush.Care.Api/Program.cs`.
+DI uses **Autofac**; JWT auth and OpenAPI (Swagger UI at `/api`, outside Production) are configured in `Site/Gmf.Marush.Care.Api/Program.cs`.
 
 Behavior that looks wrong but is the owner's decision (unchecked booking prices, no roles, hard deletes, the captcha verdict) is listed in `DECISIONS.md`. Don't "fix" it without a new decision.
 
 ### Global Build Settings
 
-- `Directory.Build.props`: `Nullable=enable`, `TreatWarningsAsErrors=true`, targets .NET 10.0.
+- `Directory.Build.props`: `Nullable=enable`, `TreatWarningsAsErrors=true`, targets .NET 11.0.
 - `Directory.Packages.props`: central NuGet version pinning. All versions live here; individual `.csproj` files must not specify versions.
 
 ---
@@ -88,7 +88,7 @@ Coding conventions come from [typhoon41/toolkit](https://github.com/typhoon41/to
 
 ## Local Development Setup
 
-1. .NET 10.0 SDK
+1. .NET 11.0 SDK
 2. Node.js 26 (LTS)
 3. Docker Desktop, running
 4. Aspire CLI 17 on `PATH` (`irm https://aspire.dev/install.ps1 | iex`). The host builds against the CLI's bundle (ASPIRE013), and CI builds `MarushCare.Ci.slnf`, which leaves the host out.

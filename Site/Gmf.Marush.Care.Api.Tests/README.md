@@ -21,17 +21,14 @@ filters and validators, and changes only the edges:
 
 | Edge | Under test |
 |---|---|
-| Environment | `Test`, the name the test deployment uses. Captcha is skipped (it runs only in Production); Swagger is on. |
+| Environment | `Test`, the name the test deployment uses. Captcha is skipped (it runs only in Production); the OpenAPI document and Swagger UI are on. |
 | Configuration | `appsettings.Test.json`. Every value is a fake placeholder, never a real secret. |
 | SQL Server | EF Core InMemory, one database per fixture (`EnsureCreated` seeds the four `AppointmentStatus` rows). |
 | SMTP | `Smtp:UsePickupDirectory=true`, so `EmailClientStub` writes `.eml` files to a temporary folder. `RecordingEmailClient` decorates it and records each email in `EmailOutbox`, which can also simulate an unreachable recipient. |
 | Node.js SSR | `NodeJsRunnerService` is removed (Program.cs registers it outside Development). |
 | Domain events | `RecordingDomainEventsHandler` decorates the real handler and records what was published after a commit. |
 
-Two hosting traps, both worked around in the factory:
-
-- `ConfigureTestContainer` is ignored under minimal hosting. Autofac changes go through `builder.ConfigureContainer` in `CreateHost`, which runs after Program's own `ConfigureContainer`.
-- `SwaggerExtensions` loads `<entry assembly>.xml`. Under VSTest the entry assembly is `testhost`, so this project generates its XML documentation file and copies it to `testhost.xml` after each build (`CopyDocumentationForTestHost` in the csproj).
+`ConfigureTestContainer` is ignored under minimal hosting. Autofac changes go through `builder.ConfigureContainer` in the factory's `CreateHost`, which runs after Program's own `ConfigureContainer`.
 
 Clients use `https://localhost`, as production is served over HTTPS. The pipeline ends with `UseHttpsRedirection`, so an HTTP request that matches no endpoint could get a redirect instead of a 404.
 
