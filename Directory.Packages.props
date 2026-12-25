@@ -24,8 +24,11 @@
              GHSA-r5w3-c3gf-w53h. -->
         <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(DotnetVersion)" />
         <PackageVersion Include="YamlDotNet" Version="18.1.2" />
+        <!-- Every project, through Directory.Build.targets -->
+        <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
         <!-- Test tooling (Site/Gmf.Marush.Care.Api.Tests) -->
         <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+        <PackageVersion Include="FakeItEasy" Version="9.0.1" />
         <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
