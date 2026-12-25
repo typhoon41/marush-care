@@ -1,16 +1,25 @@
-﻿using GMForce.NDDD.Contracts;
+﻿using System.Linq.Expressions;
+using GMForce.NDDD.Contracts;
 using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Customers;
+using Gmf.Marush.Care.Infrastructure.Data.Projections;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gmf.Marush.Care.Infrastructure.Data.Repositories;
 
 public class CustomerRetrievalRepository(DbContext context) : ICustomerRetrievalRepository
 {
+    // The first email and phone in key order, the same ones a loaded client gives in MapToCustomer.
+    private static readonly Expression<Func<CustomerDto, Customer>> ToCustomer = customer => new Customer(
+        customer.Id, customer.Name, customer.Surname,
+        customer.Emails.OrderBy(email => email.Email).Select(email => email.Email).FirstOrDefault() ?? string.Empty,
+        customer.Phones.OrderBy(phone => phone.PhoneNumber).Select(phone => phone.PhoneNumber).FirstOrDefault() ?? string.Empty);
+
     private readonly DbSet<CustomerDto> _customers = context.Set<CustomerDto>();
 
-    // A client created on the calendar has no email yet, so its phone alone identifies it.
+    // A client created on the calendar has no email yet, so its phone alone identifies it. The client is loaded whole,
+    // because ScheduleExisting books for it in the same context.
     public Customer? FindCustomerBy(string email, string phone)
     {
         var withPhone = _customers
@@ -24,8 +33,7 @@ public class CustomerRetrievalRepository(DbContext context) : ICustomerRetrieval
 
     public async Task<(IEnumerable<Customer> Results, int TotalCount)> GetAll(string? byFullName, IPaginateRequest request)
     {
-        IQueryable<CustomerDto> entities = _customers.Include(customer => customer.Phones).Include(customer => customer.Emails)
-                .Include(customer => customer.Properties);
+        IQueryable<CustomerDto> entities = _customers;
 
         if (!string.IsNullOrWhiteSpace(byFullName))
         {
@@ -40,33 +48,28 @@ public class CustomerRetrievalRepository(DbContext context) : ICustomerRetrieval
         var paginatedResult = await orderedResult
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
+            .Select(ToCustomer)
             .ToListAsync();
 
-        return (paginatedResult.Select(dto => dto.MapToCustomer()), entities.Count());
+        return (paginatedResult, await entities.CountAsync());
     }
 
     // SQL Server's collation makes the comparison ignore case, as the client search does.
-    public async Task<IReadOnlyList<Customer>> FindByFullName(string fullName)
-    {
-        var matches = await _customers
-            .Include(customer => customer.Phones)
-            .Include(customer => customer.Emails)
+    public async Task<IReadOnlyList<Customer>> FindByFullName(string fullName) =>
+        await _customers
             .Where(customer => customer.Name + " " + customer.Surname == fullName)
             .OrderBy(customer => customer.Name).ThenBy(customer => customer.Surname)
+            .Select(ToCustomer)
             .ToListAsync();
-        return [.. matches.Select(match => match.MapToCustomer())];
-    }
 
     public async Task<CustomerDetails?> GetById(Guid id)
     {
-        var customerFound = await _customers
-            .Include(customer => customer.Emails)
-            .Include(customer => customer.Phones)
-            .Include(customer => customer.Properties)
-            .Include(customer => customer.Appointments)
-            .ThenInclude(appointment => appointment.Status)
+        var card = await _customers
+            .AsNoTracking()
             .AsSplitQuery()
-            .SingleOrDefaultAsync(customer => customer.Id == id);
-        return customerFound?.MapToDetails();
+            .Where(customer => customer.Id == id)
+            .Select(CustomerCardRow.Projection)
+            .SingleOrDefaultAsync();
+        return card?.ToDomain();
     }
 }

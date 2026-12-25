@@ -3,6 +3,7 @@ using Gmf.Marush.Care.Domain.Enumerations;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Appointments;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Calendar;
+using Gmf.Marush.Care.Infrastructure.Data.Projections;
 using Microsoft.EntityFrameworkCore;
 
 namespace Gmf.Marush.Care.Infrastructure.Data.Repositories;
@@ -15,18 +16,15 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
     private readonly DbSet<CalendarEntryDto> _entries = context.Set<CalendarEntryDto>();
     private readonly DbSet<CalendarNoteDto> _notes = context.Set<CalendarNoteDto>();
 
-    private IQueryable<CalendarEntryDto> EntriesWithDetails => _entries
-        .Include(entry => entry.Appointment.Customer)
-        .Include(entry => entry.Appointment.Treatments);
-
     public async Task<IEnumerable<CalendarEntry>> GetEntriesForWeek(DateOnly weekStart)
     {
         var week = CalendarWeekRange.For(weekStart);
-        var dtos = await EntriesWithDetails
+        var rows = await _entries
             .Where(entry => entry.Appointment.ScheduledFor >= week.StartDate && entry.Appointment.ScheduledFor <= week.EndDate)
             .OrderBy(entry => entry.Appointment.ScheduledFor)
+            .Select(CalendarEntryRow.Projection)
             .ToListAsync();
-        return dtos.Select(entry => entry.ToDomain());
+        return rows.Select(row => row.ToDomain());
     }
 
     // Occupied by anything the calendar draws: an entry, or an online request that has no entry yet.
@@ -54,33 +52,32 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
 
     public async Task<CalendarEntry?> GetEntryById(Guid id)
     {
-        var dto = await EntriesWithDetails.SingleOrDefaultAsync(entry => entry.Id == id);
-        return dto?.ToDomain();
+        var row = await _entries.Where(entry => entry.Id == id).Select(CalendarEntryRow.Projection).SingleOrDefaultAsync();
+        return row?.ToDomain();
     }
 
     public async Task<IEnumerable<CalendarNote>> GetNotesForWeek(DateOnly weekStart)
     {
         var week = CalendarWeekRange.For(weekStart);
-        var dtos = await _notes
+        return await _notes
             .Where(note => note.Date >= week.FirstDay && note.Date <= week.LastDay)
+            .OrderBy(note => note.Date).ThenBy(note => note.NoteType)
+            .Select(note => new CalendarNote(note.Id, note.Date, CalendarNoteType.From(note.NoteType), note.Content))
             .ToListAsync();
-        return dtos.Select(note => note.ToDomain());
     }
 
     public async Task<IEnumerable<CalendarAppointment>> GetPublicAppointmentsForWeek(DateOnly weekStart)
     {
         var week = CalendarWeekRange.For(weekStart);
-        var dtos = await context.Set<AppointmentDto>()
-            .Include(appointment => appointment.Customer)
-            .Include(appointment => appointment.Status)
-            .Include(appointment => appointment.Treatments)
+        var rows = await context.Set<AppointmentDto>()
             .Where(appointment => appointment.ScheduledFor >= week.StartDate && appointment.ScheduledFor <= week.EndDate
                                   && StatusesVisibleInCalendar.Contains(appointment.Status.Id)
                                   && !_entries.Any(entry => entry.AppointmentId == appointment.Id))
             .OrderBy(appointment => appointment.ScheduledFor)
+            .Select(OnlineRequestRow.Projection)
             .ToListAsync();
 
-        return dtos.Select(appointment => appointment.MapToCalendarAppointment());
+        return rows.Select(row => row.ToDomain());
     }
 
     public async Task<(string Email, string Language)?> GetAppointmentContact(Guid appointmentId)
