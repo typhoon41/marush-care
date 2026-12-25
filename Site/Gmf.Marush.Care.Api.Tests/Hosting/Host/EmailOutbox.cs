@@ -4,8 +4,8 @@ using GMForce.Emails.Models;
 namespace Gmf.Marush.Care.Api.Tests.Hosting.Host;
 
 /// <summary>
-/// Every email the API handed to its email client, in sending order. EmailClientStub's pickup files cannot serve as the
-/// record: each is named after DateTime.UtcNow.Ticks, so two emails sent within one clock tick overwrite each other.
+/// Every email the API handed to its email client, in sending order: EmailClientStub's pickup files keep no order within
+/// one millisecond.
 /// </summary>
 public sealed class EmailOutbox
 {

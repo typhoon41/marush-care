@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using GMForce.NDDD.Contracts;
 using GMForce.Emails.Contracts;
@@ -26,6 +26,8 @@ public class AppointmentRescheduledHandler(ISendEmailTemplate emailService, Cont
         var culture = CultureInfo.CurrentCulture;
         var template = new AppointmentRescheduledTemplate(contactSettings.PhoneNumber,
             rescheduled.Previous.Format(culture), rescheduled.Current.Format(culture));
-        await emailService.Send(rescheduled.Email, template, Labels.AppointmentRescheduledTitle);
+
+        // The handler's token is the host stopping; a restart must not cut off an email being sent.
+        await emailService.Send(rescheduled.Email, template, Labels.AppointmentRescheduledTitle, CancellationToken.None);
     }
 }

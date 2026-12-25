@@ -20,14 +20,13 @@ using Serilog;
 
 [assembly: ApiController]
 [assembly: NeutralResourcesLanguage("sr")]
-var swaggerSettings = new OpenApiSettings
+var openApiSettings = new OpenApiSettings
 {
     Email = "office@marushcare.com",
     Location = "https://marushcare.com",
     ApiDetails = new ApiDetails { Description = "Marush - Space of care API V1", Version = "v1" },
     Title = "Marush - Space of care API",
-    Description = "API supports all requests needed for \"Marush - Space of care\" website to work properly.",
-    OnConfiguringSwagger = (options) => options.SetupSwaggerSecurity()
+    Description = "API supports all requests needed for \"Marush - Space of care\" website to work properly."
 };
 
 new ApiRunner()
@@ -59,7 +58,7 @@ void ApplicationCallback(WebApplicationBuilder builder, WebApplication applicati
     _ = application.UseRateLimiter();
     _ = application.UseAuthentication();
     _ = application.UseAuthorization();
-    application.UseSwaggerIn(builder.Environment, swaggerSettings.ApiDetails);
+    application.MapApiDocumentation(openApiSettings.ApiDetails);
     _ = application.UseSerilogRequestLogging();
 }
 
@@ -101,5 +100,7 @@ void ServiceCallback(WebApplicationBuilder builder)
     }
 
     _ = builder.Services.AddHostedService<AuditLoggingService>();
-    builder.Services.AddSwaggerIn(builder.Environment, swaggerSettings);
+    _ = builder.Services.AddOpenApi(openApiSettings.ApiDetails.Version, options => options
+        .DescribeWith(openApiSettings)
+        .SecureWithBearer());
 }
