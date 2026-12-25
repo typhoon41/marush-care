@@ -13,7 +13,7 @@ public record CustomerDto : EntityDto
     public IList<CustomerPhoneDto> Phones { get; } = [];
     public IList<CustomerEmailDto> Emails { get; } = [];
 
-    public static CustomerDto MapFrom(CustomerDto target, CustomerDetails customer, UserDto user)
+    public static CustomerDto MapFrom(CustomerDto target, CustomerDetails customer, UserDto user, DateTimeOffset editedAt)
     {
         target.Name = customer.Name;
         target.Surname = customer.Surname;
@@ -25,7 +25,7 @@ public record CustomerDto : EntityDto
         target.Properties.Allergies = customer.Allergies ?? string.Empty;
         target.Properties.Comments = customer.Comments ?? string.Empty;
         target.Properties.Notes = customer.Remarks ?? string.Empty;
-        target.Properties.LastEditAt = DateTime.UtcNow;
+        target.Properties.LastEditAt = editedAt.UtcDateTime;
         target.Properties.LastEditedBy = user;
 
         return target;
