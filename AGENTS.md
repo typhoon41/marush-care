@@ -65,6 +65,8 @@ Shared building blocks come from the GMForce NuGet packages: `GMForce.NDDD` (Ent
 
 `TransactionFilter` calls `SaveChangesAsync()` unless an exception escaped, the model is invalid or the result carries a status of 300 or more (`BadRequest()`, `NotFound()`). The owner's confirmed decision answers `204` and commits; a refused one (`404`, `409`) saves nothing. A refused login publishes its audit event itself for that reason (`UserService.Validate`). A `DomainConflictException` from an action becomes a `409 Conflict`.
 
+A client that disconnects cancels its queries through the request's `CancellationToken`, and `AbandonedRequestFilter` ends the request with `499` instead of an error email. The owner's decision takes no token: it emails the client before the commit, so it must finish once started.
+
 Email goes out through Exchange Online with OAuth2 (`OAuthEmailModule`, `MicrosoftEntraTokenProvider`): an Entra ID app registration with `SMTP.SendAsApp`, configured in `Smtp:Application`. Exchange Online refuses SMTP basic auth (`535 5.7.139`).
 
 Key controllers: `AppointmentController`, `CalendarController`, `CustomerController`, `UserController`.

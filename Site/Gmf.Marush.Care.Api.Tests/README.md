@@ -47,7 +47,7 @@ Whatever depends on these needs a SQL Server run.
 
 | Folder | Holds |
 |---|---|
-| `Booking/`, `Calendar/`, `Customers/`, `Security/` | One `<Subject>Fixture` per behavior; each area keeps its `*Data` rows and `*Source` classes in `Sources/`. |
+| `Booking/`, `Calendar/`, `Customers/`, `Failures/`, `Security/` | One `<Subject>Fixture` per behavior; each area keeps its `*Data` rows and `*Source` classes in `Sources/`. |
 | `CodeBooks/` | Named values several fixtures share: pages, API routes, email subjects, languages, salon hours, money limits, JWT settings. |
 | `Hosting/Host/` | The in-memory API, its recording decorators, polling and the `ShouldEqual` assertion. |
 | `Hosting/Actors/` | Who calls the API: `PublicSite`, `SalonDesk`, `SalonOwner`, `LoginForm`, `StaffAccount`. |

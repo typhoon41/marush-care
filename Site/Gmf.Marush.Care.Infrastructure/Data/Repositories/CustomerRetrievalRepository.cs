@@ -20,18 +20,19 @@ public class CustomerRetrievalRepository(DbContext context) : ICustomerRetrieval
 
     // A client created on the calendar has no email yet, so its phone alone identifies it. The client is loaded whole,
     // because ScheduleExisting books for it in the same context.
-    public Customer? FindCustomerBy(string email, string phone)
+    public async Task<Customer?> FindCustomerBy(string email, string phone, CancellationToken cancellationToken)
     {
         var withPhone = _customers
             .Include(customer => customer.Emails)
             .Include(customer => customer.Phones)
             .Where(customer => customer.Phones.Any(customerPhone => customerPhone.PhoneNumber == phone));
-        var entity = withPhone.FirstOrDefault(customer => customer.Emails.Any(customerEmail => customerEmail.Email == email))
-            ?? withPhone.FirstOrDefault(customer => !customer.Emails.Any());
+        var entity = await withPhone.FirstOrDefaultAsync(customer => customer.Emails.Any(customerEmail => customerEmail.Email == email), cancellationToken)
+            ?? await withPhone.FirstOrDefaultAsync(customer => !customer.Emails.Any(), cancellationToken);
         return entity?.MapToCustomer();
     }
 
-    public async Task<(IEnumerable<Customer> Results, int TotalCount)> GetAll(string? byFullName, IPaginateRequest request)
+    public async Task<(IEnumerable<Customer> Results, int TotalCount)> GetAll(string? byFullName, IPaginateRequest request,
+        CancellationToken cancellationToken)
     {
         IQueryable<CustomerDto> entities = _customers;
 
@@ -49,27 +50,27 @@ public class CustomerRetrievalRepository(DbContext context) : ICustomerRetrieval
             .Skip((request.PageNumber - 1) * request.PageSize)
             .Take(request.PageSize)
             .Select(ToCustomer)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
-        return (paginatedResult, await entities.CountAsync());
+        return (paginatedResult, await entities.CountAsync(cancellationToken));
     }
 
     // SQL Server's collation makes the comparison ignore case, as the client search does.
-    public async Task<IReadOnlyList<Customer>> FindByFullName(string fullName) =>
+    public async Task<IReadOnlyList<Customer>> FindByFullName(string fullName, CancellationToken cancellationToken) =>
         await _customers
             .Where(customer => customer.Name + " " + customer.Surname == fullName)
             .OrderBy(customer => customer.Name).ThenBy(customer => customer.Surname)
             .Select(ToCustomer)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
-    public async Task<CustomerDetails?> GetById(Guid id)
+    public async Task<CustomerDetails?> GetById(Guid id, CancellationToken cancellationToken)
     {
         var card = await _customers
             .AsNoTracking()
             .AsSplitQuery()
             .Where(customer => customer.Id == id)
             .Select(CustomerCardRow.Projection)
-            .SingleOrDefaultAsync();
+            .SingleOrDefaultAsync(cancellationToken);
         return card?.ToDomain();
     }
 }

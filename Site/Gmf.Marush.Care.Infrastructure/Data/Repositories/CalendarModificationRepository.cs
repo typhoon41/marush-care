@@ -1,4 +1,4 @@
-using Gmf.Marush.Care.Domain.Contracts.Repositories;
+﻿using Gmf.Marush.Care.Domain.Contracts.Repositories;
 using Gmf.Marush.Care.Domain.Models;
 using Gmf.Marush.Care.Infrastructure.Data.Entities.Calendar;
 using Microsoft.EntityFrameworkCore;
@@ -12,9 +12,9 @@ public class CalendarModificationRepository(DbContext context) : ICalendarModifi
     private readonly CalendarEntryAppointments _appointments = new(context);
 
     // False when the online request or the customer the entry is for does not exist; nothing is changed then.
-    public async Task<bool> AddEntry(CalendarEntry entry)
+    public async Task<bool> AddEntry(CalendarEntry entry, CancellationToken cancellationToken)
     {
-        var appointment = await _appointments.For(entry);
+        var appointment = await _appointments.For(entry, cancellationToken);
         if (appointment is null)
         {
             return false;
@@ -35,17 +35,17 @@ public class CalendarModificationRepository(DbContext context) : ICalendarModifi
             Appointment = appointment
         };
 
-        _ = await _entries.AddAsync(dto);
+        _ = await _entries.AddAsync(dto, cancellationToken);
         return true;
     }
 
     // False when the entry or its new customer does not exist; nothing is changed then.
-    public async Task<bool> UpdateEntry(Guid id, CalendarEntry entry)
+    public async Task<bool> UpdateEntry(Guid id, CalendarEntry entry, CancellationToken cancellationToken)
     {
         var dto = await _entries
             .Include(existing => existing.Appointment.Treatments)
-            .SingleOrDefaultAsync(existing => existing.Id == id);
-        if (dto is null || !await _appointments.Reassign(dto.Appointment, entry.CustomerId))
+            .SingleOrDefaultAsync(existing => existing.Id == id, cancellationToken);
+        if (dto is null || !await _appointments.Reassign(dto.Appointment, entry.CustomerId, cancellationToken))
         {
             return false;
         }
@@ -57,11 +57,11 @@ public class CalendarModificationRepository(DbContext context) : ICalendarModifi
         return true;
     }
 
-    public async Task<bool> DeleteEntry(Guid id)
+    public async Task<bool> DeleteEntry(Guid id, CancellationToken cancellationToken)
     {
         var dto = await _entries
             .Include(entry => entry.Appointment)
-            .SingleOrDefaultAsync(entry => entry.Id == id);
+            .SingleOrDefaultAsync(entry => entry.Id == id, cancellationToken);
         if (dto is null)
         {
             return false;
@@ -72,22 +72,22 @@ public class CalendarModificationRepository(DbContext context) : ICalendarModifi
         return true;
     }
 
-    public async Task UpsertNote(CalendarNote note)
+    public async Task UpsertNote(CalendarNote note, CancellationToken cancellationToken)
     {
         var existing = await _notes
-            .SingleOrDefaultAsync(dto => dto.Date == note.Date && dto.NoteType == note.Type.Value);
+            .SingleOrDefaultAsync(dto => dto.Date == note.Date && dto.NoteType == note.Type.Value, cancellationToken);
         if (existing is null)
         {
-            _ = await _notes.AddAsync(CalendarNoteDto.FromDomain(note));
+            _ = await _notes.AddAsync(CalendarNoteDto.FromDomain(note), cancellationToken);
             return;
         }
 
         existing.Content = note.Content;
     }
 
-    public async Task<bool> DeleteNote(Guid id)
+    public async Task<bool> DeleteNote(Guid id, CancellationToken cancellationToken)
     {
-        var dto = await _notes.FindAsync(id);
+        var dto = await _notes.FindAsync([id], cancellationToken);
         if (dto is null)
         {
             return false;

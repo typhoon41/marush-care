@@ -9,7 +9,7 @@ The rules are in the `conventions:testing`, `conventions:nunit` and `conventions
 
 ## API tests (`Site/Gmf.Marush.Care.Api.Tests`)
 
-Integration tests through an in-memory API host. Fixtures sit in feature folders (`Booking`, `Calendar`, `Customers`, `Security`), each with a `Sources/` folder for its `*Data` / `*Source` rows. Shared test code:
+Integration tests through an in-memory API host. Fixtures sit in feature folders (`Booking`, `Calendar`, `Customers`, `Failures`, `Security`), each with a `Sources/` folder for its `*Data` / `*Source` rows. Shared test code:
 
 | Folder | Holds |
 |---|---|

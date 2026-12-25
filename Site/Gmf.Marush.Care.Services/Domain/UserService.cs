@@ -17,13 +17,13 @@ public class UserService(IStoreEvents integrationEvents, IUserRepository userRep
 {
     private readonly PasswordHasher<ExistingUser> _passwordHasher = new();
 
-    public async Task<bool> Create(User user)
+    public async Task<bool> Create(User user, CancellationToken cancellationToken)
     {
         try
         {
             var hashedPassword = _passwordHasher.HashPassword(new ExistingUser(user.Id, user.Username, user.Password), user.Password);
             var newUser = user.CloneWith(hashedPassword);
-            await userRepository.Create(newUser);
+            await userRepository.Create(newUser, cancellationToken);
             return true;
         }
         catch
@@ -32,13 +32,13 @@ public class UserService(IStoreEvents integrationEvents, IUserRepository userRep
         }
     }
 
-    public async Task<(bool Failure, Guid UserId)> Validate(User given)
+    public async Task<(bool Failure, Guid UserId)> Validate(User given, CancellationToken cancellationToken)
     {
-        var existingUser = await userRepository.FindUserBy(given.Username);
+        var existingUser = await userRepository.FindUserBy(given.Username, cancellationToken);
         if (existingUser is not null &&
             _passwordHasher.VerifyHashedPassword(existingUser, existingUser.Password, given.Password) == PasswordVerificationResult.Success)
         {
-            await userRepository.AuditAuthenticationOf(existingUser, given.RequestDetails);
+            await userRepository.AuditAuthenticationOf(existingUser, given.RequestDetails, cancellationToken);
             return (false, existingUser.Id);
         }
 

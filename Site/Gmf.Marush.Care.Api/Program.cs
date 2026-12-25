@@ -88,7 +88,7 @@ void ServiceCallback(WebApplicationBuilder builder)
     builder.AddRateLimits();
     builder.AddAuthentication();
     _ = builder.Services.AddAuthorization();
-    _ = builder.Services.AddMvc([], [new DateOnlyJsonConverter()], marushAssembly.Api);
+    _ = builder.Services.AddMvc([filters => filters.Add<AbandonedRequestFilter>()], [new DateOnlyJsonConverter()], marushAssembly.Api);
 
     if (builder.Environment.IsDevelopment())
     {

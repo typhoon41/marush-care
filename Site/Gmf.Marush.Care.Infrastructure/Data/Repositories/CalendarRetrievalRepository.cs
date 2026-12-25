@@ -16,20 +16,20 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
     private readonly DbSet<CalendarEntryDto> _entries = context.Set<CalendarEntryDto>();
     private readonly DbSet<CalendarNoteDto> _notes = context.Set<CalendarNoteDto>();
 
-    public async Task<IEnumerable<CalendarEntry>> GetEntriesForWeek(DateOnly weekStart)
+    public async Task<IEnumerable<CalendarEntry>> GetEntriesForWeek(DateOnly weekStart, CancellationToken cancellationToken)
     {
         var week = CalendarWeekRange.For(weekStart);
         var rows = await _entries
             .Where(entry => entry.Appointment.ScheduledFor >= week.StartDate && entry.Appointment.ScheduledFor <= week.EndDate)
             .OrderBy(entry => entry.Appointment.ScheduledFor)
             .Select(CalendarEntryRow.Projection)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
         return rows.Select(row => row.ToDomain());
     }
 
     // Occupied by anything the calendar draws: an entry, or an online request that has no entry yet.
     // Back-to-back periods do not count, and neither does the appointment the caller is saving.
-    public async Task<bool> IsOccupied(CalendarBooking booking)
+    public async Task<bool> IsOccupied(CalendarBooking booking, CancellationToken cancellationToken)
     {
         var period = booking.Period;
         var defaultHours = AppointmentDto.DefaultDuration.TotalHours;
@@ -44,29 +44,32 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
                 IsVisibleRequest = StatusesVisibleInCalendar.Contains(appointment.Status.Id)
             })
             .AnyAsync(taken => (taken.HasEntry || taken.IsVisibleRequest)
-                               && taken.ScheduledFor < period.EndDate && taken.End > period.StartDate);
+                               && taken.ScheduledFor < period.EndDate && taken.End > period.StartDate, cancellationToken);
     }
 
-    public async Task<bool> IsNonWorkingDay(DateOnly day) =>
-        await _notes.AnyAsync(note => note.Date == day && note.NoteType == CalendarNoteType.NonWorkingDay.Value);
+    public async Task<bool> IsNonWorkingDay(DateOnly day, CancellationToken cancellationToken) =>
+        await _notes.AnyAsync(note => note.Date == day && note.NoteType == CalendarNoteType.NonWorkingDay.Value, cancellationToken);
 
-    public async Task<CalendarEntry?> GetEntryById(Guid id)
+    public async Task<CalendarEntry?> GetEntryById(Guid id, CancellationToken cancellationToken)
     {
-        var row = await _entries.Where(entry => entry.Id == id).Select(CalendarEntryRow.Projection).SingleOrDefaultAsync();
+        var row = await _entries
+            .Where(entry => entry.Id == id)
+            .Select(CalendarEntryRow.Projection)
+            .SingleOrDefaultAsync(cancellationToken);
         return row?.ToDomain();
     }
 
-    public async Task<IEnumerable<CalendarNote>> GetNotesForWeek(DateOnly weekStart)
+    public async Task<IEnumerable<CalendarNote>> GetNotesForWeek(DateOnly weekStart, CancellationToken cancellationToken)
     {
         var week = CalendarWeekRange.For(weekStart);
         return await _notes
             .Where(note => note.Date >= week.FirstDay && note.Date <= week.LastDay)
             .OrderBy(note => note.Date).ThenBy(note => note.NoteType)
             .Select(note => new CalendarNote(note.Id, note.Date, CalendarNoteType.From(note.NoteType), note.Content))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
     }
 
-    public async Task<IEnumerable<CalendarAppointment>> GetPublicAppointmentsForWeek(DateOnly weekStart)
+    public async Task<IEnumerable<CalendarAppointment>> GetPublicAppointmentsForWeek(DateOnly weekStart, CancellationToken cancellationToken)
     {
         var week = CalendarWeekRange.For(weekStart);
         var rows = await context.Set<AppointmentDto>()
@@ -75,17 +78,17 @@ public class CalendarRetrievalRepository(DbContext context) : ICalendarRetrieval
                                   && !_entries.Any(entry => entry.AppointmentId == appointment.Id))
             .OrderBy(appointment => appointment.ScheduledFor)
             .Select(OnlineRequestRow.Projection)
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         return rows.Select(row => row.ToDomain());
     }
 
-    public async Task<(string Email, string Language)?> GetAppointmentContact(Guid appointmentId)
+    public async Task<(string Email, string Language)?> GetAppointmentContact(Guid appointmentId, CancellationToken cancellationToken)
     {
         var result = await context.Set<AppointmentDto>()
             .Where(appointment => appointment.Id == appointmentId)
             .Select(appointment => new { appointment.Email, appointment.Language })
-            .SingleOrDefaultAsync();
+            .SingleOrDefaultAsync(cancellationToken);
         return result is null || string.IsNullOrWhiteSpace(result.Email) ? null : (result.Email, result.Language ?? "sr");
     }
 }

@@ -31,9 +31,9 @@ public class AppointmentController(IAppointmentService appointmentService, Conta
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
-    public async Task<IActionResult> Post([FromBody][Required] AppointmentRequest data)
+    public async Task<IActionResult> Post([FromBody][Required] AppointmentRequest data, CancellationToken cancellationToken)
     {
-        var appointmentId = await _appointmentService.Schedule(data.Customer, data.Period(), data.Selection);
+        var appointmentId = await _appointmentService.Schedule(data.Customer, data.Period(), data.Selection, cancellationToken);
         var notificationDetails = new NotificationDetails
         {
             PrimaryTemplate = CustomerTemplateFrom(data),
