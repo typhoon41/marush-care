@@ -27,11 +27,6 @@ public class AppointmentRequestValidator : AbstractValidator<AppointmentRequest>
             .WithMessage(Labels.ValidationRequired)
             .Must(OnlineBookingHours.Offers)
             .WithMessage(Labels.ValidationInterval);
-        _ = RuleFor(appointment => appointment.Email)
-            .NotNull()
-            .WithMessage(Labels.ValidationRequired)
-            .EmailAddress()
-            .WithMessage(Labels.ValidationEmail);
         _ = RuleFor(request => request.Sum)
             .Must(sum => sum is >= 0 and <= (int)AppointmentConfiguration.MaximumMoney)
             .WithMessage(Labels.ValidationLength);
