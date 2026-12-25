@@ -12,7 +12,8 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Gmf.Marush.Care.Services.Domain;
 
-public class UserService(IStoreEvents integrationEvents, IUserRepository userRepository, JwtSettings jwtSettings, ILogger<UserService> logger) : IUserService
+public class UserService(IStoreEvents integrationEvents, IUserRepository userRepository, JwtSettings jwtSettings, TimeProvider clock,
+    ILogger<UserService> logger) : IUserService
 {
     private readonly PasswordHasher<ExistingUser> _passwordHasher = new();
 
@@ -59,7 +60,7 @@ public class UserService(IStoreEvents integrationEvents, IUserRepository userRep
             issuer: jwtSettings.Issuer,
             audience: jwtSettings.Audience,
             claims: claims,
-            expires: DateTime.UtcNow.AddMinutes(jwtSettings.TokenExpiryTime),
+            expires: clock.GetUtcNow().UtcDateTime.AddMinutes(jwtSettings.TokenExpiryTime),
             signingCredentials: credentials
         );
 

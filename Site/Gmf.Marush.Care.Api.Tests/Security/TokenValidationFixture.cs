@@ -33,7 +33,7 @@ public sealed class TokenValidationFixture
 
     private string Crafted(CraftedTokenData token)
     {
-        var expires = DateTime.UtcNow.AddMinutes(token.ExpiresInMinutes);
+        var expires = TimeProvider.System.GetUtcNow().UtcDateTime.AddMinutes(token.ExpiresInMinutes);
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(token.Key ?? _factory.Setting(JwtSetting.Key)));
         var crafted = new JwtSecurityToken(token.Issuer ?? _factory.Setting(JwtSetting.Issuer), token.Audience ?? _factory.Setting(JwtSetting.Audience),
             [new Claim(ClaimTypes.Name, "crafted"), new Claim(JwtRegisteredClaimNames.Sub, Guid.NewGuid().ToString())],

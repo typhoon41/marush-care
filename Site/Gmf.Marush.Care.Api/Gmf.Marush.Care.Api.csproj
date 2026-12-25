@@ -1,7 +1,5 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
     <PropertyGroup>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <NoWarn>$(NoWarn);1591;NU1702</NoWarn>
         <UserSecretsId>f97807d1-719f-4672-8f27-c10ee3945118</UserSecretsId>
         <EnableDefaultContentItems>false</EnableDefaultContentItems>
         <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>

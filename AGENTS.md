@@ -37,6 +37,8 @@ dotnet ef migrations add <Name> \
   --startup-project Gmf.Marush.Care.Host
 ```
 
+EF Core 11 names the class `_<timestamp>_<Name>` and adds `using System;`, and the build refuses both (CA1707, IDE0005). Rename the class to `<Name>` in the migration and its `.Designer.cs`, and remove the unused using. The migration id in the `[Migration]` attribute stays.
+
 The local database is migrated by the API on startup. A manual `dotnet ef database update` needs `--connection` (see `Site/Gmf.Marush.Care.Infrastructure/MigrationCommands.md`).
 
 ## Architecture
@@ -73,7 +75,8 @@ Behavior that looks wrong but is the owner's decision (unchecked booking prices,
 
 ### Global Build Settings
 
-- `Directory.Build.props`: `Nullable=enable`, `TreatWarningsAsErrors=true`, targets .NET 11.0.
+- `Directory.Build.props`, `Directory.Build.targets`, `.editorconfig` and `BannedSymbols*.txt` come from toolkit's `/conventions:dotnet-build`, which also updates them. Only the first `PropertyGroup` of `Directory.Build.props` and the end of `.editorconfig` belong to this repository.
+- CI restores in locked mode: commit every changed `packages.lock.json`.
 - `Directory.Packages.props`: central NuGet version pinning. All versions live here; individual `.csproj` files must not specify versions.
 
 ---

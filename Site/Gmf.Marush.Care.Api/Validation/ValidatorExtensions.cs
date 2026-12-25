@@ -1,6 +1,5 @@
 ﻿using System.Linq.Expressions;
 using FluentValidation;
-using GMForce.NDDD.Abstractions;
 using Gmf.Marush.Care.Api.Models.Customers;
 using Gmf.Marush.Care.Api.Resources;
 using Gmf.Marush.Care.Domain.Models;
@@ -34,7 +33,7 @@ public static class ValidatorExtensions
             .Matches(Customer.PhoneRegex)
             .WithMessage(Labels.ValidationPhone);
 
-    public static void SetupCustomerRules<T>(this AbstractValidator<T> validator) where T : NewCustomerDto
+    public static void SetupCustomerRules<T>(this AbstractValidator<T> validator, TimeProvider clock) where T : NewCustomerDto
     {
         _ = validator.SetupValidationFor(request => request.Name);
         _ = validator.SetupValidationFor(request => request.Surname);
@@ -68,7 +67,7 @@ public static class ValidatorExtensions
                     .WithMessage(Labels.ValidationRequired));
 
         _ = validator.RuleFor(request => request.Birthday)
-            .Must(date => new Period(DateTime.UtcNow.AddYears(-100), DateTime.UtcNow).Contains(date?.ToDateTime(new TimeOnly(0)) ?? DateTime.UtcNow.AddYears(-50)))
+            .Must(birthday => birthday is not { } given || new BirthdayWindow(SalonTimeZone.Today(clock)).Contains(given))
             .WithMessage(Labels.ValidationInterval);
 
         _ = validator.SetupValidationFor(request => request.City!, false);

@@ -5,8 +5,8 @@ namespace Gmf.Marush.Care.Api.Validation;
 
 public class CustomerDtoValidator : AbstractValidator<CustomerDto>
 {
-    public CustomerDtoValidator()
+    public CustomerDtoValidator(TimeProvider clock)
     {
-        this.SetupCustomerRules();
+        this.SetupCustomerRules(clock);
     }
 }

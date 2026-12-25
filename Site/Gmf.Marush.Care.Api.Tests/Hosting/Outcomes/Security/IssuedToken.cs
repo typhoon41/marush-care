@@ -11,7 +11,7 @@ public sealed record IssuedToken(string Issuer, IReadOnlyList<string> Audiences,
     public static IssuedToken From(JwtSecurityToken token, string auditEvent)
     {
         ArgumentNullException.ThrowIfNull(token);
-        var remaining = token.ValidTo - DateTime.UtcNow;
+        var remaining = token.ValidTo - TimeProvider.System.GetUtcNow().UtcDateTime;
         return new(token.Issuer, [.. token.Audiences], remaining >= ShortestRemainingLifetime && remaining <= LongestRemainingLifetime, auditEvent);
     }
 }
