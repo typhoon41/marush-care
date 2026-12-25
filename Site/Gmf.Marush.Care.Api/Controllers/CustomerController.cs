@@ -56,10 +56,9 @@ public class CustomerController(ICustomerModificationRepository customerModifica
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Create(NewCustomerDto dto)
     {
-        await Store(MapToDomain(dto));
+        await Store(dto.ToDomain());
         return Created();
     }
-
 
     [HttpPut]
     [ServiceFilter(typeof(ValidateCaptchaAttribute))]
@@ -69,7 +68,7 @@ public class CustomerController(ICustomerModificationRepository customerModifica
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update(CustomerDto dto)
     {
-        await Store(MapToDomain(dto, dto.Id));
+        await Store(dto.ToDomain());
         return NoContent();
     }
 
@@ -88,10 +87,6 @@ public class CustomerController(ICustomerModificationRepository customerModifica
         var userId = userService.GetUserIdFrom(Identity());
         await customerModificationRepository.Store(customerDetails, userId);
     }
-
-    private static CustomerDetails MapToDomain(NewCustomerDto dto, Guid? id = null) => new(id, dto.Name, dto.Surname, dto.Phones, dto.Emails,
-         dto.Birthday, dto.City, dto.Diagnosis, dto.Allergies, dto.Comments, dto.Remarks,
-         dto.Appointments.Select(appointment => new CustomerAppointment(appointment.Date, appointment.Description)));
 
     private ClaimsIdentity Identity() =>
         HttpContext.User.Identity as ClaimsIdentity ?? throw new InvalidOperationException("Identity is missing");
