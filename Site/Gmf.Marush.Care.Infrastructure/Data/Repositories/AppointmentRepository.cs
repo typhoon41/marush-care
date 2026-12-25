@@ -19,12 +19,12 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
         var newStatus = GetStatus(decision.NewStatus);
         var appointment = _appointments.Include(stored => stored.Status).SingleOrDefault(stored => stored.Id == decision.AppointmentId);
 
-        if (AppointmentDecision.MadeOnOutdated(appointment?.Status.Id))
+        if (appointment is null || AppointmentDecision.MadeOnOutdated(appointment.Status.Id))
         {
             return null;
         }
 
-        appointment!.Status = newStatus;
+        appointment.Status = newStatus;
         return (appointment.Email ?? string.Empty, appointment.Language ?? string.Empty, appointment.ScheduledFor);
     }
 

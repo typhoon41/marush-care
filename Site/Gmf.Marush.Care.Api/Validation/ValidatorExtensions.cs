@@ -9,8 +9,8 @@ namespace Gmf.Marush.Care.Api.Validation;
 
 public static class ValidatorExtensions
 {
-    public static IRuleBuilderOptions<T, string> SetupValidationFor<T>(this AbstractValidator<T> validator,
-        Expression<Func<T, string>> property, bool required = true, int? length = null)
+    public static IRuleBuilderOptions<T, string?> SetupValidationFor<T>(this AbstractValidator<T> validator,
+        Expression<Func<T, string?>> property, bool required = true, int? length = null)
     {
         var lengthToSet = length ?? CustomerConfiguration.DefaultLength;
         var rule = validator.RuleFor(property);
@@ -70,10 +70,10 @@ public static class ValidatorExtensions
             .Must(birthday => birthday is not { } given || new BirthdayWindow(SalonTimeZone.Today(clock)).Contains(given))
             .WithMessage(Labels.ValidationInterval);
 
-        _ = validator.SetupValidationFor(request => request.City!, false);
-        _ = validator.SetupValidationFor(request => request.Diagnosis!, false, CustomerPropertiesConfiguration.IssuesLength);
-        _ = validator.SetupValidationFor(request => request.Allergies!, false, CustomerPropertiesConfiguration.IssuesLength);
-        _ = validator.SetupValidationFor(request => request.Comments!, false, CustomerPropertiesConfiguration.AttachmentsLength);
-        _ = validator.SetupValidationFor(request => request.Remarks!, false, CustomerPropertiesConfiguration.AttachmentsLength);
+        _ = validator.SetupValidationFor(request => request.City, false);
+        _ = validator.SetupValidationFor(request => request.Diagnosis, false, CustomerPropertiesConfiguration.IssuesLength);
+        _ = validator.SetupValidationFor(request => request.Allergies, false, CustomerPropertiesConfiguration.IssuesLength);
+        _ = validator.SetupValidationFor(request => request.Comments, false, CustomerPropertiesConfiguration.AttachmentsLength);
+        _ = validator.SetupValidationFor(request => request.Remarks, false, CustomerPropertiesConfiguration.AttachmentsLength);
     }
 }

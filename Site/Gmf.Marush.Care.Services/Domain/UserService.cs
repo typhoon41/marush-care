@@ -21,7 +21,7 @@ public class UserService(IStoreEvents integrationEvents, IUserRepository userRep
     {
         try
         {
-            var hashedPassword = _passwordHasher.HashPassword(null!, user.Password);
+            var hashedPassword = _passwordHasher.HashPassword(new ExistingUser(user.Id, user.Username, user.Password), user.Password);
             var newUser = user.CloneWith(hashedPassword);
             await userRepository.Create(newUser);
             return true;
@@ -35,13 +35,11 @@ public class UserService(IStoreEvents integrationEvents, IUserRepository userRep
     public async Task<(bool Failure, Guid UserId)> Validate(User given)
     {
         var existingUser = await userRepository.FindUserBy(given.Username);
-        var validCredentials = existingUser != null &&
-            _passwordHasher.VerifyHashedPassword(existingUser, existingUser.Password, given.Password) == PasswordVerificationResult.Success;
-
-        if (validCredentials)
+        if (existingUser is not null &&
+            _passwordHasher.VerifyHashedPassword(existingUser, existingUser.Password, given.Password) == PasswordVerificationResult.Success)
         {
-            await userRepository.AuditAuthenticationOf(existingUser!, given.RequestDetails);
-            return (false, existingUser!.Id);
+            await userRepository.AuditAuthenticationOf(existingUser, given.RequestDetails);
+            return (false, existingUser.Id);
         }
 
         // A refused login answers 400, which the transaction filter does not commit, so the audit is published here.
