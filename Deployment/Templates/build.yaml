@@ -15,7 +15,7 @@ jobs:
       FullAppPath: Site/${{ parameters.apiApplicationPath }}
       ApplicationStagingPath: $(Build.ArtifactStagingDirectory)/App
       MigrationsStagingPath: $(Build.ArtifactStagingDirectory)/Migrations
-      DotNetVersion: 10.0.x
+      DotNetVersion: 11.0.x
       NodeVersion: 26.x
       # Only main produces deployable artifacts; pull request builds stop after the quality gates.
       ShouldPublish: $[eq(variables['Build.SourceBranch'], 'refs/heads/main')]
@@ -116,7 +116,7 @@ jobs:
           command: 'custom'
           workingDirectory: $(FullAppPath)
           custom: 'dnx'
-          arguments: dotnet-ef@10.0.* -- migrations bundle --output $(MigrationsStagingPath)/${{ parameters.dbContextName }}-efbundle.exe --project ${{ parameters.migrationsAssemblyPath }} --startup-project ./${{ parameters.apiApplicationPath }}.csproj --context ${{ parameters.dbContextName }} --configuration Release --runtime win-x64 --force --verbose
+          arguments: dotnet-ef@11.0.* -- migrations bundle --output $(MigrationsStagingPath)/${{ parameters.dbContextName }}-efbundle.exe --project ${{ parameters.migrationsAssemblyPath }} --startup-project ./${{ parameters.apiApplicationPath }}.csproj --context ${{ parameters.dbContextName }} --configuration Release --runtime win-x64 --force --verbose
 
       - task: CopyFiles@2
         displayName: 'Add appsettings.json to migration artifacts'
