@@ -47,7 +47,12 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />    </ItemGroup>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Gmf.Marush.Care.Api.Tests" />
+    </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="GMForce.Bricks" />

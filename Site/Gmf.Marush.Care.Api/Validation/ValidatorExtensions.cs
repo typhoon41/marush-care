@@ -9,71 +9,79 @@ namespace Gmf.Marush.Care.Api.Validation;
 
 public static class ValidatorExtensions
 {
-    public static IRuleBuilderOptions<T, string> SetupValidationFor<T>(this AbstractValidator<T> validator,
-        Expression<Func<T, string>> property, bool required = true, int? length = null)
+    extension<T>(AbstractValidator<T> validator)
     {
-        var lengthToSet = length ?? CustomerConfiguration.DefaultLength;
-        var rule = validator.RuleFor(property);
-
-        if (required)
+        public IRuleBuilderOptions<T, string?> SetupValidationFor(Expression<Func<T, string?>> property, bool required = true, int? length = null)
         {
-            rule.NotEmpty()
-            .WithMessage(Labels.ValidationRequired);
-        }
+            var lengthToSet = length ?? CustomerConfiguration.DefaultLength;
+            var rule = validator.RuleFor(property);
 
-        return rule.MaximumLength(lengthToSet)
-                .WithMessage(Labels.ValidationLength);
+            if (required)
+            {
+                rule.NotEmpty()
+                .WithMessage(Labels.ValidationRequired);
+            }
+
+            return rule.MaximumLength(lengthToSet)
+                    .WithMessage(Labels.ValidationLength);
+        }
     }
 
-    public static IRuleBuilderOptions<T, string> MustBePhoneNumber<T>(this IRuleBuilder<T, string> rule) =>
-        rule.NotEmpty()
-            .WithMessage(Labels.ValidationRequired)
-            .MaximumLength(PhonesConfiguration.PhoneLength)
-            .WithMessage(Labels.ValidationLength)
-            .Matches(Customer.PhoneRegex)
-            .WithMessage(Labels.ValidationPhone);
-
-    public static void SetupCustomerRules<T>(this AbstractValidator<T> validator, TimeProvider clock) where T : NewCustomerDto
+    extension<T>(IRuleBuilder<T, string> rule)
     {
-        _ = validator.SetupValidationFor(request => request.Name);
-        _ = validator.SetupValidationFor(request => request.Surname);
+        public IRuleBuilderOptions<T, string> MustBePhoneNumber() =>
+            rule.NotEmpty()
+                .WithMessage(Labels.ValidationRequired)
+                .MaximumLength(PhonesConfiguration.PhoneLength)
+                .WithMessage(Labels.ValidationLength)
+                .Matches(Customer.PhoneRegex)
+                .WithMessage(Labels.ValidationPhone);
+    }
 
-        // A client created on the calendar gives only a phone, so emails may be empty.
-        _ = validator.RuleFor(request => request.Emails)
-            .NotNull()
-            .WithMessage(Labels.ValidationRequired);
+    extension<T>(AbstractValidator<T> validator) where T : NewCustomerDto
+    {
+        public void SetupCustomerRules(TimeProvider clock)
+        {
+            _ = validator.SetupValidationFor(request => request.Name);
+            _ = validator.SetupValidationFor(request => request.Surname);
 
-        _ = validator.RuleForEach(request => request.Emails)
-            .NotEmpty()
-            .WithMessage(Labels.ValidationRequired)
-            .EmailAddress()
-            .WithMessage(Labels.ValidationEmail)
-            .MaximumLength(EmailsConfiguration.DefaultLength)
-            .WithMessage(Labels.ValidationLength);
+            // A client created on the calendar gives only a phone, so emails may be empty.
+            _ = validator.RuleFor(request => request.Emails)
+                .NotNull()
+                .WithMessage(Labels.ValidationRequired);
 
-        _ = validator.RuleFor(request => request.Phones)
-            .NotNull()
-            .WithMessage(Labels.ValidationRequired)
-            .Must(phones => phones.Any())
-            .WithMessage(Labels.ValidationRequired);
+            _ = validator.RuleForEach(request => request.Emails)
+                .NotEmpty()
+                .WithMessage(Labels.ValidationRequired)
+                .EmailAddress()
+                .WithMessage(Labels.ValidationEmail)
+                .MaximumLength(EmailsConfiguration.DefaultLength)
+                .WithMessage(Labels.ValidationLength);
 
-        _ = validator.RuleForEach(request => request.Phones).MustBePhoneNumber();
+            _ = validator.RuleFor(request => request.Phones)
+                .NotNull()
+                .WithMessage(Labels.ValidationRequired)
+                .Must(phones => phones.Any())
+                .WithMessage(Labels.ValidationRequired);
 
-        _ = validator.RuleForEach(request => request.Appointments)
-            .NotNull()
-            .WithMessage(Labels.ValidationRequired)
-            .ChildRules(appointment => appointment.RuleFor(visit => visit.Description)
-                    .NotEmpty()
-                    .WithMessage(Labels.ValidationRequired));
+            _ = validator.RuleForEach(request => request.Phones).MustBePhoneNumber();
 
-        _ = validator.RuleFor(request => request.Birthday)
-            .Must(birthday => birthday is not { } given || new BirthdayWindow(SalonTimeZone.Today(clock)).Contains(given))
-            .WithMessage(Labels.ValidationInterval);
+            _ = validator.RuleForEach(request => request.Appointments)
+                .NotNull()
+                .WithMessage(Labels.ValidationRequired)
+                .ChildRules(appointment => appointment.RuleFor(visit => visit.Description)
+                        .NotEmpty()
+                        .WithMessage(Labels.ValidationRequired));
 
-        _ = validator.SetupValidationFor(request => request.City!, false);
-        _ = validator.SetupValidationFor(request => request.Diagnosis!, false, CustomerPropertiesConfiguration.IssuesLength);
-        _ = validator.SetupValidationFor(request => request.Allergies!, false, CustomerPropertiesConfiguration.IssuesLength);
-        _ = validator.SetupValidationFor(request => request.Comments!, false, CustomerPropertiesConfiguration.AttachmentsLength);
-        _ = validator.SetupValidationFor(request => request.Remarks!, false, CustomerPropertiesConfiguration.AttachmentsLength);
+            _ = validator.RuleFor(request => request.Birthday)
+                .Must(birthday => birthday is not { } given || new BirthdayWindow(SalonTimeZone.Today(clock)).Contains(given))
+                .WithMessage(Labels.ValidationInterval);
+
+            _ = validator.SetupValidationFor(request => request.City, false);
+            _ = validator.SetupValidationFor(request => request.Diagnosis, false, CustomerPropertiesConfiguration.IssuesLength);
+            _ = validator.SetupValidationFor(request => request.Allergies, false, CustomerPropertiesConfiguration.IssuesLength);
+            _ = validator.SetupValidationFor(request => request.Comments, false, CustomerPropertiesConfiguration.AttachmentsLength);
+            _ = validator.SetupValidationFor(request => request.Remarks, false, CustomerPropertiesConfiguration.AttachmentsLength);
+        }
     }
 }

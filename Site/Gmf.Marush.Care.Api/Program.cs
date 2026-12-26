@@ -83,12 +83,12 @@ void ServiceCallback(WebApplicationBuilder builder)
     });
 
     _ = builder.Services.AddCors();
-    _ = builder.Services.AddScoped(provider => new ValidateCaptchaAttribute(provider.GetService<IHttpClientFactory>()!,
-            provider.GetService<CaptchaSettings>()!, builder.Environment, provider.GetService<ILogger<ValidateCaptchaAttribute>>()!));
+    _ = builder.Services.AddScoped(provider => new ValidateCaptchaAttribute(provider.GetRequiredService<IHttpClientFactory>(),
+            provider.GetRequiredService<CaptchaSettings>(), builder.Environment, provider.GetRequiredService<ILogger<ValidateCaptchaAttribute>>()));
     builder.AddRateLimits();
     builder.AddAuthentication();
     _ = builder.Services.AddAuthorization();
-    _ = builder.Services.AddMvc([], [new DateOnlyJsonConverter()], marushAssembly.Api);
+    _ = builder.Services.AddMvc([filters => filters.Add<AbandonedRequestFilter>()], [new DateOnlyJsonConverter()], marushAssembly.Api);
 
     if (builder.Environment.IsDevelopment())
     {

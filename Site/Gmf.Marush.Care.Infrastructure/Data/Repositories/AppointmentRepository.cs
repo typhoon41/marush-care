@@ -14,21 +14,23 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
     private readonly DbSet<AppointmentDto> _appointments = context.Set<AppointmentDto>();
     private readonly DbContext _context = context ?? throw new ArgumentNullException(nameof(context));
 
-    public (string Email, string Language, DateTimeOffset Start)? Make(AppointmentDecision decision)
+    public async Task<(string Email, string Language, DateTimeOffset Start)?> Make(AppointmentDecision decision)
     {
         var newStatus = GetStatus(decision.NewStatus);
-        var appointment = _appointments.Include(stored => stored.Status).SingleOrDefault(stored => stored.Id == decision.AppointmentId);
+        var appointment = await _appointments
+            .Include(stored => stored.Status)
+            .SingleOrDefaultAsync(stored => stored.Id == decision.AppointmentId);
 
-        if (AppointmentDecision.MadeOnOutdated(appointment?.Status.Id))
+        if (appointment is null || AppointmentDecision.MadeOnOutdated(appointment.Status.Id))
         {
             return null;
         }
 
-        appointment!.Status = newStatus;
+        appointment.Status = newStatus;
         return (appointment.Email ?? string.Empty, appointment.Language ?? string.Empty, appointment.ScheduledFor);
     }
 
-    public async Task<Guid> ScheduleNew(Customer customer, Period appointment, TreatmentSelection treatments)
+    public async Task<Guid> ScheduleNew(Customer customer, Period appointment, TreatmentSelection treatments, CancellationToken cancellationToken)
     {
         var statusRequested = GetStatus();
         var newCustomer = new CustomerDto
@@ -37,10 +39,11 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
             Surname = customer.Surname
         };
 
-        return await Create(customer, appointment, treatments, statusRequested, newCustomer);
+        return await Create(customer, appointment, treatments, statusRequested, newCustomer, null, null, cancellationToken);
     }
 
-    public async Task<Guid> ScheduleExisting(ExistingCustomer customer, Period appointment, TreatmentSelection treatments)
+    public async Task<Guid> ScheduleExisting(ExistingCustomer customer, Period appointment, TreatmentSelection treatments,
+        CancellationToken cancellationToken)
     {
         var statusRequested = GetStatus();
         // FindCustomerBy loaded the matched client into this context, with its emails and phones.
@@ -51,12 +54,13 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
         var previouslyUsedPhone = oldCustomerEntity.Phones.FirstOrDefault(phone => phone.PhoneNumber == customer.Phone)
             ?? GetFetchedEntity<CustomerPhoneDto>(phone => phone.CustomerId == customer.Id && phone.PhoneNumber == customer.Phone);
 
-        return await Create(customer, appointment, treatments, statusRequested, oldCustomerEntity, previouslyUsedEmail, previouslyUsedPhone);
+        return await Create(customer, appointment, treatments, statusRequested, oldCustomerEntity, previouslyUsedEmail, previouslyUsedPhone,
+            cancellationToken);
     }
 
     private async Task<Guid> Create(Customer customer, Period appointment, TreatmentSelection treatments,
         AppointmentStatusDto statusRequested, CustomerDto newCustomer,
-        CustomerEmailDto? previouslyUsedEmail = null, CustomerPhoneDto? previouslyUsedPhone = null)
+        CustomerEmailDto? previouslyUsedEmail, CustomerPhoneDto? previouslyUsedPhone, CancellationToken cancellationToken)
     {
         var newAppointment = new AppointmentDto
         {
@@ -80,7 +84,7 @@ public class AppointmentRepository(DbContext context) : IAppointmentRepository
         };
         newAppointment.ReplaceTreatments(treatments.Treatments);
 
-        _ = await _appointments.AddAsync(newAppointment);
+        _ = await _appointments.AddAsync(newAppointment, cancellationToken);
         return newAppointment.Id;
     }
 
