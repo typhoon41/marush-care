@@ -10,7 +10,7 @@ public class AuditLoggingService(IHoldDispatcherStorage storage, IHandleDomainEv
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        await foreach (var message in storage.ReadAllAsync(stoppingToken))
+        await foreach (var message in storage.ReadAll(stoppingToken))
         {
             try
             {

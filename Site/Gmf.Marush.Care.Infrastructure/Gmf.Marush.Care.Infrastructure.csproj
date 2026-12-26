@@ -3,16 +3,12 @@
         <PackageReference Include="GMForce.Bricks" />
         <ProjectReference Include="..\Gmf.Marush.Care.Domain\Gmf.Marush.Care.Domain.csproj" />
         <ProjectReference Include="..\Gmf.Marush.Care.Services\Gmf.Marush.Care.Services.csproj" />
-        <PackageReference Include="MicroElements.Swashbuckle.FluentValidation" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>
         <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
-        <PackageReference Include="Microsoft.Identity.Client" />
-        <PackageReference Include="Microsoft.Extensions.ServiceDiscovery" />
-        <PackageReference Include="Swashbuckle.AspNetCore" />
-    </ItemGroup>
+        <PackageReference Include="Microsoft.Identity.Client" />    </ItemGroup>
 
     <!-- Hide content files from NuGet packaging (BuildHost-net472 and BuildHost-netcore folder shortcuts) -->
     <ItemGroup>

@@ -10,9 +10,9 @@ namespace Gmf.Marush.Care.Api.Tests.Hosting.Host;
 /// </summary>
 public sealed class RecordingEmailClient(IEmailClient client, EmailOutbox outbox) : IEmailClient
 {
-    public async Task Send(EmailMessage email)
+    public async Task Send(EmailMessage email, CancellationToken cancellationToken = default)
     {
         outbox.Accept(email);
-        await client.Send(email);
+        await client.Send(email, cancellationToken);
     }
 }

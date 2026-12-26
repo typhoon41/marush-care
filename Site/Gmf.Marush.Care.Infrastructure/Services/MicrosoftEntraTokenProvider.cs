@@ -15,9 +15,9 @@ public class MicrosoftEntraTokenProvider(MailApplicationSettings settings) : IOA
         .WithTenantId(settings.TenantId)
         .Build();
 
-    public async Task<string> GetAccessTokenAsync()
+    public async Task<string> GetAccessToken(CancellationToken cancellationToken = default)
     {
-        var result = await _application.AcquireTokenForClient(ExchangeOnlineScopes).ExecuteAsync();
+        var result = await _application.AcquireTokenForClient(ExchangeOnlineScopes).ExecuteAsync(cancellationToken);
         return result.AccessToken;
     }
 }
