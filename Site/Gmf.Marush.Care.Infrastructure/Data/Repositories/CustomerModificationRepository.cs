@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Gmf.Marush.Care.Infrastructure.Data.Repositories;
 
-public class CustomerModificationRepository(DbContext context) : ICustomerModificationRepository
+public class CustomerModificationRepository(DbContext context, TimeProvider clock) : ICustomerModificationRepository
 {
     private readonly DbSet<CustomerDto> _customers = context.Set<CustomerDto>();
 
@@ -39,7 +39,7 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
 
     public async Task<Guid> Add(CustomerDetails customer, Guid userId)
     {
-        var entity = CustomerDto.MapFrom(new CustomerDto(), customer, Attach(userId));
+        var entity = CustomerDto.MapFrom(new CustomerDto(), customer, Attach(userId), clock.GetUtcNow());
         SetContactDetailsFor(customer, entity);
         AddAppointmentsFor(customer, entity);
 
@@ -76,7 +76,7 @@ public class CustomerModificationRepository(DbContext context) : ICustomerModifi
             .SingleOrDefault(entity => entity.Id == id)
             ?? throw new InvalidOperationException($"Customer with id {id} not found for update.");
 
-        _ = CustomerDto.MapFrom(entity, customer, user);
+        _ = CustomerDto.MapFrom(entity, customer, user, clock.GetUtcNow());
 
         SetContactDetailsFor(customer, entity);
         SetAppointmentsFor(customer, entity);

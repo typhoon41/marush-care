@@ -12,13 +12,14 @@ public sealed class DecisionTokens(MarushApiFactory factory)
     public string Expired(OwnerDecisionLinks links)
     {
         ArgumentNullException.ThrowIfNull(links);
-        return TokenFrom(factory.Setting(JwtSetting.Key), links.AppointmentId, DateTimeOffset.UtcNow.AddMinutes(-1));
+        return TokenFrom(factory.Setting(JwtSetting.Key), links.AppointmentId, TimeProvider.System.GetUtcNow().AddMinutes(-1));
     }
 
     public static string SignedWithAnotherKey(OwnerDecisionLinks links)
     {
         ArgumentNullException.ThrowIfNull(links);
-        return TokenFrom("another-signing-key-0000000000000000000000000000000000000000000", links.AppointmentId, DateTimeOffset.UtcNow.AddDays(30));
+        return TokenFrom("another-signing-key-0000000000000000000000000000000000000000000", links.AppointmentId,
+            TimeProvider.System.GetUtcNow().AddDays(30));
     }
 
     /// <summary>The reject payload under the accept signature: turning one answer into the other.</summary>

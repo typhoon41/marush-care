@@ -9,8 +9,8 @@ public static class Polling
     public static async Task<T> Until<T>(Func<T?> probe, string description) where T : class
     {
         ArgumentNullException.ThrowIfNull(probe);
-        var deadline = DateTimeOffset.UtcNow + Timeout;
-        while (DateTimeOffset.UtcNow < deadline)
+        var started = TimeProvider.System.GetTimestamp();
+        while (TimeProvider.System.GetElapsedTime(started) < Timeout)
         {
             if (probe() is { } found)
             {

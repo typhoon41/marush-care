@@ -1,6 +1,5 @@
 ﻿using System.Globalization;
 using System.Net;
-using System.Net.Http.Json;
 using Gmf.Marush.Care.Api.Tests.Booking.Sources;
 using Gmf.Marush.Care.Domain.Enumerations;
 
