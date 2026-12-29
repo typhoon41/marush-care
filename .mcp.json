@@ -3,7 +3,12 @@
     "azure-devops": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@azure-devops/mcp", "gmforce", "marush", "-d", "core", "repositories", "pipelines"]
+      "args": ["-y", "@azure-devops/mcp", "gmforce", "-d", "core", "repositories", "pipelines", "work-items"]
+    },
+    "azure-devops-marush": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@azure-devops/mcp", "marush", "-d", "core", "repositories", "pipelines", "work-items"]
     }
   }
 }
