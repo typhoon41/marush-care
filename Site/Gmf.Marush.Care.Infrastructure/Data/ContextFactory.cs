@@ -19,7 +19,7 @@ public class ContextFactory : IDesignTimeDbContextFactory<MarushCareContext>
             .Build();
 
         var optionsBuilder = new DbContextOptionsBuilder<MarushCareContext>();
-        _ = optionsBuilder.UseSqlServer(configuration.GetConnectionString("Database")!);
+        _ = optionsBuilder.UseSqlServer(configuration.GetConnectionString("Database"));
 
         return new MarushCareContext(new NoEventsDispatcher(), new EventsStore(new NoEventsDispatcher()), optionsBuilder.Options);
     }

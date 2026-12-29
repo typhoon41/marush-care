@@ -19,8 +19,8 @@ public sealed record StoredBooking(
     public static StoredBooking From(AppointmentDto appointment)
     {
         ArgumentNullException.ThrowIfNull(appointment);
-        return new(appointment.Status.Id, appointment.BookedOnline, appointment.Language, appointment.Money, appointment.TreatmentNames(),
-            appointment.Phone, appointment.ScheduledFor.UtcDateTime, appointment.ScheduledFor.Offset, appointment.ExpectedEndTime?.UtcDateTime);
+        return new(appointment.Status.Id, appointment.BookedOnline, appointment.Language, appointment.Money,
+            [.. appointment.Treatments.Select(treatment => treatment.Name)], appointment.Phone, appointment.ScheduledFor.UtcDateTime, appointment.ScheduledFor.Offset, appointment.ExpectedEndTime?.UtcDateTime);
     }
 
     /// <summary>Requested, booked online, in Serbian; the requested Belgrade time is stored as a UTC instant and the end is start plus the duration.</summary>

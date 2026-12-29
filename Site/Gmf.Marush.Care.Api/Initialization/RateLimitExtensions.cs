@@ -15,18 +15,21 @@ internal static class RateLimitExtensions
 {
     private const string Section = "RateLimits";
 
-    internal static void AddRateLimits(this WebApplicationBuilder builder)
+    extension(WebApplicationBuilder builder)
     {
-        var limits = builder.Configuration.ResolveFrom<Dictionary<string, ClientRateLimit>>(Section);
-        RequireUsable(limits);
-        _ = builder.Services.AddRateLimiter(options =>
+        internal void AddRateLimits()
         {
-            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            foreach (var (policy, limit) in limits)
+            var limits = builder.Configuration.ResolveFrom<Dictionary<string, ClientRateLimit>>(Section);
+            RequireUsable(limits);
+            _ = builder.Services.AddRateLimiter(options =>
             {
-                _ = options.AddPolicy(policy, context => PerClient(context, limit));
-            }
-        });
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                foreach (var (policy, limit) in limits)
+                {
+                    _ = options.AddPolicy(policy, context => PerClient(context, limit));
+                }
+            });
+        }
     }
 
     /// <summary>

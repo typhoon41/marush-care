@@ -12,19 +12,22 @@ namespace Gmf.Marush.Care.Api.Initialization;
 
 internal static class InjectionExtensions
 {
-    internal static void RegisterModules(this ContainerBuilder builder)
+    extension(ContainerBuilder builder)
     {
-        builder.SingleInterfaceRegistration<InMemoryStorage>();
-        builder.DefaultInterfaceRegistration<InMemoryEventsDispatcher>();
-        builder.DefaultInterfaceRegistration<EventsStore>();
-        _ = builder.RegisterModule<FiltersModule>();
-        _ = builder.RegisterModule<ConfigurationModule>();
-        _ = builder.RegisterModule<OrmModule<MarushCareContext>>();
-        _ = builder.RegisterModule<RepositoryModule>();
-        _ = builder.RegisterModule(new OAuthEmailModule(true));
-        _ = builder.RegisterModule<ServiceModule>();
-        builder.RegisterSelfLifetimeScope<AppointmentRescheduledHandler>();
-        builder.RegisterSelfLifetimeScope<AppointmentRequestedHandler>();
-        builder.DefaultInterfaceRegistration<DomainEventsHandler>();
+        internal void RegisterModules()
+        {
+            builder.SingleInterfaceRegistration<InMemoryStorage>();
+            builder.DefaultInterfaceRegistration<InMemoryEventsDispatcher>();
+            builder.DefaultInterfaceRegistration<EventsStore>();
+            _ = builder.RegisterModule<FiltersModule>();
+            _ = builder.RegisterModule<ConfigurationModule>();
+            _ = builder.RegisterModule<OrmModule<MarushCareContext>>();
+            _ = builder.RegisterModule<RepositoryModule>();
+            _ = builder.RegisterModule(new OAuthEmailModule(true));
+            _ = builder.RegisterModule<ServiceModule>();
+            builder.RegisterSelfLifetimeScope<AppointmentRescheduledHandler>();
+            builder.RegisterSelfLifetimeScope<AppointmentRequestedHandler>();
+            builder.DefaultInterfaceRegistration<DomainEventsHandler>();
+        }
     }
 }

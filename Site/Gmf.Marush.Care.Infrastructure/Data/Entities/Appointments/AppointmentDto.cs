@@ -27,17 +27,9 @@ public record AppointmentDto : EntityDto
 
     public AppointmentStatus MapToStatus() => new(Status.Id, Status.Name);
 
-    public DateTimeOffset End() => ExpectedEndTime ?? ScheduledFor.Add(DefaultDuration);
-
-    public CalendarAppointment MapToCalendarAppointment()
-    {
-        var period = CalendarPeriod.Of(ScheduledFor, End());
-        return new CalendarAppointment(Id, period.Date, period.StartTime, period.EndTime,
-            $"{Customer.Name} {Customer.Surname}".Trim(), Phone, Email ?? string.Empty, Status.Name, Description,
-            Money, TreatmentNames());
-    }
-
-    public IReadOnlyCollection<string> TreatmentNames() => [.. Treatments.Select(treatment => treatment.Name)];
+    /// <summary>The salon hours an appointment takes; one stored without an end lasts the default duration.</summary>
+    public static CalendarPeriod PeriodOf(DateTimeOffset scheduledFor, DateTimeOffset? expectedEndTime) =>
+        CalendarPeriod.Of(scheduledFor, expectedEndTime ?? scheduledFor.Add(DefaultDuration));
 
     // Keeps the treatments that are still named, so their rows are not deleted and inserted again.
     public void ReplaceTreatments(IReadOnlyCollection<string> names)

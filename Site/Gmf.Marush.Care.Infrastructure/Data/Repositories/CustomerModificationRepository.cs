@@ -12,9 +12,9 @@ public class CustomerModificationRepository(DbContext context, TimeProvider cloc
 {
     private readonly DbSet<CustomerDto> _customers = context.Set<CustomerDto>();
 
-    public async Task<bool> Delete(Guid id)
+    public async Task<bool> Delete(Guid id, CancellationToken cancellationToken)
     {
-        var entity = await _customers.FindAsync(id);
+        var entity = await _customers.FindAsync([id], cancellationToken);
         if (entity is null)
         {
             return false;
@@ -24,26 +24,26 @@ public class CustomerModificationRepository(DbContext context, TimeProvider cloc
         return true;
     }
 
-    public async Task Store(CustomerDetails customer, Guid userId)
+    public async Task Store(CustomerDetails customer, Guid userId, CancellationToken cancellationToken)
     {
         if (customer.Id is null)
         {
-            _ = await Add(customer, userId);
+            _ = await Add(customer, userId, cancellationToken);
         }
 
         else
         {
-            Update(customer, customer.Id.Value, Attach(userId));
+            await Update(customer, customer.Id.Value, Attach(userId), cancellationToken);
         }
     }
 
-    public async Task<Guid> Add(CustomerDetails customer, Guid userId)
+    public async Task<Guid> Add(CustomerDetails customer, Guid userId, CancellationToken cancellationToken)
     {
         var entity = CustomerDto.MapFrom(new CustomerDto(), customer, Attach(userId), clock.GetUtcNow());
         SetContactDetailsFor(customer, entity);
         AddAppointmentsFor(customer, entity);
 
-        _ = await _customers.AddAsync(entity);
+        _ = await _customers.AddAsync(entity, cancellationToken);
         return entity.Id;
     }
 
@@ -61,9 +61,9 @@ public class CustomerModificationRepository(DbContext context, TimeProvider cloc
         }
     }
 
-    private void Update(CustomerDetails customer, Guid id, UserDto user)
+    private async Task Update(CustomerDetails customer, Guid id, UserDto user, CancellationToken cancellationToken)
     {
-        var entity = context.Set<CustomerDto>()
+        var entity = await context.Set<CustomerDto>()
             .Include(stored => stored.Phones)
             .Include(stored => stored.Emails)
             .Include(stored => stored.Properties)
@@ -73,7 +73,7 @@ public class CustomerModificationRepository(DbContext context, TimeProvider cloc
             .ThenInclude(appointment => appointment.CustomerPhone)
             .Include(stored => stored.Appointments)
             .ThenInclude(appointment => appointment.Status)
-            .SingleOrDefault(entity => entity.Id == id)
+            .SingleOrDefaultAsync(entity => entity.Id == id, cancellationToken)
             ?? throw new InvalidOperationException($"Customer with id {id} not found for update.");
 
         _ = CustomerDto.MapFrom(entity, customer, user, clock.GetUtcNow());

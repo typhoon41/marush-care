@@ -29,7 +29,7 @@ public class AppointmentNotificationService(IAppointmentRepository appointmentRe
     {
         try
         {
-            var appointment = _appointmentRepository.Make(new AppointmentDecision(appointmentId, decision));
+            var appointment = await _appointmentRepository.Make(new AppointmentDecision(appointmentId, decision));
 
             if (!appointment.HasValue)
             {

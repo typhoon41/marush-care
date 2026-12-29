@@ -37,18 +37,4 @@ public record CustomerDto : EntityDto
         var phone = Phones.FirstOrDefault()?.PhoneNumber ?? string.Empty;
         return new Customer(Id, Name, Surname, email, phone);
     }
-
-    public CustomerDetails MapToDetails()
-    {
-        var properties = Properties;
-        var appointments = Appointments
-            .Where(appointment => appointment.MapToStatus().IsExecuted())
-            .Select(appointmentDto => new CustomerAppointment(SalonTimeZone.DayOf(appointmentDto.ScheduledFor), appointmentDto.Description))
-            .OrderByDescending(appointments => appointments.Date)
-            .ToList();
-        return new CustomerDetails(Id, Name, Surname,
-            Phones.Select(phone => phone.PhoneNumber).OrderBy(phone => phone, StringComparer.CurrentCulture),
-            Emails.Select(email => email.Email).OrderBy(email => email, StringComparer.CurrentCulture), properties?.DateOfBirth,
-            properties?.PlaceOfResidence, properties?.Diagnosis, properties?.Allergies, properties?.Comments, properties?.Notes, appointments);
-    }
 }

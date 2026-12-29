@@ -1,4 +1,6 @@
-﻿namespace Gmf.Marush.Care.Api.Models.Customers;
+﻿using Gmf.Marush.Care.Domain.Models;
+
+namespace Gmf.Marush.Care.Api.Models.Customers;
 
 public class NewCustomerDto
 {
@@ -13,4 +15,8 @@ public class NewCustomerDto
     public string? Allergies { get; set; } = string.Empty;
     public string? Comments { get; set; } = string.Empty;
     public string? Remarks { get; set; } = string.Empty;
+
+    public virtual CustomerDetails ToDomain() => new(null, Name, Surname, Phones, Emails,
+        Birthday, City, Diagnosis, Allergies, Comments, Remarks,
+        Appointments.Select(appointment => appointment.ToDomain()));
 }
